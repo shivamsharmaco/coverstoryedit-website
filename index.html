@@ -35,9 +35,9 @@
           <p id="hero-descriptor" class="hero__descriptor"></p>
 
           <nav class="hero__nav" aria-label="Hero Navigation">
-            <a href="#currently">Currently</a>
-            <a href="#archive" data-set-view="grid">Archive</a>
-            <a href="#archive" data-set-view="orbit">Orbit</a>
+            <a href="#currently" data-scroll-to="currently">Currently</a>
+            <a href="#orbit-runway" data-scroll-to="orbit">Orbit</a>
+            <a href="#archive-grid-anchor" data-scroll-to="grid">Archive</a>
             <button type="button" data-open-about>About</button>
           </nav>
 
@@ -66,16 +66,17 @@
   </div>
 
   <!-- ======================================================================
-       02. Ultra-Slim 42px Dark Hairline Top Bar
+       02. Ultra-Slim Dark Hairline Top Bar + Scroll Progress Hairline
        ====================================================================== -->
   <div id="topbar" class="topbar">
+    <div id="scroll-progress" class="topbar__progress" aria-hidden="true"></div>
     <div class="container topbar__inner">
       <a href="#hero" id="topbar-brand" class="topbar__brand">COVER STORY</a>
       <div id="topbar-center" class="topbar__center">Edition 2026</div>
       <nav class="topbar__nav" aria-label="Primary Navigation">
-        <a href="#currently" class="topbar__link topbar__link--hide-xs" data-nav="currently">Currently</a>
-        <a href="#archive" class="topbar__link" data-nav="archive" data-set-view="grid">Archive</a>
-        <a href="#archive" class="topbar__link" data-nav="orbit" data-set-view="orbit">Orbit</a>
+        <a href="#currently" class="topbar__link topbar__link--hide-xs" data-scroll-to="currently">Currently</a>
+        <a href="#orbit-runway" class="topbar__link" data-scroll-to="orbit">Orbit</a>
+        <a href="#archive-grid-anchor" class="topbar__link" data-scroll-to="grid">Archive</a>
         <button type="button" class="topbar__link topbar__link--hide-xs" data-open-about>About</button>
         <button id="menu-open-btn" type="button" class="topbar__link" aria-expanded="false" aria-controls="menu-overlay">
           Menu
@@ -85,7 +86,7 @@
   </div>
 
   <!-- ======================================================================
-       Main Editorial Sections (Currently + Borderless Mixed-Ratio Archive)
+       Main Editorial Sections
        ====================================================================== -->
   <main id="main-sections" class="main-stream">
     <!-- 03. "Currently / (NOW)" Spatial Canvas -->
@@ -93,8 +94,8 @@
       <h2 id="currently-heading" class="sr-only">Currently in rotation</h2>
 
       <div class="currently__bg-type" aria-hidden="true">
-        <span class="currently__bg-word currently__bg-word--top">CURRENTLY</span>
-        <span class="currently__bg-word currently__bg-word--bottom">(NOW)</span>
+        <span id="currently-word-top" class="currently__bg-word currently__bg-word--top">CURRENTLY</span>
+        <span id="currently-word-bottom" class="currently__bg-word currently__bg-word--bottom">(NOW)</span>
       </div>
 
       <div class="container">
@@ -104,46 +105,48 @@
       </div>
     </section>
 
-    <!-- 04. Borderless Mixed-Ratio Archive (Grid + Signature Upright Orbit) -->
+    <!-- 04. The Archive: Scroll-Driven Expanding Orbit -> Mixed-Ratio Grid -->
     <section id="archive" class="archive" aria-labelledby="archive-heading">
-      <div class="container">
-        <h2 id="archive-heading" class="sr-only">Archive</h2>
+      <h2 id="archive-heading" class="sr-only">Archive</h2>
 
-        <div class="archive__bar">
-          <div id="archive-filters" class="archive__filters" role="tablist" aria-label="Filter entries by category">
-            <!-- Populated via js/app.js -->
-          </div>
-
-          <div class="archive__controls">
-            <span id="archive-count" class="archive__count">20 entries</span>
-            <div class="view-switch" role="group" aria-label="Archive view mode">
-              <button id="view-grid-btn" type="button" class="view-switch__btn is-active" aria-pressed="true">
-                Grid
-              </button>
-              <span class="view-switch__sep" aria-hidden="true">/</span>
-              <button id="view-orbit-btn" type="button" class="view-switch__btn" aria-pressed="false">
-                Orbit
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div id="contact-grid" class="contact-grid"></div>
-
-        <div id="orbit-view" class="orbit-view" hidden>
+      <!-- 04A. Expanding Orbit Portal Runway (Starts in Orbit, expands outward on scroll into Grid) -->
+      <div id="orbit-runway" class="orbit-runway">
+        <div id="orbit-sticky" class="orbit-sticky">
           <div id="orbit-ring" class="orbit-ring" aria-label="Orbital archive frames"></div>
-          <div class="orbit-center">
+          <div id="orbit-center" class="orbit-center">
             <span id="orbit-center-tag" class="orbit-center__tag">20 entries</span>
-            <span id="orbit-center-title" class="orbit-center__title">Cover Story</span>
+            <span id="orbit-center-title" class="orbit-center__title">Archive</span>
             <button id="orbit-center-action" type="button" class="orbit-center__action" disabled>
-              Hover or select a frame
+              Hover a frame or scroll
             </button>
           </div>
         </div>
       </div>
+
+      <!-- 04B. Mixed-Ratio Borderless Archive Grid (Revealed as you pass through the expanded ring) -->
+      <div id="archive-grid-anchor" class="archive__grid-section">
+        <div class="container">
+          <div class="archive__bar">
+            <div id="archive-filters" class="archive__filters" role="tablist" aria-label="Filter entries by category">
+              <!-- Populated via js/app.js -->
+            </div>
+
+            <div class="archive__controls">
+              <span id="archive-count" class="archive__count">20 entries</span>
+              <div class="view-switch" role="group" aria-label="Jump between Orbit and Grid">
+                <button id="view-orbit-btn" type="button" class="view-switch__btn">Orbit</button>
+                <span class="view-switch__sep" aria-hidden="true">/</span>
+                <button id="view-grid-btn" type="button" class="view-switch__btn is-active">Grid</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="contact-grid" class="contact-grid"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- 05. Confident Minimal Footer (Single Quiet Line — Zero Dead Forms) -->
+    <!-- 05. Confident Minimal Footer -->
     <footer class="site-footer">
       <div class="container footer__colophon">
         <span>© 2026 Cover Story</span>
@@ -190,7 +193,7 @@
   </section>
 
   <!-- ======================================================================
-       08. Full-Screen Menu Overlay (Clean Numerals, No Brackets)
+       08. Full-Screen Menu Overlay
        ====================================================================== -->
   <div id="menu-overlay" class="menu-overlay" hidden role="dialog" aria-modal="true" aria-label="Site Menu">
     <div class="menu-overlay__top">
@@ -206,24 +209,24 @@
     <div class="container menu-overlay__body">
       <ul class="menu-list">
         <li class="menu-list__item">
-          <a href="#currently" class="menu-list__link" data-menu-key="currently">
+          <a href="#currently" class="menu-list__link" data-menu-key="currently" data-scroll-to="currently">
             <span class="menu-list__num">01</span>
             <span class="menu-list__label">Currently</span>
             <span class="menu-list__count">In rotation</span>
           </a>
         </li>
         <li class="menu-list__item">
-          <a href="#archive" class="menu-list__link" data-menu-key="archive" data-set-view="grid">
+          <a href="#orbit-runway" class="menu-list__link" data-menu-key="orbit" data-scroll-to="orbit">
             <span class="menu-list__num">02</span>
-            <span class="menu-list__label">Archive</span>
-            <span id="menu-archive-count" class="menu-list__count">20</span>
+            <span class="menu-list__label">Orbit</span>
+            <span class="menu-list__count">Visual index</span>
           </a>
         </li>
         <li class="menu-list__item">
-          <a href="#archive" class="menu-list__link" data-menu-key="orbit" data-set-view="orbit">
+          <a href="#archive-grid-anchor" class="menu-list__link" data-menu-key="archive" data-scroll-to="grid">
             <span class="menu-list__num">03</span>
-            <span class="menu-list__label">Orbit</span>
-            <span class="menu-list__count">Visual index</span>
+            <span class="menu-list__label">Archive</span>
+            <span id="menu-archive-count" class="menu-list__count">20</span>
           </a>
         </li>
         <li class="menu-list__item">

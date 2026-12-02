@@ -1,7 +1,9 @@
 /* ==========================================================================
-   COVER STORY EDIT — Phase 1 UI Controller (De-AI Editorial Build)
-   Handles masthead edge-to-edge fit, borderless mixed-ratio archive,
-   upright Orbit layout, Menu Overlay, Entry Reader, and About view.
+   COVER STORY EDIT — Phase 2 Motion & UI Controller
+   - Continuous calm Orbit revolution + smooth hover deceleration
+   - Scroll-driven Expanding Orbit Ring Portal -> Mixed-Ratio Archive Grid
+   - Subtle Currently / (NOW) depth parallax (desktop)
+   - Staggered IntersectionObserver reveals, 1px scroll progress, view transitions
    ========================================================================== */
 
 (function () {
@@ -11,15 +13,17 @@
   if (!DATA) return;
 
   var CATEGORIES = ["All", "Film", "Music", "Reading", "Culture", "Notes"];
+  var REDUCED_MOTION =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var state = {
     category: "All",
-    viewMode: "grid",
     activeOrbitSlug: null,
     activeView: "home", // "home" | "entry" | "about"
     activeEntrySlug: null
   };
 
+  // DOM References
   var mainHeroWrap = document.getElementById("main-stream");
   var mainSections = document.getElementById("main-sections");
   var readerSection = document.getElementById("entry-reader");
@@ -36,19 +40,28 @@
   var heroPlate = document.getElementById("hero-plate");
   var heroReadBtn = document.getElementById("hero-read-btn");
 
+  var topbar = document.getElementById("topbar");
   var topbarBrand = document.getElementById("topbar-brand");
   var topbarCenter = document.getElementById("topbar-center");
+  var scrollProgressEl = document.getElementById("scroll-progress");
 
+  var currentlySection = document.getElementById("currently");
   var currentlyStage = document.getElementById("currently-stage");
-  var archiveFilters = document.getElementById("archive-filters");
-  var archiveCount = document.getElementById("archive-count");
-  var contactGrid = document.getElementById("contact-grid");
-  var orbitView = document.getElementById("orbit-view");
+  var currentlyWordTop = document.getElementById("currently-word-top");
+  var currentlyWordBottom = document.getElementById("currently-word-bottom");
+
+  var orbitRunway = document.getElementById("orbit-runway");
+  var orbitSticky = document.getElementById("orbit-sticky");
   var orbitRing = document.getElementById("orbit-ring");
+  var orbitCenter = document.getElementById("orbit-center");
   var orbitCenterTag = document.getElementById("orbit-center-tag");
   var orbitCenterTitle = document.getElementById("orbit-center-title");
   var orbitCenterAction = document.getElementById("orbit-center-action");
 
+  var archiveGridAnchor = document.getElementById("archive-grid-anchor");
+  var archiveFilters = document.getElementById("archive-filters");
+  var archiveCount = document.getElementById("archive-count");
+  var contactGrid = document.getElementById("contact-grid");
   var viewGridBtn = document.getElementById("view-grid-btn");
   var viewOrbitBtn = document.getElementById("view-orbit-btn");
 
@@ -65,6 +78,19 @@
   var noteModalTitle = document.getElementById("note-modal-title");
   var noteModalBody = document.getElementById("note-modal-body");
   var noteModalClose = document.getElementById("note-modal-close");
+
+  // Motion Runtime State
+  var orbitItems = [];
+  var orbitProgress = 0; // smoothed 0..1 across runway
+  var spinAngle = 0;
+  var spinSpeed = 1; // smoothly damps 1 -> 0 on hover
+  var lastFrameTime = performance.now();
+  var revealObserver = null;
+  var currentlyCards = [];
+
+  function clamp(val, min, max) {
+    return Math.min(Math.max(val, min), max);
+  }
 
   function mulberry32(seed) {
     return function () {
@@ -140,7 +166,7 @@
     var cur = DATA.currently;
     var isPlaying = false;
     currentlyStage.innerHTML =
-      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
+      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-depth="-14" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
         '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
         '<div class="artifact-card__media">' +
           '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="lazy" />' +
@@ -151,7 +177,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card currently__card--note">' +
+      '<article class="artifact-card currently__card--note" data-depth="12">' +
         '<span class="artifact-card__kicker">' + cur.note.kicker + '</span>' +
         '<p class="currently__note-text">' + cur.note.preview + '</p>' +
         '<div>' +
@@ -159,7 +185,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
+      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-depth="16" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
         '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
         '<div class="artifact-card__media artifact-card__media--mono">' +
           '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="lazy" />' +
@@ -170,7 +196,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card currently__card--listening">' +
+      '<article class="artifact-card currently__card--listening" data-depth="-20">' +
         '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
         '<div class="audio-row">' +
           '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle audio placeholder">▶</button>' +
@@ -181,6 +207,10 @@
           '<span class="audio-row__time">' + cur.listening.duration + '</span>' +
         '</div>' +
       '</article>';
+
+    currentlyCards = Array.prototype.slice.call(
+      currentlyStage.querySelectorAll(".artifact-card")
+    );
 
     currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (card) {
       card.addEventListener("click", function () {
@@ -209,8 +239,25 @@
   }
 
   // ------------------------------------------------------------------------
-  // 04. Archive Filters, Mixed-Ratio Borderless Grid & Static Upright Orbit
+  // 04. Archive Filters, Staggered Reveals & Expanding Orbit Ring
   // ------------------------------------------------------------------------
+  function initRevealObserver() {
+    if (REDUCED_MOTION || !("IntersectionObserver" in window)) return;
+    if (revealObserver) revealObserver.disconnect();
+
+    revealObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (item) {
+          if (item.isIntersecting) {
+            item.target.classList.add("is-visible");
+            revealObserver.unobserve(item.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+  }
+
   function renderFilters() {
     archiveFilters.innerHTML = CATEGORIES.map(function (cat) {
       var active = cat === state.category ? " is-active" : "";
@@ -233,11 +280,15 @@
   }
 
   function renderContactGrid(entries) {
+    initRevealObserver();
+
     contactGrid.innerHTML = entries
-      .map(function (entry) {
+      .map(function (entry, i) {
         var mod = entry.category.toLowerCase();
+        var revealClass = REDUCED_MOTION ? "" : " reveal";
+        var delayMs = (i % 4) * 55;
         return (
-          '<article class="sheet-card sheet-card--' + mod + '" data-slug="' + entry.slug + '" tabindex="0">' +
+          '<article class="sheet-card sheet-card--' + mod + revealClass + '" style="transition-delay:' + delayMs + 'ms" data-slug="' + entry.slug + '" tabindex="0">' +
             '<div class="sheet-card__media">' +
               '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
             '</div>' +
@@ -251,6 +302,7 @@
       .join("");
 
     contactGrid.querySelectorAll(".sheet-card").forEach(function (card) {
+      if (revealObserver) revealObserver.observe(card);
       card.addEventListener("click", function () {
         openEntry(card.getAttribute("data-slug"));
       });
@@ -266,8 +318,8 @@
   function updateOrbitCenter(entry, totalCount) {
     if (!entry) {
       orbitCenterTag.textContent = totalCount + (totalCount === 1 ? " entry" : " entries");
-      orbitCenterTitle.textContent = "Cover Story";
-      orbitCenterAction.textContent = "Hover or select a frame";
+      orbitCenterTitle.textContent = "Archive";
+      orbitCenterAction.textContent = "Hover a frame or scroll";
       orbitCenterAction.disabled = true;
       orbitCenterAction.onclick = null;
       return;
@@ -282,44 +334,7 @@
     };
   }
 
-  function layoutOrbit(entries) {
-    var rect = orbitView.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-
-    var minDim = Math.min(rect.width, rect.height);
-    var radius = minDim * 0.39;
-    var cx = rect.width / 2;
-    var cy = rect.height / 2;
-
-    var rand = mulberry32(20260717);
-    var buttons = orbitRing.querySelectorAll(".orbit-thumb");
-    var count = buttons.length;
-
-    buttons.forEach(function (btn, i) {
-      var angle = (i / Math.max(count, 1)) * Math.PI * 2;
-      var widthFactor = 0.052 + rand() * 0.025;
-      var baseOpacity = 0.75 + rand() * 0.25;
-      var slug = btn.getAttribute("data-slug");
-      var isActive = slug === state.activeOrbitSlug;
-
-      var x = Math.sin(angle) * radius;
-      var y = -Math.cos(angle) * radius;
-      var width = Math.max(32, minDim * widthFactor);
-      var scale = isActive ? 1.36 : 1;
-
-      btn.style.width = width.toFixed(1) + "px";
-      btn.style.opacity = baseOpacity.toFixed(2);
-      btn.style.transform =
-        "translate(-50%, -50%) translate(" +
-        (cx + x).toFixed(1) + "px, " +
-        (cy + y).toFixed(1) + "px) scale(" + scale + ")";
-
-      btn.classList.toggle("is-active", isActive);
-      btn.classList.toggle("is-dimmed", Boolean(state.activeOrbitSlug && !isActive));
-    });
-  }
-
-  function renderOrbit(entries) {
+  function buildOrbit(entries) {
     orbitRing.innerHTML = entries
       .map(function (entry) {
         var imgSrc = entry.orbitCover || entry.cover;
@@ -331,19 +346,33 @@
       })
       .join("");
 
-    orbitRing.querySelectorAll(".orbit-thumb").forEach(function (btn) {
+    var rand = mulberry32(20260717);
+    var buttons = orbitRing.querySelectorAll(".orbit-thumb");
+    var count = Math.max(buttons.length, 1);
+
+    orbitItems = [];
+    buttons.forEach(function (btn, i) {
       var slug = btn.getAttribute("data-slug");
       var entry = findEntry(slug);
 
+      var item = {
+        el: btn,
+        slug: slug,
+        entry: entry,
+        baseAngle: (i / count) * Math.PI * 2,
+        widthFactor: 0.052 + rand() * 0.025,
+        baseOpacity: 0.75 + rand() * 0.25,
+        hoverScale: 1
+      };
+      orbitItems.push(item);
+
       btn.addEventListener("mouseenter", function () {
         state.activeOrbitSlug = slug;
-        layoutOrbit(entries);
         updateOrbitCenter(entry, entries.length);
       });
 
       btn.addEventListener("focus", function () {
         state.activeOrbitSlug = slug;
-        layoutOrbit(entries);
         updateOrbitCenter(entry, entries.length);
       });
 
@@ -352,7 +381,6 @@
           openEntry(slug);
         } else {
           state.activeOrbitSlug = slug;
-          layoutOrbit(entries);
           updateOrbitCenter(entry, entries.length);
         }
       });
@@ -360,43 +388,196 @@
 
     orbitRing.onmouseleave = function () {
       state.activeOrbitSlug = null;
-      layoutOrbit(entries);
       updateOrbitCenter(null, entries.length);
     };
 
     updateOrbitCenter(null, entries.length);
-    layoutOrbit(entries);
-  }
-
-  function setArchiveView(mode) {
-    state.viewMode = mode === "orbit" ? "orbit" : "grid";
-    var isOrbit = state.viewMode === "orbit";
-
-    contactGrid.hidden = isOrbit;
-    orbitView.hidden = !isOrbit;
-
-    viewGridBtn.classList.toggle("is-active", !isOrbit);
-    viewGridBtn.setAttribute("aria-pressed", String(!isOrbit));
-    viewOrbitBtn.classList.toggle("is-active", isOrbit);
-    viewOrbitBtn.setAttribute("aria-pressed", String(isOrbit));
-
-    if (isOrbit) {
-      layoutOrbit(getFilteredEntries());
-    }
   }
 
   function renderArchive() {
     var entries = getFilteredEntries();
     archiveCount.textContent = entries.length + (entries.length === 1 ? " entry" : " entries");
     renderContactGrid(entries);
-    renderOrbit(entries);
-    setArchiveView(state.viewMode);
+    buildOrbit(entries);
+    if (REDUCED_MOTION) {
+      renderOrbitFrame(0, 0);
+    }
   }
 
   // ------------------------------------------------------------------------
-  // 05. View Switching: Home Stream, Entry Reader, Dedicated About View
+  // 05. Unified 60fps Motion Engine (Expanding Orbit + Parallax + Progress)
   // ------------------------------------------------------------------------
-  function showHome(scrollTargetId) {
+  function computeRunwayProgress() {
+    if (!orbitRunway || !orbitSticky || state.activeView !== "home") return 0;
+    var rect = orbitRunway.getBoundingClientRect();
+    var topbarH = topbar ? topbar.offsetHeight : 52;
+    var travel = Math.max(1, orbitRunway.offsetHeight - orbitSticky.offsetHeight);
+    var scrolledInto = topbarH - rect.top;
+    return clamp(scrolledInto / travel, 0, 1);
+  }
+
+  function renderOrbitFrame(p, dt) {
+    if (!orbitSticky || !orbitItems.length) return;
+    var rect = orbitSticky.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    var minDim = Math.min(rect.width, rect.height);
+    var cx = rect.width / 2;
+    var cy = rect.height / 2;
+    var cornerDist = Math.hypot(cx, cy);
+
+    // Spin smoothly decelerates to 0 while inspecting a hovered cover
+    var isHovering = Boolean(state.activeOrbitSlug) && p < 0.55;
+    var targetSpeed = isHovering || REDUCED_MOTION ? 0 : 1;
+    spinSpeed += (targetSpeed - spinSpeed) * 0.08;
+
+    // Steady, dramatic ring expansion across the entire scroll runway (zero dead gap)
+    var expandT = REDUCED_MOTION ? 0 : clamp((p - 0.16) / 0.84, 0, 1);
+    var expandEase = Math.pow(expandT, 1.45);
+    spinAngle += (dt / 90000) * Math.PI * 2 * spinSpeed * (1 + expandEase * 1.1);
+
+    // Radius grows from calm resting ring (0.37 * minDim) -> sweeping past corners right as Grid arrives
+    var arriveT = REDUCED_MOTION ? 1 : clamp(p / 0.16, 0, 1);
+    var restRadius = minDim * (0.34 + 0.04 * arriveT);
+    var expandedRadius = cornerDist * 1.08;
+    var radius = restRadius + (expandedRadius - restRadius) * expandEase;
+
+    // Gentle fade only in the final 12% right as the Grid rises up
+    var ringFade = REDUCED_MOTION ? 1 : 1 - clamp((p - 0.88) / 0.12, 0, 1);
+    var expandScale = 1 + expandEase * 0.85;
+
+    for (var i = 0; i < orbitItems.length; i++) {
+      var it = orbitItems[i];
+      var isActive = it.slug === state.activeOrbitSlug && p < 0.6;
+      var targetHover = isActive ? 1.36 : 1;
+      it.hoverScale += (targetHover - it.hoverScale) * 0.16;
+
+      var a = it.baseAngle + spinAngle;
+      var x = Math.sin(a) * radius;
+      var y = -Math.cos(a) * radius;
+      var w = Math.max(32, minDim * it.widthFactor);
+      var totalScale = expandScale * it.hoverScale;
+
+      var opacity = it.baseOpacity * ringFade;
+      if (state.activeOrbitSlug && p < 0.6) {
+        opacity = isActive ? ringFade : 0.24 * ringFade;
+      }
+
+      it.el.style.width = w.toFixed(1) + "px";
+      it.el.style.opacity = opacity.toFixed(3);
+      // Strictly upright (0deg rotation) as the ring expands outward
+      it.el.style.transform =
+        "translate3d(" +
+        (cx + x).toFixed(1) + "px, " +
+        (cy + y).toFixed(1) + "px, 0) translate(-50%, -50%) scale(" +
+        totalScale.toFixed(3) + ")";
+      it.el.classList.toggle("is-active", isActive);
+    }
+
+    // Center readout stays crisp while ring expands, fading cleanly right before Grid arrives
+    var centerFade = REDUCED_MOTION ? 1 : 1 - clamp((p - 0.56) / 0.26, 0, 1);
+    var centerScale = 1 - (1 - centerFade) * 0.06;
+    orbitCenter.style.opacity = centerFade.toFixed(3);
+    orbitCenter.style.transform =
+      "translate(-50%, -50%) scale(" + centerScale.toFixed(3) + ")";
+    orbitCenter.style.pointerEvents = centerFade > 0.2 ? "auto" : "none";
+
+    // Sync Archive Grid/Orbit indicator buttons based on scroll position
+    var inOrbitZone = p < 0.82 && orbitRunway.getBoundingClientRect().top <= window.innerHeight * 0.5;
+    viewOrbitBtn.classList.toggle("is-active", inOrbitZone);
+    viewGridBtn.classList.toggle("is-active", !inOrbitZone);
+  }
+
+  function renderCurrentlyParallax() {
+    if (REDUCED_MOTION || state.activeView !== "home" || window.innerWidth <= 920) return;
+    if (!currentlySection) return;
+
+    var rect = currentlySection.getBoundingClientRect();
+    var vh = window.innerHeight;
+    if (rect.bottom < -120 || rect.top > vh + 120) return;
+
+    // -1 (entering bottom) -> 0 (centered) -> +1 (leaving top)
+    var centerOffset = (rect.top + rect.height / 2 - vh / 2) / (vh * 0.75);
+    var norm = clamp(centerOffset, -1, 1);
+
+    if (currentlyWordTop) {
+      currentlyWordTop.style.transform = "translate3d(" + (norm * -26).toFixed(1) + "px, 0, 0)";
+    }
+    if (currentlyWordBottom) {
+      currentlyWordBottom.style.transform = "translate3d(" + (norm * 26).toFixed(1) + "px, 0, 0)";
+    }
+
+    for (var i = 0; i < currentlyCards.length; i++) {
+      var card = currentlyCards[i];
+      var depth = parseFloat(card.getAttribute("data-depth")) || 0;
+      card.style.transform = "translate3d(0, " + (norm * depth).toFixed(1) + "px, 0)";
+    }
+  }
+
+  function updateScrollProgress() {
+    if (!scrollProgressEl) return;
+    var doc = document.documentElement;
+    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var ratio = clamp(window.scrollY / maxScroll, 0, 1);
+    scrollProgressEl.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  }
+
+  function tick(now) {
+    var dt = Math.min(now - lastFrameTime, 48);
+    lastFrameTime = now;
+
+    if (state.activeView === "home") {
+      var targetP = computeRunwayProgress();
+      orbitProgress += (targetP - orbitProgress) * (REDUCED_MOTION ? 1 : 0.14);
+      if (Math.abs(targetP - orbitProgress) < 0.0005) orbitProgress = targetP;
+
+      renderOrbitFrame(orbitProgress, dt);
+      renderCurrentlyParallax();
+    }
+
+    updateScrollProgress();
+
+    if (!REDUCED_MOTION) {
+      requestAnimationFrame(tick);
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 06. Smooth Navigation Helpers & Views (Home, Reader, About)
+  // ------------------------------------------------------------------------
+  function getDocTop(el) {
+    return el.getBoundingClientRect().top + window.scrollY;
+  }
+
+  function scrollToSection(targetKey) {
+    var behavior = REDUCED_MOTION ? "auto" : "smooth";
+    var topbarH = topbar ? topbar.offsetHeight : 52;
+
+    if (targetKey === "currently") {
+      window.scrollTo({
+        top: Math.max(0, getDocTop(currentlySection) - topbarH),
+        behavior: behavior
+      });
+      return;
+    }
+
+    if (targetKey === "orbit") {
+      var travel = Math.max(0, orbitRunway.offsetHeight - orbitSticky.offsetHeight);
+      // Land cleanly in the resting Orbit sweet-spot (fully formed calm ring)
+      var targetY = getDocTop(orbitRunway) - topbarH + travel * 0.14;
+      window.scrollTo({ top: Math.max(0, targetY), behavior: behavior });
+      return;
+    }
+
+    if (targetKey === "grid") {
+      window.scrollTo({
+        top: Math.max(0, getDocTop(archiveGridAnchor) - topbarH),
+        behavior: behavior
+      });
+    }
+  }
+
+  function showHome(scrollKey) {
     state.activeView = "home";
     state.activeEntrySlug = null;
     readerSection.hidden = true;
@@ -405,20 +586,15 @@
     mainSections.hidden = false;
     topbarCenter.textContent = DATA.editionLabel;
 
-    if (scrollTargetId) {
-      if (window.location.hash !== "#" + scrollTargetId) {
-        window.location.hash = "#" + scrollTargetId;
-      }
-      var el = document.getElementById(scrollTargetId);
-      if (el) el.scrollIntoView();
-    } else {
-      history.replaceState(null, "", window.location.pathname);
-      window.scrollTo(0, 0);
-    }
-
+    history.replaceState(null, "", window.location.pathname);
     fitMasthead();
-    if (state.viewMode === "orbit") {
-      layoutOrbit(getFilteredEntries());
+
+    if (scrollKey) {
+      requestAnimationFrame(function () {
+        scrollToSection(scrollKey);
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? "auto" : "smooth" });
     }
   }
 
@@ -501,7 +677,7 @@
     var backBtn = document.getElementById("reader-back-btn");
     if (backBtn) {
       backBtn.addEventListener("click", function () {
-        showHome("archive");
+        showHome("grid");
       });
     }
 
@@ -541,25 +717,30 @@
       mainSections.hidden = false;
       topbarCenter.textContent = DATA.editionLabel;
       fitMasthead();
-      if (state.viewMode === "orbit") {
-        layoutOrbit(getFilteredEntries());
-      }
     }
   }
 
   // ------------------------------------------------------------------------
-  // 06. Full-Screen Menu Overlay & Note Overlay
+  // 07. Animated Menu Overlay & Note Modal
   // ------------------------------------------------------------------------
   function openMenu() {
     menuOverlay.hidden = false;
     document.body.classList.add("is-locked");
     menuOpenBtn.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(function () {
+      menuOverlay.classList.add("is-open");
+    });
   }
 
   function closeMenu() {
-    menuOverlay.hidden = true;
+    menuOverlay.classList.remove("is-open");
     document.body.classList.remove("is-locked");
     menuOpenBtn.setAttribute("aria-expanded", "false");
+    setTimeout(function () {
+      if (!menuOverlay.classList.contains("is-open")) {
+        menuOverlay.hidden = true;
+      }
+    }, REDUCED_MOTION ? 0 : 280);
   }
 
   function openNoteModal() {
@@ -567,11 +748,19 @@
     noteModalBody.textContent = DATA.currently.note.full;
     noteModal.hidden = false;
     document.body.classList.add("is-locked");
+    requestAnimationFrame(function () {
+      noteModal.classList.add("is-open");
+    });
   }
 
   function closeNoteModal() {
-    noteModal.hidden = true;
+    noteModal.classList.remove("is-open");
     document.body.classList.remove("is-locked");
+    setTimeout(function () {
+      if (!noteModal.classList.contains("is-open")) {
+        noteModal.hidden = true;
+      }
+    }, REDUCED_MOTION ? 0 : 240);
   }
 
   function initMenu() {
@@ -585,28 +774,19 @@
     menuOverlay.querySelectorAll(".menu-list__link").forEach(function (link) {
       var key = link.getAttribute("data-menu-key");
       link.addEventListener("mouseenter", function () {
-        if (DATA.menuPreviews[key]) {
-          menuPreviewImg.src = DATA.menuPreviews[key];
-        }
-      });
-      link.addEventListener("click", function () {
-        var view = link.getAttribute("data-set-view");
-        if (view) setArchiveView(view);
-        closeMenu();
-        if (link.hasAttribute("data-open-about")) {
-          openAbout();
-          return;
-        }
-        var href = link.getAttribute("href") || "";
-        if (state.activeView !== "home" && href.indexOf("#") === 0) {
-          showHome(href.slice(1));
+        if (DATA.menuPreviews[key] && menuPreviewImg.src !== DATA.menuPreviews[key]) {
+          menuPreviewImg.style.opacity = "0.25";
+          setTimeout(function () {
+            menuPreviewImg.src = DATA.menuPreviews[key];
+            menuPreviewImg.style.opacity = "1";
+          }, 90);
         }
       });
     });
   }
 
   // ------------------------------------------------------------------------
-  // 07. Bind Global UI Controls & Init
+  // 08. Global Bindings & Init
   // ------------------------------------------------------------------------
   function initBindings() {
     topbarBrand.addEventListener("click", function (e) {
@@ -625,33 +805,25 @@
       });
     });
 
-    document.querySelectorAll("[data-set-view]").forEach(function (link) {
-      link.addEventListener("click", function () {
-        var view = link.getAttribute("data-set-view");
-        if (view) setArchiveView(view);
+    document.querySelectorAll("[data-scroll-to]").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        var key = link.getAttribute("data-scroll-to");
+        closeMenu();
         if (state.activeView !== "home") {
-          showHome("archive");
+          showHome(key);
+        } else {
+          scrollToSection(key);
         }
       });
-    });
-
-    document.querySelectorAll("[data-nav]").forEach(function (link) {
-      link.addEventListener("click", function () {
-        if (state.activeView !== "home") {
-          var href = link.getAttribute("href") || "";
-          if (href.indexOf("#") === 0) {
-            showHome(href.slice(1));
-          }
-        }
-      });
-    });
-
-    viewGridBtn.addEventListener("click", function () {
-      setArchiveView("grid");
     });
 
     viewOrbitBtn.addEventListener("click", function () {
-      setArchiveView("orbit");
+      scrollToSection("orbit");
+    });
+
+    viewGridBtn.addEventListener("click", function () {
+      scrollToSection("grid");
     });
 
     noteModalClose.addEventListener("click", closeNoteModal);
@@ -669,10 +841,12 @@
     window.addEventListener("hashchange", handleHashRoute);
     window.addEventListener("resize", function () {
       fitMasthead();
-      if (state.viewMode === "orbit" && !orbitView.hidden) {
-        layoutOrbit(getFilteredEntries());
-      }
+      if (REDUCED_MOTION) renderOrbitFrame(0, 0);
     });
+
+    if (REDUCED_MOTION) {
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+    }
   }
 
   function init() {
@@ -687,6 +861,14 @@
     fitMasthead();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(fitMasthead);
+    }
+
+    if (REDUCED_MOTION) {
+      renderOrbitFrame(0, 0);
+      updateScrollProgress();
+    } else {
+      lastFrameTime = performance.now();
+      requestAnimationFrame(tick);
     }
   }
 

@@ -1,8 +1,7 @@
 /* ==========================================================================
-   COVER STORY EDIT — De-AI Editorial Design System (Phase 1 UI)
-   Pure #000000 canvas · Borderless honest-ratio media · Zero fake UI chrome
-   Antonio 700 (Masthead) · Archivo Narrow (UI & Reading) · IBM Plex Mono (Dates)
-   Animations intentionally deferred to Phase 2.
+   COVER STORY EDIT — Phase 2 Design System & Editorial Motion
+   Pure #000000 canvas · Antonio 700 + Archivo Narrow + IBM Plex Mono
+   Scroll-driven Expanding Orbit Ring -> Mixed-Ratio Borderless Archive Grid
    ========================================================================== */
 
 :root {
@@ -29,6 +28,13 @@
   --topbar-height: 52px;
   --gutter: clamp(18px, 2.8vw, 40px);
   --max-width: 1280px;
+
+  /* Editorial Motion Tokens */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 200ms;
+  --dur-med: 420ms;
+  --dur-slow: 780ms;
 }
 
 *,
@@ -54,7 +60,7 @@ body {
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body.is-locked {
@@ -115,6 +121,7 @@ a:focus-visible {
   color: var(--ink-primary);
   border-bottom: 1px solid var(--border-subtle);
   padding-bottom: 2px;
+  transition: border-color var(--dur-fast) var(--ease-editorial), opacity var(--dur-fast) var(--ease-editorial);
 }
 
 .text-link:hover {
@@ -129,9 +136,57 @@ a:focus-visible {
 }
 
 /* ==========================================================================
+   Entrance & Scroll Reveal Animations
+   ========================================================================== */
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroImageSettle {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity var(--dur-slow) var(--ease-editorial),
+    transform var(--dur-slow) var(--ease-editorial);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
    01. Hard-Cropped Editorial Cover Hero
-   Clean print hierarchy: Masthead -> Quiet Sub-Bar -> Hard-Cropped Cinema Frame
-   -> Sentence-Case Headline & Editorial Credit cleanly beneath the frame.
    ========================================================================== */
 
 .hero {
@@ -145,6 +200,7 @@ a:focus-visible {
   overflow: visible;
   text-align: center;
   line-height: 0;
+  animation: heroFadeUp 700ms var(--ease-editorial) both;
 }
 
 .hero__masthead {
@@ -171,6 +227,7 @@ a:focus-visible {
   padding: 13px 0;
   border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
+  animation: heroFadeUp 650ms var(--ease-editorial) 100ms both;
 }
 
 .hero__descriptor {
@@ -187,11 +244,14 @@ a:focus-visible {
   letter-spacing: 0.02em;
 }
 
-.hero__nav a {
+.hero__nav a,
+.hero__nav button {
   color: var(--ink-reading);
+  transition: color var(--dur-fast) var(--ease-editorial);
 }
 
-.hero__nav a:hover {
+.hero__nav a:hover,
+.hero__nav button:hover {
   color: var(--ink-primary);
 }
 
@@ -203,7 +263,6 @@ a:focus-visible {
   color: var(--ink-muted);
 }
 
-/* Hard-Cropped Borderless Cinema Frame — Zero Muddy Scrims */
 .hero__plate {
   margin-top: clamp(18px, 2vw, 26px);
   width: 100%;
@@ -224,6 +283,13 @@ a:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center 35%;
+  animation: heroImageSettle 900ms var(--ease-editorial) 160ms both;
+  transition: transform 680ms var(--ease-editorial), filter 480ms var(--ease-editorial);
+}
+
+.hero__plate:hover .hero__image {
+  transform: scale(1.022);
+  filter: brightness(1.04);
 }
 
 .hero__caption-bar {
@@ -233,6 +299,7 @@ a:focus-visible {
   justify-content: space-between;
   gap: 24px;
   padding-top: 22px;
+  animation: heroFadeUp 680ms var(--ease-editorial) 240ms both;
 }
 
 .hero__title-group {
@@ -273,7 +340,7 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   02. Ultra-Slim 42px Dark Hairline Top Bar
+   02. Ultra-Slim Dark Hairline Top Bar + 1px Scroll Progress
    ========================================================================== */
 
 .topbar {
@@ -283,10 +350,23 @@ a:focus-visible {
   width: 100%;
   height: var(--topbar-height);
   background-color: var(--bg-topbar);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.topbar__progress {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 1px;
+  width: 100%;
+  background-color: var(--ink-primary);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
 }
 
 .topbar__inner {
@@ -325,6 +405,7 @@ a:focus-visible {
 
 .topbar__link {
   color: var(--ink-secondary);
+  transition: color var(--dur-fast) var(--ease-editorial);
 }
 
 .topbar__link:hover,
@@ -333,14 +414,13 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   03. "Currently / (NOW)" Spatial Canvas
-   Giant tall charcoal CURRENTLY / (NOW) type + staggered tactile dark cards
+   03. "Currently / (NOW)" Spatial Canvas (with Subtle Scroll Depth)
    ========================================================================== */
 
 .currently {
   position: relative;
   width: 100%;
-  min-height: clamp(620px, 82vh, 840px);
+  min-height: clamp(680px, 86vh, 880px);
   padding: clamp(56px, 7vw, 96px) 0 clamp(72px, 8vw, 112px);
   border-bottom: 1px solid var(--border-hairline);
   overflow: hidden;
@@ -369,6 +449,7 @@ a:focus-visible {
   letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;
+  will-change: transform;
 }
 
 .currently__bg-word--top {
@@ -397,6 +478,10 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  will-change: transform;
+  transition:
+    border-color var(--dur-med) var(--ease-editorial),
+    background-color var(--dur-med) var(--ease-editorial);
 }
 
 .artifact-card--clickable {
@@ -427,6 +512,11 @@ a:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 560ms var(--ease-editorial), filter 420ms var(--ease-editorial);
+}
+
+.artifact-card--clickable:hover .artifact-card__media img {
+  transform: scale(1.03);
 }
 
 .artifact-card__media--mono img {
@@ -486,12 +576,18 @@ a:focus-visible {
   font-size: 14px;
   line-height: 1;
   color: var(--ink-primary);
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-fast) var(--ease-editorial);
 }
 
 .artifact-card__plus:hover {
   background-color: var(--ink-primary);
   color: var(--bg-canvas);
   border-color: var(--ink-primary);
+  transform: rotate(90deg);
 }
 
 .currently__card--reading {
@@ -529,6 +625,7 @@ a:focus-visible {
   font-size: 11px;
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
+  transition: border-color var(--dur-fast) var(--ease-editorial), background-color var(--dur-fast) var(--ease-editorial);
 }
 
 .audio-row__play:hover {
@@ -577,13 +674,114 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   04. Borderless Mixed-Ratio Archive (Grid + Signature Upright Orbit)
-   Film = 16:9 · Music = 1:1 · Reading = 2:3 · Culture/Notes = 4:5
-   Zero wireframe boxes around images, zero corner number stickers.
+   04. The Archive: Expanding Orbit Portal -> Borderless Mixed-Ratio Grid
    ========================================================================== */
 
 .archive {
-  padding: clamp(48px, 6vw, 80px) 0 clamp(68px, 8vw, 108px);
+  position: relative;
+  width: 100%;
+}
+
+/* 04A. Scroll Runway: Starts in Orbit, expands outward like a ring on scroll */
+.orbit-runway {
+  position: relative;
+  width: 100%;
+  height: 175vh;
+  background-color: var(--bg-canvas);
+}
+
+.orbit-sticky {
+  position: sticky;
+  top: var(--topbar-height);
+  width: 100%;
+  height: calc(100svh - var(--topbar-height));
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+
+.orbit-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 1px solid transparent;
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  will-change: transform, opacity;
+  transition: border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.orbit-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.06) brightness(0.84);
+  transition: filter 320ms var(--ease-editorial);
+}
+
+.orbit-thumb.is-active {
+  z-index: 12;
+  border-color: var(--ink-primary);
+}
+
+.orbit-thumb.is-active img {
+  filter: grayscale(0%) contrast(1.04) brightness(1.02);
+}
+
+.orbit-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  max-width: 290px;
+  will-change: transform, opacity;
+  pointer-events: auto;
+}
+
+.orbit-center__tag {
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  color: var(--ink-secondary);
+}
+
+.orbit-center__title {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.orbit-center__action {
+  font-size: var(--ui-size);
+  color: var(--ink-secondary);
+  margin-top: 3px;
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.orbit-center__action:not(:disabled):hover {
+  color: var(--ink-primary);
+}
+
+/* 04B. Archive Mixed-Ratio Grid (Appears smoothly right after expanded ring) */
+.archive__grid-section {
+  position: relative;
+  z-index: 5;
+  background-color: var(--bg-canvas);
+  padding: clamp(48px, 6vw, 84px) 0 clamp(76px, 9vw, 120px);
+  border-top: 1px solid var(--border-hairline);
 }
 
 .archive__bar {
@@ -601,7 +799,7 @@ a:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
 .filter-btn {
@@ -610,6 +808,7 @@ a:focus-visible {
   color: var(--ink-muted);
   padding-bottom: 2px;
   border-bottom: 1px solid transparent;
+  transition: color var(--dur-fast) var(--ease-editorial), border-color var(--dur-fast) var(--ease-editorial);
 }
 
 .filter-btn:hover {
@@ -643,12 +842,10 @@ a:focus-visible {
 
 .view-switch__btn {
   color: var(--ink-muted);
+  transition: color var(--dur-fast) var(--ease-editorial);
 }
 
-.view-switch__btn:hover {
-  color: var(--ink-reading);
-}
-
+.view-switch__btn:hover,
 .view-switch__btn.is-active {
   color: var(--ink-primary);
 }
@@ -665,10 +862,6 @@ a:focus-visible {
   align-items: end;
 }
 
-.contact-grid[hidden] {
-  display: none;
-}
-
 .sheet-card {
   display: flex;
   flex-direction: column;
@@ -676,7 +869,6 @@ a:focus-visible {
   cursor: pointer;
 }
 
-/* Honest Aspect Ratios & Editorial Column Spans */
 .sheet-card--film {
   grid-column: span 4;
 }
@@ -722,10 +914,12 @@ a:focus-visible {
   height: 100%;
   object-fit: cover;
   filter: brightness(0.9);
+  transition: transform 560ms var(--ease-editorial), filter 420ms var(--ease-editorial);
 }
 
 .sheet-card:hover .sheet-card__media img {
-  filter: brightness(1.02);
+  transform: scale(1.028);
+  filter: brightness(1.03);
 }
 
 .sheet-card__meta {
@@ -742,6 +936,7 @@ a:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-editorial);
 }
 
 .sheet-card:hover .sheet-card__title {
@@ -756,95 +951,8 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
-/* Signature Upright Orbit Archive (Zero Outer Circle) */
-.orbit-view {
-  position: relative;
-  width: 100%;
-  height: clamp(540px, 76svh, 760px);
-  background-color: var(--bg-canvas);
-  overflow: hidden;
-}
-
-.orbit-view[hidden] {
-  display: none;
-}
-
-.orbit-ring {
-  position: absolute;
-  inset: 0;
-}
-
-.orbit-thumb {
-  position: absolute;
-  top: 0;
-  left: 0;
-  aspect-ratio: 2 / 3;
-  padding: 0;
-  border: 1px solid transparent;
-  background-color: var(--bg-surface);
-  overflow: hidden;
-}
-
-.orbit-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(100%) contrast(1.06) brightness(0.84);
-}
-
-.orbit-thumb.is-dimmed {
-  opacity: 0.26 !important;
-}
-
-.orbit-thumb.is-active {
-  z-index: 12;
-  opacity: 1 !important;
-  border-color: var(--ink-primary);
-}
-
-.orbit-thumb.is-active img {
-  filter: grayscale(0%) contrast(1.04) brightness(1);
-}
-
-.orbit-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 8;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 5px;
-  max-width: 280px;
-}
-
-.orbit-center__tag {
-  font-family: var(--font-mono);
-  font-size: var(--mono-size);
-  color: var(--ink-secondary);
-}
-
-.orbit-center__title {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--ink-primary);
-}
-
-.orbit-center__action {
-  font-size: var(--ui-size);
-  color: var(--ink-secondary);
-  margin-top: 3px;
-}
-
-.orbit-center__action:not(:disabled):hover {
-  color: var(--ink-primary);
-}
-
 /* ==========================================================================
-   05. Confident Minimal Footer (Single Hairline Colophon — No Dead Forms)
+   05. Confident Minimal Footer
    ========================================================================== */
 
 .site-footer {
@@ -868,13 +976,18 @@ a:focus-visible {
   gap: 22px;
 }
 
+.footer__links a,
+.footer__links button {
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
 .footer__links a:hover,
 .footer__links button:hover {
   color: var(--ink-primary);
 }
 
 /* ==========================================================================
-   06. Full-Screen Menu Overlay (Clean Numerals, No Brackets)
+   06. Full-Screen Menu Overlay (Animated Reveal)
    ========================================================================== */
 
 .menu-overlay {
@@ -885,6 +998,14 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-editorial);
+}
+
+.menu-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .menu-overlay[hidden] {
@@ -924,6 +1045,7 @@ a:focus-visible {
   padding: clamp(16px, 2.2vw, 26px) 0;
   color: var(--ink-primary);
   text-align: left;
+  transition: opacity 260ms var(--ease-editorial), transform 300ms var(--ease-editorial);
 }
 
 .menu-list:hover .menu-list__link {
@@ -933,6 +1055,7 @@ a:focus-visible {
 .menu-list .menu-list__link:hover,
 .menu-list .menu-list__link:focus-visible {
   opacity: 1;
+  transform: translateX(6px);
 }
 
 .menu-list__num {
@@ -975,6 +1098,7 @@ a:focus-visible {
   height: 100%;
   object-fit: cover;
   filter: grayscale(100%) contrast(1.06);
+  transition: opacity 240ms var(--ease-editorial);
 }
 
 .menu-preview__caption {
@@ -1003,12 +1127,13 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   07. Entry Reader & Dedicated About View (Clean Single-Line Metadata)
+   07. Entry Reader & Dedicated About View
    ========================================================================== */
 
 .reader,
 .about-view {
   padding: clamp(36px, 5vw, 64px) 0 clamp(76px, 8vw, 120px);
+  animation: viewFadeIn 480ms var(--ease-editorial) both;
 }
 
 .reader[hidden],
@@ -1029,10 +1154,12 @@ a:focus-visible {
   font-size: var(--ui-size);
   color: var(--ink-secondary);
   margin-bottom: 30px;
+  transition: color var(--dur-fast) var(--ease-editorial), transform var(--dur-fast) var(--ease-editorial);
 }
 
 .reader__back:hover {
   color: var(--ink-primary);
+  transform: translateX(-3px);
 }
 
 .reader__title {
@@ -1052,7 +1179,6 @@ a:focus-visible {
   max-width: 56ch;
 }
 
-/* Single Quiet Editorial Metadata Line (No Redundant 4-Column Table) */
 .reader__byline {
   margin-top: 20px;
   padding-top: 16px;
@@ -1063,7 +1189,6 @@ a:focus-visible {
   color: var(--ink-secondary);
 }
 
-/* Borderless Editorial Media */
 .reader__media {
   margin-top: 32px;
   display: grid;
@@ -1098,7 +1223,6 @@ a:focus-visible {
   color: var(--ink-muted);
 }
 
-/* Prose Column */
 .reader__body {
   margin: 44px auto 0;
   max-width: 58ch;
@@ -1136,6 +1260,7 @@ a:focus-visible {
 
 .reader__ext-links a {
   color: var(--ink-secondary);
+  transition: color var(--dur-fast) var(--ease-editorial);
 }
 
 .reader__ext-links a:hover {
@@ -1162,6 +1287,11 @@ a:focus-visible {
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   font-weight: 500;
   color: var(--ink-primary);
+  transition: transform var(--dur-fast) var(--ease-editorial);
+}
+
+.reader__next:hover .reader__next-title {
+  transform: translateX(4px);
 }
 
 .reader__next-thumb {
@@ -1171,7 +1301,6 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
-/* Dedicated Quiet About View */
 .about-view__wrap {
   max-width: 58ch;
   margin-inline: auto;
@@ -1201,7 +1330,7 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   08. Quiet Note Overlay (Expanded Marginalia)
+   08. Quiet Note Overlay
    ========================================================================== */
 
 .note-modal {
@@ -1213,6 +1342,12 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  opacity: 0;
+  transition: opacity 240ms var(--ease-editorial);
+}
+
+.note-modal.is-open {
+  opacity: 1;
 }
 
 .note-modal[hidden] {
@@ -1228,6 +1363,12 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  transform: translate3d(0, 12px, 0);
+  transition: transform 320ms var(--ease-editorial);
+}
+
+.note-modal.is-open .note-modal__dialog {
+  transform: translate3d(0, 0, 0);
 }
 
 .note-modal__head {
@@ -1278,6 +1419,7 @@ a:focus-visible {
     position: static;
     width: 100%;
     box-shadow: none;
+    transform: none !important;
   }
 
   .currently__card--watching {
@@ -1326,6 +1468,10 @@ a:focus-visible {
     gap: 14px;
   }
 
+  .orbit-runway {
+    height: 175vh;
+  }
+
   .menu-overlay__body {
     grid-template-columns: 1fr;
     align-content: start;
@@ -1360,8 +1506,30 @@ a:focus-visible {
   .topbar__link--hide-xs {
     display: none;
   }
+}
 
-  .orbit-view {
-    height: 430px;
+/* Full Reduced Motion Accessibility Fallback */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .orbit-runway {
+    height: 580px;
+  }
+
+  .orbit-sticky {
+    position: relative;
+    top: 0;
+    height: 580px;
   }
 }
