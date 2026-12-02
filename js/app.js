@@ -57,6 +57,9 @@
   var orbitCenterTag = document.getElementById("orbit-center-tag");
   var orbitCenterTitle = document.getElementById("orbit-center-title");
   var orbitCenterAction = document.getElementById("orbit-center-action");
+  var orbitCrownCaption = document.getElementById("orbit-crown-caption");
+  var orbitCrownTitle = document.getElementById("orbit-crown-title");
+  var orbitCrownMeta = document.getElementById("orbit-crown-meta");
 
   var archiveGridAnchor = document.getElementById("archive-grid-anchor");
   var archiveFilters = document.getElementById("archive-filters");
@@ -377,7 +380,7 @@
       });
 
       btn.addEventListener("click", function () {
-        if (state.activeOrbitSlug === slug) {
+        if (orbitProgress > 0.32 || state.activeOrbitSlug === slug) {
           openEntry(slug);
         } else {
           state.activeOrbitSlug = slug;
@@ -405,8 +408,23 @@
   }
 
   // ------------------------------------------------------------------------
-  // 05. Unified 60fps Motion Engine (Expanding Orbit + Parallax + Progress)
+  // 05. Unified 60fps Motion Engine
+  //     Phase 1 (0.00 -> 0.16): Full upright Orbit ring at rest
+  //     Phase 2 (0.16 -> 0.46): Zoom into giant bottom-centered radial fan arc
+  //     Phase 3 (0.46 -> 0.86): Scroll-driven wheel rotation through featured covers
+  //     Phase 4 (0.86 -> 1.00): Graceful lift & fade handoff into Archive Grid
   // ------------------------------------------------------------------------
+  function smoothstep(edge0, edge1, x) {
+    var t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function wrapAngle(rad) {
+    var twoPi = Math.PI * 2;
+    var a = ((rad + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+    return a;
+  }
+
   function computeRunwayProgress() {
     if (!orbitRunway || !orbitSticky || state.activeView !== "home") return 0;
     var rect = orbitRunway.getBoundingClientRect();
@@ -423,67 +441,118 @@
 
     var minDim = Math.min(rect.width, rect.height);
     var cx = rect.width / 2;
-    var cy = rect.height / 2;
-    var cornerDist = Math.hypot(cx, cy);
+    var count = orbitItems.length;
+    var angleStep = (Math.PI * 2) / Math.max(count, 1);
 
-    // Spin smoothly decelerates to 0 while inspecting a hovered cover
-    var isHovering = Boolean(state.activeOrbitSlug) && p < 0.55;
-    var targetSpeed = isHovering || REDUCED_MOTION ? 0 : 1;
+    // 4-phase normalized curves
+    var zoomT = REDUCED_MOTION ? 0 : smoothstep(0.14, 0.46, p);
+    var scrubT = REDUCED_MOTION ? 0 : smoothstep(0.42, 0.86, p);
+    var exitT = REDUCED_MOTION ? 0 : smoothstep(0.85, 1.0, p);
+
+    // Ambient orbit spin slows smoothly when hovering OR once inside the scroll-scrubbed fan
+    var isHovering = Boolean(state.activeOrbitSlug);
+    var targetSpeed = isHovering || REDUCED_MOTION || zoomT > 0.65 ? 0 : 1 - zoomT;
     spinSpeed += (targetSpeed - spinSpeed) * 0.08;
+    spinAngle += (dt / 90000) * Math.PI * 2 * spinSpeed;
 
-    // Steady, dramatic ring expansion across the entire scroll runway (zero dead gap)
-    var expandT = REDUCED_MOTION ? 0 : clamp((p - 0.16) / 0.84, 0, 1);
-    var expandEase = Math.pow(expandT, 1.45);
-    spinAngle += (dt / 90000) * Math.PI * 2 * spinSpeed * (1 + expandEase * 1.1);
+    // Scroll scrubs the giant fanned wheel smoothly through ~6-7 covers
+    var wheelScrubAngle = -scrubT * Math.PI * 0.68;
 
-    // Radius grows from calm resting ring (0.37 * minDim) -> sweeping past corners right as Grid arrives
-    var arriveT = REDUCED_MOTION ? 1 : clamp(p / 0.16, 0, 1);
-    var restRadius = minDim * (0.34 + 0.04 * arriveT);
-    var expandedRadius = cornerDist * 1.08;
-    var radius = restRadius + (expandedRadius - restRadius) * expandEase;
+    // Resting full-circle orbit geometry
+    var restRadius = minDim * 0.36;
+    var restCy = rect.height * 0.5;
 
-    // Gentle fade only in the final 12% right as the Grid rises up
-    var ringFade = REDUCED_MOTION ? 1 : 1 - clamp((p - 0.88) / 0.12, 0, 1);
-    var expandScale = 1 + expandEase * 0.85;
+    // Zoomed radial fan geometry (matching 5 large fanned cards across viewport width with crisp wedge gaps)
+    var targetCardW = clamp(rect.width * 0.17, 148, 248);
+    var effectiveStep = Math.max(angleStep, 0.28);
+    var fanRadius = (targetCardW * 1.38) / effectiveStep;
+    var crownY = rect.height * 0.57;
+    var fanCy = crownY + fanRadius;
 
-    for (var i = 0; i < orbitItems.length; i++) {
+    // Interpolate smoothly from full ring -> zoomed radial fan -> graceful exit lift
+    var radius = restRadius + (fanRadius - restRadius) * zoomT + exitT * 120;
+    var cy = restCy + (fanCy - restCy) * zoomT - exitT * 180;
+    var ringFade = 1 - exitT;
+
+    // Track whichever cover is closest to the 12 o'clock crown in the zoomed fan
+    var crownItem = null;
+    var bestAbsAngle = Infinity;
+
+    for (var i = 0; i < count; i++) {
       var it = orbitItems[i];
-      var isActive = it.slug === state.activeOrbitSlug && p < 0.6;
-      var targetHover = isActive ? 1.36 : 1;
-      it.hoverScale += (targetHover - it.hoverScale) * 0.16;
-
-      var a = it.baseAngle + spinAngle;
-      var x = Math.sin(a) * radius;
-      var y = -Math.cos(a) * radius;
-      var w = Math.max(32, minDim * it.widthFactor);
-      var totalScale = expandScale * it.hoverScale;
-
-      var opacity = it.baseOpacity * ringFade;
-      if (state.activeOrbitSlug && p < 0.6) {
-        opacity = isActive ? ringFade : 0.24 * ringFade;
+      var a = wrapAngle(it.baseAngle + spinAngle + wheelScrubAngle);
+      var absA = Math.abs(a);
+      if (absA < bestAbsAngle) {
+        bestAbsAngle = absA;
+        crownItem = it;
       }
 
-      it.el.style.width = w.toFixed(1) + "px";
+      var x = Math.sin(a) * radius;
+      var y = -Math.cos(a) * radius;
+
+      // Smoothly grow each card from delicate Coming Soon size -> lush uniform gallery cover
+      var baseW = Math.max(32, minDim * it.widthFactor);
+      var cardW = baseW + (targetCardW - baseW) * zoomT;
+
+      var isActive = it.slug === state.activeOrbitSlug;
+      var targetHover = isActive ? (zoomT > 0.5 ? 1.05 : 1.36) : 1;
+      it.hoverScale += (targetHover - it.hoverScale) * 0.16;
+
+      // Upright (0deg) in Orbit -> gracefully fanned radially (angle * zoomT) when zoomed in
+      var rotDeg = (a * 180) / Math.PI * zoomT;
+
+      // Cull cards far below the screen in the zoomed fan to keep rendering ultra-clean
+      var screenY = cy + y;
+      var visible = screenY < rect.height + cardW * 1.4 && screenY > -cardW * 1.4;
+
+      // Grayscale -> full color bloom as you zoom into the radial fan
+      var grayPct = Math.round((1 - zoomT) * 100);
+      var crownFocus = clamp(1 - absA / 0.9, 0, 1);
+      var brightVal = (0.84 + zoomT * (0.04 + crownFocus * 0.18)).toFixed(2);
+
+      var opacity = (it.baseOpacity + (1 - it.baseOpacity) * zoomT) * ringFade;
+      if (isHovering && zoomT < 0.45) {
+        opacity = isActive ? ringFade : 0.24 * ringFade;
+      } else if (zoomT >= 0.45 && !visible) {
+        opacity = 0;
+      }
+
+      it.el.style.width = cardW.toFixed(1) + "px";
       it.el.style.opacity = opacity.toFixed(3);
-      // Strictly upright (0deg rotation) as the ring expands outward
+      it.el.style.pointerEvents = opacity > 0.15 ? "auto" : "none";
+      it.el.style.zIndex = isActive ? "24" : String(Math.round(10 + crownFocus * 8));
+      it.el.style.setProperty("--orbit-gray", grayPct + "%");
+      it.el.style.setProperty("--orbit-bright", brightVal);
       it.el.style.transform =
         "translate3d(" +
         (cx + x).toFixed(1) + "px, " +
-        (cy + y).toFixed(1) + "px, 0) translate(-50%, -50%) scale(" +
-        totalScale.toFixed(3) + ")";
+        screenY.toFixed(1) + "px, 0) translate(-50%, -50%) rotate(" +
+        rotDeg.toFixed(2) + "deg) scale(" +
+        it.hoverScale.toFixed(3) + ")";
       it.el.classList.toggle("is-active", isActive);
     }
 
-    // Center readout stays crisp while ring expands, fading cleanly right before Grid arrives
-    var centerFade = REDUCED_MOTION ? 1 : 1 - clamp((p - 0.56) / 0.26, 0, 1);
+    // Center "Archive" text fades cleanly out before the zoomed arc rises through center
+    var centerFade = 1 - smoothstep(0.1, 0.24, p);
     var centerScale = 1 - (1 - centerFade) * 0.06;
     orbitCenter.style.opacity = centerFade.toFixed(3);
     orbitCenter.style.transform =
       "translate(-50%, -50%) scale(" + centerScale.toFixed(3) + ")";
     orbitCenter.style.pointerEvents = centerFade > 0.2 ? "auto" : "none";
 
+    // Quiet crown caption appears cleanly above the zoomed fan and tracks the 12 o'clock cover
+    if (orbitCrownCaption && crownItem) {
+      var captionShow = smoothstep(0.38, 0.52, p) * (1 - exitT);
+      var activeDisplay = state.activeOrbitSlug ? findEntry(state.activeOrbitSlug) : crownItem.entry;
+      orbitCrownTitle.textContent = activeDisplay.shortTitle;
+      orbitCrownMeta.textContent = activeDisplay.category + " · " + activeDisplay.year + " · Click to read";
+      orbitCrownCaption.style.opacity = captionShow.toFixed(3);
+      orbitCrownCaption.style.transform =
+        "translate3d(-50%, " + ((1 - captionShow) * 8).toFixed(1) + "px, 0)";
+    }
+
     // Sync Archive Grid/Orbit indicator buttons based on scroll position
-    var inOrbitZone = p < 0.82 && orbitRunway.getBoundingClientRect().top <= window.innerHeight * 0.5;
+    var inOrbitZone = p < 0.9 && orbitRunway.getBoundingClientRect().top <= window.innerHeight * 0.5;
     viewOrbitBtn.classList.toggle("is-active", inOrbitZone);
     viewGridBtn.classList.toggle("is-active", !inOrbitZone);
   }
