@@ -16,30 +16,31 @@ window.COVER_STORY_DATA = {
   currently: {
     watching: {
       slug: "fallen-angels-1995",
-      label: "Watching",
+      kicker: "Watching",
       title: "Fallen Angels",
       meta: "1995",
-      image: "https://picsum.photos/seed/cse-watch-fa/960/540"
-    },
-    listening: {
-      slug: "untrue-burial",
-      label: "Listening",
-      title: "Burial — Archangel",
-      meta: "2007",
-      image: "https://picsum.photos/seed/coverstory14/640/640"
+      image: "https://picsum.photos/seed/cse-watch-fa/480/720"
     },
     reading: {
       slug: "ways-of-seeing",
-      label: "Reading",
+      kicker: "Reading",
       title: "Ways of Seeing",
-      meta: "John Berger",
+      meta: "Berger",
       image: "https://picsum.photos/seed/cse-read-wos/480/720?grayscale"
     },
+    listening: {
+      slug: "untrue-burial",
+      kicker: "Listening",
+      artist: "Burial",
+      track: "Archangel",
+      duration: "3:58",
+      progress: 48
+    },
     note: {
-      label: "Note",
+      kicker: "Note",
       date: "Nov 2026",
       preview:
-        "Placeholder marginalia for whatever is currently on my mind — half-formed thoughts, a scene I keep replaying, or a small corner of the internet worth bookmarking.",
+        "Placeholder note for whatever is currently on my mind — half-formed thoughts, late-night rabbit holes, or a quick recommendation.",
       full:
         "Placeholder full note. This space is meant for quick, low-pressure dispatches that don't need a full entry: a scene I can't stop replaying, a record that only works after midnight, or a forgotten corner of the internet worth saving."
     }

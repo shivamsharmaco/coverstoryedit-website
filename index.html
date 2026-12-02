@@ -88,15 +88,17 @@
        Main Editorial Sections (Currently + Borderless Mixed-Ratio Archive)
        ====================================================================== -->
   <main id="main-sections" class="main-stream">
-    <!-- 03. De-Boxed "Currently" Front-of-Book Editorial Strip -->
+    <!-- 03. "Currently / (NOW)" Spatial Canvas -->
     <section id="currently" class="currently" aria-labelledby="currently-heading">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="currently-heading" class="section-header__title">Currently</h2>
-          <span class="section-header__note">In rotation</span>
-        </div>
+      <h2 id="currently-heading" class="sr-only">Currently in rotation</h2>
 
-        <div id="currently-grid" class="currently__grid">
+      <div class="currently__bg-type" aria-hidden="true">
+        <span class="currently__bg-word currently__bg-word--top">CURRENTLY</span>
+        <span class="currently__bg-word currently__bg-word--bottom">(NOW)</span>
+      </div>
+
+      <div class="container">
+        <div id="currently-stage" class="currently__stage">
           <!-- Populated cleanly from js/data.js -->
         </div>
       </div>

@@ -39,7 +39,7 @@
   var topbarBrand = document.getElementById("topbar-brand");
   var topbarCenter = document.getElementById("topbar-center");
 
-  var currentlyGrid = document.getElementById("currently-grid");
+  var currentlyStage = document.getElementById("currently-stage");
   var archiveFilters = document.getElementById("archive-filters");
   var archiveCount = document.getElementById("archive-count");
   var contactGrid = document.getElementById("contact-grid");
@@ -134,53 +134,55 @@
   }
 
   // ------------------------------------------------------------------------
-  // 03. Render De-Boxed "Currently" Front-of-Book Editorial Strip
+  // 03. Render Spatial "Currently / (NOW)" Canvas
   // ------------------------------------------------------------------------
   function renderCurrently() {
     var cur = DATA.currently;
-    currentlyGrid.innerHTML =
-      '<article class="rotation-item rotation-item--clickable" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
-        '<span class="rotation-item__label">' + cur.watching.label + '</span>' +
-        '<div class="rotation-item__media rotation-item__media--film">' +
+    var isPlaying = false;
+    currentlyStage.innerHTML =
+      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
+        '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
+        '<div class="artifact-card__media">' +
           '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="lazy" />' +
         '</div>' +
-        '<div class="rotation-item__meta">' +
-          '<span class="rotation-item__title">' + cur.watching.title + '</span>' +
-          '<span class="rotation-item__sub">' + cur.watching.meta + '</span>' +
+        '<div class="artifact-card__footer">' +
+          '<span class="artifact-card__title">' + cur.watching.title + '</span>' +
+          '<span class="artifact-card__meta">' + cur.watching.meta + '</span>' +
         '</div>' +
       '</article>' +
 
-      '<article class="rotation-item rotation-item--clickable" data-open-slug="' + cur.listening.slug + '" tabindex="0">' +
-        '<span class="rotation-item__label">' + cur.listening.label + '</span>' +
-        '<div class="rotation-item__media rotation-item__media--record">' +
-          '<img src="' + cur.listening.image + '" alt="' + cur.listening.title + '" loading="lazy" />' +
-        '</div>' +
-        '<div class="rotation-item__meta">' +
-          '<span class="rotation-item__title">' + cur.listening.title + '</span>' +
-          '<span class="rotation-item__sub">' + cur.listening.meta + '</span>' +
+      '<article class="artifact-card currently__card--note">' +
+        '<span class="artifact-card__kicker">' + cur.note.kicker + '</span>' +
+        '<p class="currently__note-text">' + cur.note.preview + '</p>' +
+        '<div>' +
+          '<button type="button" id="currently-note-btn" class="artifact-card__plus" aria-label="Expand full note">+</button>' +
         '</div>' +
       '</article>' +
 
-      '<article class="rotation-item rotation-item--clickable" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
-        '<span class="rotation-item__label">' + cur.reading.label + '</span>' +
-        '<div class="rotation-item__media rotation-item__media--book">' +
+      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
+        '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
+        '<div class="artifact-card__media artifact-card__media--mono">' +
           '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="lazy" />' +
         '</div>' +
-        '<div class="rotation-item__meta">' +
-          '<span class="rotation-item__title">' + cur.reading.title + '</span>' +
-          '<span class="rotation-item__sub">' + cur.reading.meta + '</span>' +
+        '<div class="artifact-card__footer">' +
+          '<span class="artifact-card__title">' + cur.reading.title + '</span>' +
+          '<span class="artifact-card__meta">' + cur.reading.meta + '</span>' +
         '</div>' +
       '</article>' +
 
-      '<aside class="currently__marginalia">' +
-        '<span class="rotation-item__label">' + cur.note.label + ' · ' + cur.note.date + '</span>' +
-        '<p class="currently__note-body">' + cur.note.preview + '</p>' +
-        '<div>' +
-          '<button type="button" id="currently-note-btn" class="text-link">Read full note →</button>' +
+      '<article class="artifact-card currently__card--listening">' +
+        '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
+        '<div class="audio-row">' +
+          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle audio placeholder">▶</button>' +
+          '<div class="audio-row__main">' +
+            '<div class="audio-row__bar"><div class="audio-row__fill" style="width:' + cur.listening.progress + '%"></div></div>' +
+            '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>— ' + cur.listening.track + '</span></a>' +
+          '</div>' +
+          '<span class="audio-row__time">' + cur.listening.duration + '</span>' +
         '</div>' +
-      '</aside>';
+      '</article>';
 
-    currentlyGrid.querySelectorAll("[data-open-slug]").forEach(function (card) {
+    currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (card) {
       card.addEventListener("click", function () {
         openEntry(card.getAttribute("data-open-slug"));
       });
@@ -195,6 +197,14 @@
     var noteBtn = document.getElementById("currently-note-btn");
     if (noteBtn) {
       noteBtn.addEventListener("click", openNoteModal);
+    }
+
+    var playBtn = document.getElementById("listening-play-btn");
+    if (playBtn) {
+      playBtn.addEventListener("click", function () {
+        isPlaying = !isPlaying;
+        playBtn.textContent = isPlaying ? "❚❚" : "▶";
+      });
     }
   }
 
@@ -553,7 +563,7 @@
   }
 
   function openNoteModal() {
-    noteModalTitle.textContent = DATA.currently.note.label + " · " + DATA.currently.note.date;
+    noteModalTitle.textContent = DATA.currently.note.kicker + " · " + DATA.currently.note.date;
     noteModalBody.textContent = DATA.currently.note.full;
     noteModal.hidden = false;
     document.body.classList.add("is-locked");
