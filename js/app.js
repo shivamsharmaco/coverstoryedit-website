@@ -297,14 +297,14 @@
 
     buttons.forEach(function (btn, i) {
       var angle = (i / Math.max(count, 1)) * Math.PI * 2;
-      var widthFactor = 0.044 + rand() * 0.022;
+      var widthFactor = 0.052 + rand() * 0.025;
       var baseOpacity = 0.75 + rand() * 0.25;
       var slug = btn.getAttribute("data-slug");
       var isActive = slug === state.activeOrbitSlug;
 
       var x = Math.sin(angle) * radius;
       var y = -Math.cos(angle) * radius;
-      var width = Math.max(26, minDim * widthFactor);
+      var width = Math.max(32, minDim * widthFactor);
       var scale = isActive ? 1.36 : 1;
 
       btn.style.width = width.toFixed(1) + "px";
