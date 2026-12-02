@@ -1,173 +1,340 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COVER STORY // Coming Soon</title>
-<meta name="description" content="COVER STORY. An upcoming magazine. Coming soon.">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html, body {
-    height: 100%;
-    background: #000;
-    overflow: hidden;
-  }
-
-  body {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .center-text {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    gap: 1.6em;
-    align-items: baseline;
-    white-space: nowrap;
-    z-index: 2;
-    font-size: 13px;
-    letter-spacing: 0.01em;
-  }
-
-  .wordmark {
-    color: #fff;
-    font-weight: 500;
-    opacity: 0;
-    animation: fadeIn 1.2s ease 0.3s forwards;
-  }
-
-  .coming-soon {
-    color: rgba(255, 255, 255, 0.55);
-    font-weight: 400;
-    opacity: 0;
-    animation: fadeIn 1.2s ease 2s forwards;
-  }
-
-  @keyframes fadeIn {
-    to { opacity: 1; }
-  }
-
-  #ring {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-  }
-
-  .thumb {
-    position: absolute;
-    top: 0;
-    left: 0;
-    aspect-ratio: 2 / 3;
-    object-fit: cover;
-    opacity: 0;
-    will-change: transform, opacity;
-  }
-
-  @media (max-width: 600px) {
-    .center-text {
-      font-size: 11px;
-      gap: 1.2em;
-    }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COVER STORY — Personal Cultural Magazine &amp; Archive</title>
+  <meta
+    name="description"
+    content="COVER STORY (coverstoryedit.com). A personal cultural magazine and living archive of films, records, books, internet culture, and whatever else is currently on my mind."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Archivo+Narrow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial Narrow,sans-serif' font-weight='700' font-size='18'%3ECS%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- ======================================================================
+       MAIN STREAM (Hero, Sticky Top Bar, Currently, Archive, About, Footer)
+       Hidden cleanly when viewing a single Entry Reader page.
+       ====================================================================== -->
+  <div id="main-stream" class="main-stream">
+    <!-- 01. Magazine Masthead Hero -->
+    <header id="hero" class="hero">
+      <div class="hero__backdrop" aria-hidden="true">
+        <div class="hero__image-wrap">
+          <img id="hero-image" class="hero__image" src="" alt="" />
+          <div class="hero__scrim"></div>
+          <div class="film-grain"></div>
+        </div>
+      </div>
 
-<div class="center-text">
-  <span class="wordmark">COVER STORY</span>
-  <span class="coming-soon">Coming Soon</span>
-</div>
+      <div class="hero__top">
+        <div id="masthead-wrap" class="hero__masthead-wrap">
+          <div id="hero-masthead" class="hero__masthead" aria-label="COVER STORY">COVER STORY</div>
+        </div>
 
-<div id="ring" aria-hidden="true"></div>
+        <div class="hero__subbar">
+          <div class="hero__year">©2026</div>
 
-<script>
-(function () {
-  var COUNT = 28;
-  var SPIN_PERIOD = 90000;   // ms per full revolution
-  var INTRO_MS = 3000;       // bloom duration
-  var RADIUS_FRAC = 0.38;    // of min(vw, vh)
+          <nav class="hero__stacked-nav" aria-label="Hero Navigation">
+            <a href="#currently">Currently</a>
+            <a href="#archive" data-set-view="grid">Archive</a>
+            <a href="#archive" data-set-view="orbit">Orbit</a>
+            <a href="#about">About</a>
+          </nav>
 
-  var ring = document.getElementById('ring');
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          <p id="hero-descriptor" class="hero__descriptor"></p>
 
-  // Deterministic pseudo-random so the layout is stable across loads
-  function mulberry32(a) {
-    return function () {
-      a |= 0; a = (a + 0x6D2B79F5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  var rand = mulberry32(20260717);
+          <div class="hero__top-cta">
+            <a href="#archive" id="hero-archive-btn" class="btn-status">
+              <span>ARCHIVE</span>
+              <span class="btn-status__dot" aria-hidden="true"></span>
+            </a>
+          </div>
+        </div>
+      </div>
 
-  var items = [];
-  for (var i = 0; i < COUNT; i++) {
-    var img = document.createElement('img');
-    img.className = 'thumb';
-    img.alt = '';
-    img.draggable = false;
-    img.src = 'https://picsum.photos/seed/coverstory' + i + '/120/180?grayscale';
-    ring.appendChild(img);
-    items.push({
-      el: img,
-      angle: (i / COUNT) * Math.PI * 2,
-      widthFactor: 0.030 + rand() * 0.022, // of min(vw, vh)
-      maxOpacity: 0.75 + rand() * 0.25, // 0.75–1
-      delay: rand() * 1400              // staggered fade-in start (ms)
-    });
-  }
+      <div class="hero__bottom">
+        <div class="hero__feature">
+          <h1 id="hero-headline" class="hero__headline"></h1>
+          <button id="hero-read-btn" type="button" class="btn-status">
+            <span>READ</span>
+            <span class="btn-status__dot" aria-hidden="true"></span>
+          </button>
+        </div>
 
-  var radius = 0;
-  var minDim = 0;
-  function measure() {
-    minDim = Math.min(window.innerWidth, window.innerHeight);
-    radius = minDim * RADIUS_FRAC;
-  }
-  measure();
-  window.addEventListener('resize', measure);
+        <a href="#currently" class="hero__scroll">
+          <span>Scroll to explore.</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </header>
+  </div>
 
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-  }
+  <!-- 02. Ultra-Slim 42px Dark Hairline Top Bar (Shared by Main Stream & Reader) -->
+  <div id="topbar" class="topbar">
+    <div class="container topbar__inner">
+      <a href="#top" id="topbar-brand" class="topbar__brand">COVER STORY</a>
+      <div id="topbar-center" class="topbar__center">EDITION // 2026</div>
+      <nav class="topbar__nav" aria-label="Primary Navigation">
+        <a href="#currently" class="topbar__link topbar__link--hide-xs" data-nav="currently">Currently</a>
+        <a href="#archive" class="topbar__link" data-nav="archive" data-set-view="grid">Archive</a>
+        <a href="#archive" class="topbar__link" data-nav="orbit" data-set-view="orbit">Orbit</a>
+        <button id="menu-open-btn" type="button" class="topbar__link" aria-expanded="false" aria-controls="menu-overlay">
+          Menu
+        </button>
+      </nav>
+    </div>
+  </div>
 
-  function render(elapsed) {
-    var intro = Math.min(elapsed / INTRO_MS, 1);
-    var r = radius * easeOutCubic(intro);
-    var spin = (elapsed / SPIN_PERIOD) * Math.PI * 2;
+  <!-- Remaining Main Sections -->
+  <main id="main-sections" class="main-stream">
+    <!-- 03. "Currently / In Rotation" Spatial Canvas -->
+    <section id="currently" class="currently" aria-labelledby="currently-heading">
+      <h2 id="currently-heading" class="sr-only">Currently in rotation</h2>
 
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      var a = it.angle + spin;
-      var x = Math.sin(a) * r;
-      var y = -Math.cos(a) * r;
-      var fade = Math.min(Math.max((elapsed - it.delay) / 1200, 0), 1);
-      it.el.style.opacity = (fade * it.maxOpacity).toFixed(3);
-      it.el.style.width = (minDim * it.widthFactor).toFixed(2) + 'px';
-      it.el.style.transform =
-        'translate(-50%, -50%) translate(' +
-        (window.innerWidth / 2 + x).toFixed(2) + 'px,' +
-        (window.innerHeight / 2 + y).toFixed(2) + 'px)';
-    }
-  }
+      <div class="currently__bg-type" aria-hidden="true">
+        <span class="currently__bg-word currently__bg-word--top">CURRENTLY</span>
+        <span class="currently__bg-word currently__bg-word--bottom">(NOW)</span>
+      </div>
 
-  if (reduceMotion) {
-    // Static formed ring, no bloom, no spin
-    render(INTRO_MS + 2000);
-    window.addEventListener('resize', function () { render(INTRO_MS + 2000); });
-  } else {
-    var start = performance.now();
-    (function frame(now) {
-      render(now - start);
-      requestAnimationFrame(frame);
-    })(start);
-  }
-})();
-</script>
+      <div class="container">
+        <div id="currently-stage" class="currently__stage">
+          <!-- Populated from js/data.js -->
+        </div>
+      </div>
+    </section>
 
+    <!-- 04. The Archive (Visual Contact Sheet Grid + Static Upright Orbit) -->
+    <section id="archive" class="archive" aria-labelledby="archive-heading">
+      <div class="container">
+        <h2 id="archive-heading" class="sr-only">Archive</h2>
+
+        <div class="archive__bar">
+          <div id="archive-filters" class="archive__filters" role="tablist" aria-label="Filter entries by category">
+            <!-- Populated via js/app.js -->
+          </div>
+
+          <div class="archive__controls">
+            <span id="archive-count" class="archive__count">20 ENTRIES</span>
+            <div class="view-switch" role="group" aria-label="Archive view mode">
+              <button id="view-grid-btn" type="button" class="view-switch__btn is-active" aria-pressed="true">
+                GRID
+              </button>
+              <span class="view-switch__sep" aria-hidden="true">/</span>
+              <button id="view-orbit-btn" type="button" class="view-switch__btn" aria-pressed="false">
+                ORBIT
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Contact Sheet Grid -->
+        <div id="contact-grid" class="contact-grid"></div>
+
+        <!-- Static Upright Orbit Mode (Zero Outer Circle) -->
+        <div id="orbit-view" class="orbit-view" hidden>
+          <div id="orbit-ring" class="orbit-ring" aria-label="Orbital archive frames"></div>
+          <div class="orbit-center">
+            <span id="orbit-center-tag" class="orbit-center__tag">ARCHIVE // 20 ENTRIES</span>
+            <span id="orbit-center-title" class="orbit-center__title">COVER STORY</span>
+            <button id="orbit-center-action" type="button" class="orbit-center__action" disabled>
+              Select a frame
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Minimal About Section -->
+    <section id="about" class="about" aria-labelledby="about-heading">
+      <div class="container about__grid">
+        <h2 id="about-heading" class="mono-label">[ABOUT]</h2>
+
+        <p class="about__copy">
+          Cover Story Edit is a personal cultural magazine and living archive — a quiet dark room for whatever film,
+          record, book, or corner of internet culture is currently on my mind. Placeholder copy to be replaced once the
+          first real entries go live.
+        </p>
+
+        <div class="about__meta">
+          <div class="about__meta-row">
+            <span>Format</span>
+            <span>Solo Editorial &amp; Archive</span>
+          </div>
+          <div class="about__meta-row">
+            <span>Domain</span>
+            <span>coverstoryedit.com</span>
+          </div>
+          <div class="about__meta-row">
+            <span>Instagram</span>
+            <a href="https://instagram.com/coverstoryedit" target="_blank" rel="noreferrer">@coverstoryedit ↗</a>
+          </div>
+          <div class="about__meta-row">
+            <span>Contact</span>
+            <a href="mailto:hello@coverstoryedit.com">hello@coverstoryedit.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. Quiet Closing Beat & Colophon Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer__dispatch">
+          <p class="footer__note">
+            End of the page — drop your email if you want a quiet note whenever something new goes up.
+          </p>
+
+          <div>
+            <form id="dispatch-form" class="dispatch-form" novalidate>
+              <label for="dispatch-email" class="sr-only">Email address</label>
+              <input
+                id="dispatch-email"
+                class="dispatch-form__input"
+                type="email"
+                placeholder="YOUR@EMAIL.COM"
+                autocomplete="email"
+              />
+              <button type="submit" class="btn-status">
+                <span>JOIN</span>
+                <span class="btn-status__dot" aria-hidden="true"></span>
+              </button>
+            </form>
+            <div id="dispatch-status" class="dispatch-form__status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="footer__colophon">
+          <span>©2026 COVER STORY</span>
+          <div class="footer__links">
+            <a href="#currently">Currently</a>
+            <a href="#archive">Archive</a>
+            <a href="#about">About</a>
+            <a href="https://instagram.com/coverstoryedit" target="_blank" rel="noreferrer">Instagram ↗</a>
+          </div>
+          <span>COVERSTORYEDIT.COM</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       07. Flexible Entry Reader View (#entry/<slug>)
+       ====================================================================== -->
+  <article id="entry-reader" class="reader" hidden aria-label="Entry Reader">
+    <div class="container">
+      <div id="reader-content" class="reader__wrap">
+        <!-- Populated dynamically from js/data.js -->
+      </div>
+    </div>
+  </article>
+
+  <!-- ======================================================================
+       08. Full-Screen Menu Overlay
+       ====================================================================== -->
+  <div id="menu-overlay" class="menu-overlay" hidden role="dialog" aria-modal="true" aria-label="Site Menu">
+    <div class="menu-overlay__top">
+      <div class="container topbar__inner">
+        <span class="topbar__brand">COVER STORY</span>
+        <span class="topbar__center">EDITION // 2026</span>
+        <div class="topbar__nav">
+          <button id="menu-close-btn" type="button" class="topbar__link is-active">Close ×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container menu-overlay__body">
+      <ul id="menu-list" class="menu-list">
+        <li class="menu-list__item">
+          <a href="#currently" class="menu-list__link" data-menu-key="currently">
+            <span class="menu-list__num">[01]</span>
+            <span class="menu-list__label">Currently</span>
+            <span class="menu-list__count">04</span>
+          </a>
+        </li>
+        <li class="menu-list__item">
+          <a href="#archive" class="menu-list__link" data-menu-key="archive" data-set-view="grid">
+            <span class="menu-list__num">[02]</span>
+            <span class="menu-list__label">Archive</span>
+            <span id="menu-archive-count" class="menu-list__count">20</span>
+          </a>
+        </li>
+        <li class="menu-list__item">
+          <a href="#archive" class="menu-list__link" data-menu-key="orbit" data-set-view="orbit">
+            <span class="menu-list__num">[03]</span>
+            <span class="menu-list__label">Orbit</span>
+            <span class="menu-list__count">RING</span>
+          </a>
+        </li>
+        <li class="menu-list__item">
+          <a href="#about" class="menu-list__link" data-menu-key="about">
+            <span class="menu-list__num">[04]</span>
+            <span class="menu-list__label">About</span>
+            <span class="menu-list__count">INFO</span>
+          </a>
+        </li>
+        <li class="menu-list__item">
+          <a
+            href="https://instagram.com/coverstoryedit"
+            target="_blank"
+            rel="noreferrer"
+            class="menu-list__link"
+            data-menu-key="instagram"
+          >
+            <span class="menu-list__num">[05]</span>
+            <span class="menu-list__label">Instagram ↗</span>
+            <span class="menu-list__count">@COVERSTORYEDIT</span>
+          </a>
+        </li>
+      </ul>
+
+      <aside class="menu-preview" aria-hidden="true">
+        <div class="menu-preview__frame">
+          <img id="menu-preview-img" src="" alt="" />
+        </div>
+        <div class="menu-preview__caption">
+          <span>CURRENT EDITION — 2026</span>
+          <span id="menu-preview-stats">20 ENTRIES · 4 IN ROTATION</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="menu-overlay__footer">
+      <div class="container menu-overlay__footer-inner">
+        <div class="footer__links">
+          <a href="https://instagram.com/coverstoryedit" target="_blank" rel="noreferrer">Instagram ↗</a>
+          <a href="#archive" data-close-menu>Letterboxd ↗</a>
+          <a href="#archive" data-close-menu>Are.na ↗</a>
+        </div>
+        <a href="mailto:hello@coverstoryedit.com">hello@coverstoryedit.com</a>
+        <span>ESC</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       09. Note Modal (Currently -> NOTE +)
+       ====================================================================== -->
+  <div id="note-modal" class="note-modal" hidden role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="note-modal__dialog">
+      <div class="note-modal__head">
+        <span id="note-modal-title" class="mono-label">NOTE // CURRENTLY</span>
+        <button id="note-modal-close" type="button" class="mono-label">CLOSE ×</button>
+      </div>
+      <p id="note-modal-body" class="note-modal__body"></p>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
