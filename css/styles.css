@@ -142,8 +142,9 @@ a:focus-visible {
 
 .hero__masthead-wrap {
   width: 100%;
-  overflow: hidden;
+  overflow: visible;
   text-align: center;
+  line-height: 0;
 }
 
 .hero__masthead {
@@ -152,20 +153,23 @@ a:focus-visible {
   font-family: var(--font-masthead);
   font-weight: 700;
   font-size: clamp(4.8rem, 16.5vw, 15rem);
-  line-height: 0.84;
+  line-height: 0.94;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--ink-primary);
   white-space: nowrap;
+  vertical-align: top;
   user-select: none;
 }
 
 .hero__subbar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: baseline;
+  align-items: center;
   gap: 16px;
-  padding: 14px 0 22px;
+  margin-top: clamp(18px, 2vw, 26px);
+  padding: 13px 0;
+  border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -178,7 +182,7 @@ a:focus-visible {
 .hero__nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   font-size: var(--ui-size);
   letter-spacing: 0.02em;
 }
@@ -201,7 +205,7 @@ a:focus-visible {
 
 /* Hard-Cropped Borderless Cinema Frame — Zero Muddy Scrims */
 .hero__plate {
-  margin-top: clamp(20px, 2.4vw, 32px);
+  margin-top: clamp(18px, 2vw, 26px);
   width: 100%;
   cursor: pointer;
 }
