@@ -1,7 +1,7 @@
 /* ==========================================================================
-   COVER STORY EDIT — Phase 1 UI State & View Controller
-   Focuses strictly on layout geometry, filtering, view switching, and routing.
-   Animations & kinetic physics intentionally deferred to Phase 2.
+   COVER STORY EDIT — Phase 1 UI Controller (De-AI Editorial Build)
+   Handles masthead edge-to-edge fit, borderless mixed-ratio archive,
+   upright Orbit layout, Menu Overlay, Entry Reader, and About view.
    ========================================================================== */
 
 (function () {
@@ -10,33 +10,36 @@
   var DATA = window.COVER_STORY_DATA;
   if (!DATA) return;
 
-  var CATEGORIES = ["ALL", "FILM", "MUSIC", "READING", "CULTURE", "NOTES"];
+  var CATEGORIES = ["All", "Film", "Music", "Reading", "Culture", "Notes"];
 
   var state = {
-    category: "ALL",
-    viewMode: "grid", // "grid" | "orbit"
+    category: "All",
+    viewMode: "grid",
     activeOrbitSlug: null,
-    activeEntrySlug: null,
-    isPlayingPlaceholder: false
+    activeView: "home", // "home" | "entry" | "about"
+    activeEntrySlug: null
   };
 
-  // DOM References
   var mainHeroWrap = document.getElementById("main-stream");
   var mainSections = document.getElementById("main-sections");
   var readerSection = document.getElementById("entry-reader");
   var readerContent = document.getElementById("reader-content");
+  var aboutView = document.getElementById("about-view");
 
   var heroMasthead = document.getElementById("hero-masthead");
   var mastheadWrap = document.getElementById("masthead-wrap");
   var heroImage = document.getElementById("hero-image");
   var heroDescriptor = document.getElementById("hero-descriptor");
   var heroHeadline = document.getElementById("hero-headline");
+  var heroCreditMain = document.getElementById("hero-credit-main");
+  var heroCreditSub = document.getElementById("hero-credit-sub");
+  var heroPlate = document.getElementById("hero-plate");
   var heroReadBtn = document.getElementById("hero-read-btn");
 
   var topbarBrand = document.getElementById("topbar-brand");
   var topbarCenter = document.getElementById("topbar-center");
 
-  var currentlyStage = document.getElementById("currently-stage");
+  var currentlyGrid = document.getElementById("currently-grid");
   var archiveFilters = document.getElementById("archive-filters");
   var archiveCount = document.getElementById("archive-count");
   var contactGrid = document.getElementById("contact-grid");
@@ -56,15 +59,13 @@
   var menuArchiveCount = document.getElementById("menu-archive-count");
   var menuPreviewStats = document.getElementById("menu-preview-stats");
 
+  var aboutBackBtn = document.getElementById("about-back-btn");
+
   var noteModal = document.getElementById("note-modal");
+  var noteModalTitle = document.getElementById("note-modal-title");
   var noteModalBody = document.getElementById("note-modal-body");
   var noteModalClose = document.getElementById("note-modal-close");
 
-  var dispatchForm = document.getElementById("dispatch-form");
-  var dispatchEmail = document.getElementById("dispatch-email");
-  var dispatchStatus = document.getElementById("dispatch-status");
-
-  // Deterministic PRNG matching original Coming Soon layout stability
   function mulberry32(seed) {
     return function () {
       seed |= 0;
@@ -83,7 +84,7 @@
   }
 
   function getFilteredEntries() {
-    if (state.category === "ALL") return DATA.entries;
+    if (state.category === "All") return DATA.entries;
     return DATA.entries.filter(function (entry) {
       return entry.category === state.category;
     });
@@ -97,7 +98,6 @@
     var containerWidth = mastheadWrap.clientWidth;
     if (!containerWidth) return;
 
-    // Measure text width at a known reference size and scale cleanly to fill ~99% width
     heroMasthead.style.fontSize = "100px";
     var textWidth = heroMasthead.scrollWidth;
     if (textWidth > 0) {
@@ -107,69 +107,80 @@
   }
 
   // ------------------------------------------------------------------------
-  // 02. Render Hero
+  // 02. Render Hard-Cropped Hero
   // ------------------------------------------------------------------------
   function renderHero() {
     var coverEntry = findEntry(DATA.coverStorySlug);
     heroImage.src = coverEntry.heroImage || coverEntry.cover;
     heroImage.alt = coverEntry.shortTitle;
-    heroDescriptor.innerHTML = DATA.descriptor.replace("\n", "<br />");
+    heroDescriptor.textContent = DATA.descriptor;
     heroHeadline.textContent = coverEntry.title;
+    heroCreditMain.textContent = coverEntry.creator + ", " + coverEntry.year;
+    heroCreditSub.textContent = coverEntry.category + " · " + coverEntry.logged;
 
-    heroReadBtn.addEventListener("click", function () {
+    heroPlate.addEventListener("click", function () {
+      openEntry(coverEntry.slug);
+    });
+    heroPlate.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEntry(coverEntry.slug);
+      }
+    });
+    heroReadBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
       openEntry(coverEntry.slug);
     });
   }
 
   // ------------------------------------------------------------------------
-  // 03. Render "Currently / In Rotation" Spatial Canvas
+  // 03. Render De-Boxed "Currently" Front-of-Book Editorial Strip
   // ------------------------------------------------------------------------
   function renderCurrently() {
     var cur = DATA.currently;
-    currentlyStage.innerHTML =
-      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
-        '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
-        '<div class="artifact-card__media artifact-card__media--cinema">' +
+    currentlyGrid.innerHTML =
+      '<article class="rotation-item rotation-item--clickable" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
+        '<span class="rotation-item__label">' + cur.watching.label + '</span>' +
+        '<div class="rotation-item__media rotation-item__media--film">' +
           '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="lazy" />' +
         '</div>' +
-        '<div class="artifact-card__footer">' +
-          '<span class="artifact-card__title">' + cur.watching.title + '</span>' +
-          '<span class="artifact-card__meta">' + cur.watching.meta + '</span>' +
+        '<div class="rotation-item__meta">' +
+          '<span class="rotation-item__title">' + cur.watching.title + '</span>' +
+          '<span class="rotation-item__sub">' + cur.watching.meta + '</span>' +
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card currently__card--note">' +
-        '<span class="artifact-card__kicker">' + cur.note.kicker + '</span>' +
-        '<p class="currently__note-text">' + cur.note.preview + '</p>' +
-        '<div>' +
-          '<button type="button" id="currently-note-btn" class="artifact-card__plus" aria-label="Expand full note">+</button>' +
+      '<article class="rotation-item rotation-item--clickable" data-open-slug="' + cur.listening.slug + '" tabindex="0">' +
+        '<span class="rotation-item__label">' + cur.listening.label + '</span>' +
+        '<div class="rotation-item__media rotation-item__media--record">' +
+          '<img src="' + cur.listening.image + '" alt="' + cur.listening.title + '" loading="lazy" />' +
+        '</div>' +
+        '<div class="rotation-item__meta">' +
+          '<span class="rotation-item__title">' + cur.listening.title + '</span>' +
+          '<span class="rotation-item__sub">' + cur.listening.meta + '</span>' +
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
-        '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
-        '<div class="artifact-card__media artifact-card__media--mono">' +
+      '<article class="rotation-item rotation-item--clickable" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
+        '<span class="rotation-item__label">' + cur.reading.label + '</span>' +
+        '<div class="rotation-item__media rotation-item__media--book">' +
           '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="lazy" />' +
         '</div>' +
-        '<div class="artifact-card__footer">' +
-          '<span class="artifact-card__title">' + cur.reading.title + '</span>' +
-          '<span class="artifact-card__meta">' + cur.reading.meta + '</span>' +
+        '<div class="rotation-item__meta">' +
+          '<span class="rotation-item__title">' + cur.reading.title + '</span>' +
+          '<span class="rotation-item__sub">' + cur.reading.meta + '</span>' +
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card currently__card--listening">' +
-        '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
-        '<div class="audio-row">' +
-          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Play preview placeholder">▶</button>' +
-          '<div class="audio-row__main">' +
-            '<div class="audio-row__bar"><div class="audio-row__fill" style="width:' + cur.listening.progress + '%"></div></div>' +
-            '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>— ' + cur.listening.track + '</span></a>' +
-          '</div>' +
-          '<span class="audio-row__time">' + cur.listening.duration + '</span>' +
+      '<aside class="currently__marginalia">' +
+        '<span class="rotation-item__label">' + cur.note.label + ' · ' + cur.note.date + '</span>' +
+        '<p class="currently__note-body">' + cur.note.preview + '</p>' +
+        '<div>' +
+          '<button type="button" id="currently-note-btn" class="text-link">Read full note →</button>' +
         '</div>' +
-      '</article>';
+      '</aside>';
 
-    currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (card) {
+    currentlyGrid.querySelectorAll("[data-open-slug]").forEach(function (card) {
       card.addEventListener("click", function () {
         openEntry(card.getAttribute("data-open-slug"));
       });
@@ -185,18 +196,10 @@
     if (noteBtn) {
       noteBtn.addEventListener("click", openNoteModal);
     }
-
-    var playBtn = document.getElementById("listening-play-btn");
-    if (playBtn) {
-      playBtn.addEventListener("click", function () {
-        state.isPlayingPlaceholder = !state.isPlayingPlaceholder;
-        playBtn.textContent = state.isPlayingPlaceholder ? "❚❚" : "▶";
-      });
-    }
   }
 
   // ------------------------------------------------------------------------
-  // 04. Archive Filters, Visual Contact Sheet Grid & Static Upright Orbit
+  // 04. Archive Filters, Mixed-Ratio Borderless Grid & Static Upright Orbit
   // ------------------------------------------------------------------------
   function renderFilters() {
     archiveFilters.innerHTML = CATEGORIES.map(function (cat) {
@@ -222,15 +225,15 @@
   function renderContactGrid(entries) {
     contactGrid.innerHTML = entries
       .map(function (entry) {
+        var mod = entry.category.toLowerCase();
         return (
-          '<article class="sheet-card" data-slug="' + entry.slug + '" tabindex="0">' +
+          '<article class="sheet-card sheet-card--' + mod + '" data-slug="' + entry.slug + '" tabindex="0">' +
             '<div class="sheet-card__media">' +
               '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
-              '<span class="sheet-card__index">' + entry.id + '</span>' +
             '</div>' +
             '<div class="sheet-card__meta">' +
               '<span class="sheet-card__title">' + entry.shortTitle + '</span>' +
-              '<span class="sheet-card__tag">' + entry.category + '</span>' +
+              '<span class="sheet-card__tag">' + entry.category + ', ' + entry.year + '</span>' +
             '</div>' +
           '</article>'
         );
@@ -252,17 +255,17 @@
 
   function updateOrbitCenter(entry, totalCount) {
     if (!entry) {
-      orbitCenterTag.textContent = "ARCHIVE // " + totalCount + " ENTRIES";
-      orbitCenterTitle.textContent = "COVER STORY";
+      orbitCenterTag.textContent = totalCount + (totalCount === 1 ? " entry" : " entries");
+      orbitCenterTitle.textContent = "Cover Story";
       orbitCenterAction.textContent = "Hover or select a frame";
       orbitCenterAction.disabled = true;
       orbitCenterAction.onclick = null;
       return;
     }
 
-    orbitCenterTag.textContent = "[" + entry.category + "]";
+    orbitCenterTag.textContent = entry.category + " · " + entry.year;
     orbitCenterTitle.textContent = entry.shortTitle;
-    orbitCenterAction.textContent = entry.year + " // Open →";
+    orbitCenterAction.textContent = "Open entry →";
     orbitCenterAction.disabled = false;
     orbitCenterAction.onclick = function () {
       openEntry(entry.slug);
@@ -296,7 +299,6 @@
 
       btn.style.width = width.toFixed(1) + "px";
       btn.style.opacity = baseOpacity.toFixed(2);
-      // Strictly upright (0deg rotation) — zero outer circle stroke
       btn.style.transform =
         "translate(-50%, -50%) translate(" +
         (cx + x).toFixed(1) + "px, " +
@@ -310,16 +312,16 @@
   function renderOrbit(entries) {
     orbitRing.innerHTML = entries
       .map(function (entry) {
+        var imgSrc = entry.orbitCover || entry.cover;
         return (
           '<button type="button" class="orbit-thumb" data-slug="' + entry.slug + '" aria-label="Preview ' + entry.shortTitle + '">' +
-            '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
+            '<img src="' + imgSrc + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
           '</button>'
         );
       })
       .join("");
 
-    var buttons = orbitRing.querySelectorAll(".orbit-thumb");
-    buttons.forEach(function (btn) {
+    orbitRing.querySelectorAll(".orbit-thumb").forEach(function (btn) {
       var slug = btn.getAttribute("data-slug");
       var entry = findEntry(slug);
 
@@ -346,11 +348,11 @@
       });
     });
 
-    orbitRing.addEventListener("mouseleave", function () {
+    orbitRing.onmouseleave = function () {
       state.activeOrbitSlug = null;
       layoutOrbit(entries);
       updateOrbitCenter(null, entries.length);
-    });
+    };
 
     updateOrbitCenter(null, entries.length);
     layoutOrbit(entries);
@@ -375,15 +377,55 @@
 
   function renderArchive() {
     var entries = getFilteredEntries();
-    archiveCount.textContent = entries.length + (entries.length === 1 ? " ENTRY" : " ENTRIES");
+    archiveCount.textContent = entries.length + (entries.length === 1 ? " entry" : " entries");
     renderContactGrid(entries);
     renderOrbit(entries);
     setArchiveView(state.viewMode);
   }
 
   // ------------------------------------------------------------------------
-  // 05. Flexible Entry Reader View (#entry/<slug>)
+  // 05. View Switching: Home Stream, Entry Reader, Dedicated About View
   // ------------------------------------------------------------------------
+  function showHome(scrollTargetId) {
+    state.activeView = "home";
+    state.activeEntrySlug = null;
+    readerSection.hidden = true;
+    aboutView.hidden = true;
+    mainHeroWrap.hidden = false;
+    mainSections.hidden = false;
+    topbarCenter.textContent = DATA.editionLabel;
+
+    if (scrollTargetId) {
+      if (window.location.hash !== "#" + scrollTargetId) {
+        window.location.hash = "#" + scrollTargetId;
+      }
+      var el = document.getElementById(scrollTargetId);
+      if (el) el.scrollIntoView();
+    } else {
+      history.replaceState(null, "", window.location.pathname);
+      window.scrollTo(0, 0);
+    }
+
+    fitMasthead();
+    if (state.viewMode === "orbit") {
+      layoutOrbit(getFilteredEntries());
+    }
+  }
+
+  function openAbout() {
+    state.activeView = "about";
+    state.activeEntrySlug = null;
+    if (window.location.hash !== "#about") {
+      window.location.hash = "#about";
+    }
+    mainHeroWrap.hidden = true;
+    mainSections.hidden = true;
+    readerSection.hidden = true;
+    aboutView.hidden = false;
+    topbarCenter.textContent = "About";
+    window.scrollTo(0, 0);
+  }
+
   function renderReader(slug) {
     var entry = findEntry(slug);
     var idx = DATA.entries.indexOf(entry);
@@ -421,22 +463,11 @@
         : "";
 
     readerContent.innerHTML =
-      '<div class="reader__utility">' +
-        '<button type="button" id="reader-back-btn" class="reader__back">← ARCHIVE</button>' +
-        '<div class="reader__badges">' +
-          '<span class="tag-badge">' + entry.category + '</span>' +
-          '<span class="mono-label">' + entry.logged + '</span>' +
-        '</div>' +
-      '</div>' +
-
+      '<button type="button" id="reader-back-btn" class="reader__back">← Archive</button>' +
       '<h1 class="reader__title">' + entry.title + '</h1>' +
       (entry.subtitle ? '<p class="reader__subtitle">' + entry.subtitle + '</p>' : '') +
-
-      '<div class="reader__credits">' +
-        '<div class="reader__credit-cell"><span>Category</span><span>' + entry.category + '</span></div>' +
-        '<div class="reader__credit-cell"><span>Subject</span><span>' + entry.creator + '</span></div>' +
-        '<div class="reader__credit-cell"><span>Year</span><span>' + entry.year + '</span></div>' +
-        '<div class="reader__credit-cell"><span>Logged</span><span>' + entry.logged + '</span></div>' +
+      '<div class="reader__byline">' +
+        entry.category + ' · ' + entry.creator + ', ' + entry.year + ' · Logged ' + entry.logged +
       '</div>' +
 
       (figuresHtml
@@ -451,23 +482,24 @@
 
       '<a href="#entry/' + nextEntry.slug + '" class="reader__next">' +
         '<div class="reader__next-meta">' +
-          '<span class="mono-label">NEXT ENTRY →</span>' +
+          '<span class="meta-mono">Next →</span>' +
           '<span class="reader__next-title">' + nextEntry.shortTitle + '</span>' +
         '</div>' +
-        '<img class="reader__next-thumb" src="' + nextEntry.cover + '" alt="' + nextEntry.shortTitle + '" />' +
+        '<img class="reader__next-thumb" src="' + (nextEntry.orbitCover || nextEntry.cover) + '" alt="' + nextEntry.shortTitle + '" />' +
       '</a>';
 
     var backBtn = document.getElementById("reader-back-btn");
     if (backBtn) {
       backBtn.addEventListener("click", function () {
-        closeEntry("archive");
+        showHome("archive");
       });
     }
 
-    topbarCenter.textContent = entry.category + " // " + entry.year;
+    topbarCenter.textContent = entry.category + ", " + entry.year;
   }
 
   function openEntry(slug) {
+    state.activeView = "entry";
     state.activeEntrySlug = slug;
     if (window.location.hash !== "#entry/" + slug) {
       window.location.hash = "#entry/" + slug;
@@ -475,44 +507,26 @@
     renderReader(slug);
     mainHeroWrap.hidden = true;
     mainSections.hidden = true;
+    aboutView.hidden = true;
     readerSection.hidden = false;
     window.scrollTo(0, 0);
-  }
-
-  function closeEntry(scrollTargetId) {
-    state.activeEntrySlug = null;
-    readerSection.hidden = true;
-    mainHeroWrap.hidden = false;
-    mainSections.hidden = false;
-    topbarCenter.textContent = DATA.editionLabel;
-
-    if (scrollTargetId) {
-      if (window.location.hash !== "#" + scrollTargetId) {
-        window.location.hash = "#" + scrollTargetId;
-      }
-      var el = document.getElementById(scrollTargetId);
-      if (el) el.scrollIntoView();
-    } else {
-      history.replaceState(null, "", window.location.pathname);
-      window.scrollTo(0, 0);
-    }
-    fitMasthead();
-    if (state.viewMode === "orbit") {
-      layoutOrbit(getFilteredEntries());
-    }
   }
 
   function handleHashRoute() {
     var hash = window.location.hash || "";
     if (hash.indexOf("#entry/") === 0) {
-      var slug = hash.slice("#entry/".length);
-      openEntry(slug);
+      openEntry(hash.slice("#entry/".length));
       return;
     }
-
-    if (state.activeEntrySlug) {
+    if (hash === "#about") {
+      openAbout();
+      return;
+    }
+    if (state.activeView !== "home") {
+      state.activeView = "home";
       state.activeEntrySlug = null;
       readerSection.hidden = true;
+      aboutView.hidden = true;
       mainHeroWrap.hidden = false;
       mainSections.hidden = false;
       topbarCenter.textContent = DATA.editionLabel;
@@ -524,7 +538,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 06. Full-Screen Menu Overlay & Note Modal
+  // 06. Full-Screen Menu Overlay & Note Overlay
   // ------------------------------------------------------------------------
   function openMenu() {
     menuOverlay.hidden = false;
@@ -539,6 +553,7 @@
   }
 
   function openNoteModal() {
+    noteModalTitle.textContent = DATA.currently.note.label + " · " + DATA.currently.note.date;
     noteModalBody.textContent = DATA.currently.note.full;
     noteModal.hidden = false;
     document.body.classList.add("is-locked");
@@ -550,8 +565,8 @@
   }
 
   function initMenu() {
-    menuArchiveCount.textContent = String(DATA.entries.length).padStart(2, "0");
-    menuPreviewStats.textContent = DATA.entries.length + " ENTRIES · 4 IN ROTATION";
+    menuArchiveCount.textContent = String(DATA.entries.length);
+    menuPreviewStats.textContent = DATA.entries.length + " entries · " + DATA.editionLabel;
     menuPreviewImg.src = DATA.menuPreviews.currently;
 
     menuOpenBtn.addEventListener("click", openMenu);
@@ -568,14 +583,15 @@
         var view = link.getAttribute("data-set-view");
         if (view) setArchiveView(view);
         closeMenu();
-        if (state.activeEntrySlug && link.getAttribute("href").indexOf("#") === 0) {
-          closeEntry(link.getAttribute("href").slice(1));
+        if (link.hasAttribute("data-open-about")) {
+          openAbout();
+          return;
+        }
+        var href = link.getAttribute("href") || "";
+        if (state.activeView !== "home" && href.indexOf("#") === 0) {
+          showHome(href.slice(1));
         }
       });
-    });
-
-    menuOverlay.querySelectorAll("[data-close-menu]").forEach(function (el) {
-      el.addEventListener("click", closeMenu);
     });
   }
 
@@ -585,25 +601,36 @@
   function initBindings() {
     topbarBrand.addEventListener("click", function (e) {
       e.preventDefault();
-      closeEntry();
+      showHome();
+    });
+
+    aboutBackBtn.addEventListener("click", function () {
+      showHome();
+    });
+
+    document.querySelectorAll("[data-open-about]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        closeMenu();
+        openAbout();
+      });
     });
 
     document.querySelectorAll("[data-set-view]").forEach(function (link) {
       link.addEventListener("click", function () {
         var view = link.getAttribute("data-set-view");
         if (view) setArchiveView(view);
-        if (state.activeEntrySlug) {
-          closeEntry("archive");
+        if (state.activeView !== "home") {
+          showHome("archive");
         }
       });
     });
 
     document.querySelectorAll("[data-nav]").forEach(function (link) {
       link.addEventListener("click", function () {
-        if (state.activeEntrySlug) {
+        if (state.activeView !== "home") {
           var href = link.getAttribute("href") || "";
           if (href.indexOf("#") === 0) {
-            closeEntry(href.slice(1));
+            showHome(href.slice(1));
           }
         }
       });
@@ -627,17 +654,6 @@
         if (!noteModal.hidden) closeNoteModal();
         if (!menuOverlay.hidden) closeMenu();
       }
-    });
-
-    dispatchForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var val = dispatchEmail.value.trim();
-      if (!val || val.indexOf("@") === -1) {
-        dispatchStatus.textContent = "ENTER A VALID EMAIL ADDRESS.";
-        return;
-      }
-      dispatchEmail.value = "";
-      dispatchStatus.textContent = "SAVED (PLACEHOLDER) — DISPATCH CONNECTED LATER.";
     });
 
     window.addEventListener("hashchange", handleHashRoute);
