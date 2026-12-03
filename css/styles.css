@@ -322,39 +322,64 @@ html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
     filter 980ms var(--ease-cinema) 340ms;
 }
 
-.hero__plate:hover .hero__image {
+.hero__plate:hover .hero__image,
+.hero__plate:focus-visible .hero__image {
   filter: brightness(1.05);
 }
 
-.hero__cursor-tag {
+.hero__viewfinder {
   position: absolute;
+  inset: 14px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.hero__tick {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition:
+    opacity 220ms var(--ease-editorial),
+    transform 280ms var(--ease-editorial);
+}
+
+.hero__tick--tl {
   top: 0;
   left: 0;
-  z-index: 6;
-  padding: 6px 11px;
-  background-color: rgba(0, 0, 0, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  color: var(--ink-primary);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform, opacity;
-  transition: opacity 180ms var(--ease-editorial);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-left: 1px solid rgba(255, 255, 255, 0.9);
+  transform: translate3d(-5px, -5px, 0);
 }
 
-.hero__cursor-tag.is-visible {
+.hero__tick--tr {
+  top: 0;
+  right: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-right: 1px solid rgba(255, 255, 255, 0.9);
+  transform: translate3d(5px, -5px, 0);
+}
+
+.hero__tick--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.9);
+  border-left: 1px solid rgba(255, 255, 255, 0.9);
+  transform: translate3d(-5px, 5px, 0);
+}
+
+.hero__tick--br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.9);
+  border-right: 1px solid rgba(255, 255, 255, 0.9);
+  transform: translate3d(5px, 5px, 0);
+}
+
+.hero__plate:hover .hero__tick,
+.hero__plate:focus-visible .hero__tick {
   opacity: 1;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .hero__cursor-tag {
-    display: none;
-  }
+  transform: translate3d(0, 0, 0);
 }
 
 .hero__caption-bar {
