@@ -9,10 +9,10 @@ category: "Films"
 creator: "Wim Wenders"
 year: "1984"
 logged: "Oct 2026"
-cover: "https://picsum.photos/seed/cse04/960/540"
-orbitCover: "https://picsum.photos/seed/cse04/320/480"
+cover: "content/images/cse04.jpg"
+orbitCover: "content/images/cse04.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse04/1200/675"
+  - src: "content/images/cse04.jpg"
     caption: "Fig. 01 — Placeholder still."
 ---
 

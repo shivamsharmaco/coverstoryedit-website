@@ -9,10 +9,10 @@ category: "Films"
 creator: "Mathieu Kassovitz"
 year: "1995"
 logged: "Aug 2026"
-cover: "https://picsum.photos/seed/cse11/960/540?grayscale"
-orbitCover: "https://picsum.photos/seed/cse11/320/480"
+cover: "content/images/cse11.jpg"
+orbitCover: "content/images/cse11.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse11/1200/675?grayscale"
+  - src: "content/images/cse11.jpg"
     caption: "Fig. 01 — Placeholder monochrome frame."
 ---
 

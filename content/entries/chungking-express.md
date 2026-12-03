@@ -9,10 +9,10 @@ category: "Films"
 creator: "Wong Kar-wai"
 year: "1994"
 logged: "Sep 2026"
-cover: "https://picsum.photos/seed/cse07/960/540"
-orbitCover: "https://picsum.photos/seed/cse07/320/480"
+cover: "content/images/cse07.jpg"
+orbitCover: "content/images/cse07.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse07/1200/675"
+  - src: "content/images/cse07.jpg"
     caption: "Fig. 01 — Placeholder film frame."
 ---
 

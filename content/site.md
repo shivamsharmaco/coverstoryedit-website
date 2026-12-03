@@ -8,13 +8,13 @@ currently:
     kicker: "Watching"
     title: "Fallen Angels"
     meta: "1995"
-    image: "https://picsum.photos/seed/cse-watch-fa/480/720"
+    image: "content/images/cse-watch-fa.jpg"
   reading:
     slug: "ways-of-seeing"
     kicker: "Reading"
     title: "Ways of Seeing"
     meta: "Berger"
-    image: "https://picsum.photos/seed/cse-read-wos/480/720?grayscale"
+    image: "content/images/cse-read-wos.jpg"
   listening:
     slug: "untrue-burial"
     kicker: "Listening"
@@ -28,9 +28,9 @@ currently:
     preview: "Placeholder note for whatever is currently on my mind — half-formed thoughts, late-night rabbit holes, or a quick recommendation."
     full: "Placeholder full note. This space is meant for quick, low-pressure dispatches that don't need a full entry: a scene I can't stop replaying, a record that only works after midnight, or a forgotten corner of the internet worth saving."
 menuPreviews:
-  currently: "https://picsum.photos/seed/coverstory3/480/720?grayscale"
-  archive: "https://picsum.photos/seed/coverstory7/480/720?grayscale"
-  orbit: "https://picsum.photos/seed/coverstory12/480/720?grayscale"
-  about: "https://picsum.photos/seed/coverstory19/480/720?grayscale"
-  instagram: "https://picsum.photos/seed/coverstory22/480/720?grayscale"
+  currently: "content/images/coverstory3.jpg"
+  archive: "content/images/coverstory7.jpg"
+  orbit: "content/images/coverstory12.jpg"
+  about: "content/images/coverstory19.jpg"
+  instagram: "content/images/coverstory22.jpg"
 ---

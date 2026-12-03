@@ -9,10 +9,10 @@ category: "Music"
 creator: "Radiohead"
 year: "2008"
 logged: "Sep 2026"
-cover: "https://picsum.photos/seed/cse06/640/640"
-orbitCover: "https://picsum.photos/seed/cse06/320/480"
+cover: "content/images/cse06.jpg"
+orbitCover: "content/images/cse06.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse06/1200/675"
+  - src: "content/images/cse06.jpg"
     caption: "Fig. 01 — Placeholder session frame."
 ---
 

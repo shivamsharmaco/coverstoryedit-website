@@ -9,10 +9,10 @@ category: "Reading"
 creator: "J. Tanizaki"
 year: "1933"
 logged: "Aug 2026"
-cover: "https://picsum.photos/seed/cse10/480/720"
-orbitCover: "https://picsum.photos/seed/cse10/320/480"
+cover: "content/images/cse10.jpg"
+orbitCover: "content/images/cse10.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse10/1200/675"
+  - src: "content/images/cse10.jpg"
     caption: "Fig. 01 — Placeholder shadow study."
 ---
 

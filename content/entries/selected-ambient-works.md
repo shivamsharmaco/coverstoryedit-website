@@ -9,10 +9,10 @@ category: "Music"
 creator: "Aphex Twin"
 year: "1992"
 logged: "Jul 2026"
-cover: "https://picsum.photos/seed/cse13/640/640"
-orbitCover: "https://picsum.photos/seed/cse13/320/480"
+cover: "content/images/cse13.jpg"
+orbitCover: "content/images/cse13.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse13/1200/675"
+  - src: "content/images/cse13.jpg"
     caption: "Fig. 01 — Placeholder visual."
 ---
 

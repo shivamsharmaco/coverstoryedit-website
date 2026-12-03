@@ -9,10 +9,10 @@ category: "Oddities"
 creator: "Internet"
 year: "2026"
 logged: "Oct 2026"
-cover: "https://picsum.photos/seed/cse05/640/800"
-orbitCover: "https://picsum.photos/seed/cse05/320/480"
+cover: "content/images/cse05.jpg"
+orbitCover: "content/images/cse05.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse05/1200/675"
+  - src: "content/images/cse05.jpg"
     caption: "Fig. 01 — Placeholder visual reference."
 ---
 

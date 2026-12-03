@@ -12,14 +12,14 @@ window.COVER_STORY_DATA = {
       "kicker": "Watching",
       "title": "Fallen Angels",
       "meta": "1995",
-      "image": "https://picsum.photos/seed/cse-watch-fa/480/720"
+      "image": "content/images/cse-watch-fa.jpg"
     },
     "reading": {
       "slug": "ways-of-seeing",
       "kicker": "Reading",
       "title": "Ways of Seeing",
       "meta": "Berger",
-      "image": "https://picsum.photos/seed/cse-read-wos/480/720?grayscale"
+      "image": "content/images/cse-read-wos.jpg"
     },
     "listening": {
       "slug": "untrue-burial",
@@ -37,11 +37,11 @@ window.COVER_STORY_DATA = {
     }
   },
   "menuPreviews": {
-    "currently": "https://picsum.photos/seed/coverstory3/480/720?grayscale",
-    "archive": "https://picsum.photos/seed/coverstory7/480/720?grayscale",
-    "orbit": "https://picsum.photos/seed/coverstory12/480/720?grayscale",
-    "about": "https://picsum.photos/seed/coverstory19/480/720?grayscale",
-    "instagram": "https://picsum.photos/seed/coverstory22/480/720?grayscale"
+    "currently": "content/images/coverstory3.jpg",
+    "archive": "content/images/coverstory7.jpg",
+    "orbit": "content/images/coverstory12.jpg",
+    "about": "content/images/coverstory19.jpg",
+    "instagram": "content/images/coverstory22.jpg"
   },
   "entries": [
     {
@@ -54,16 +54,16 @@ window.COVER_STORY_DATA = {
       "creator": "Wong Kar-wai",
       "year": "1995",
       "logged": "Nov 2026",
-      "cover": "https://picsum.photos/seed/cse-watch-fa/960/540",
-      "orbitCover": "https://picsum.photos/seed/cse-watch-fa/320/480",
-      "heroImage": "https://picsum.photos/seed/cse-watch-fa/1600/720",
+      "cover": "content/images/cse-watch-fa.jpg",
+      "orbitCover": "content/images/cse-watch-fa.jpg",
+      "heroImage": "content/images/cse-watch-fa.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse-watch-fa/960/720",
+          "src": "content/images/cse-watch-fa.jpg",
           "caption": "Fig. 01 — Placeholder cinema still."
         },
         {
-          "src": "https://picsum.photos/seed/coverstory5/960/720",
+          "src": "content/images/coverstory5.jpg",
           "caption": "Fig. 02 — Placeholder lighting study."
         }
       ],
@@ -93,11 +93,11 @@ window.COVER_STORY_DATA = {
       "creator": "Burial",
       "year": "2007",
       "logged": "Nov 2026",
-      "cover": "https://picsum.photos/seed/coverstory14/640/640",
-      "orbitCover": "https://picsum.photos/seed/coverstory14/320/480",
+      "cover": "content/images/coverstory14.jpg",
+      "orbitCover": "content/images/coverstory14.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/coverstory14/1200/675",
+          "src": "content/images/coverstory14.jpg",
           "caption": "Fig. 01 — Placeholder sleeve study."
         }
       ],
@@ -121,15 +121,15 @@ window.COVER_STORY_DATA = {
       "creator": "John Berger",
       "year": "1972",
       "logged": "Oct 2026",
-      "cover": "https://picsum.photos/seed/cse-read-wos/480/720?grayscale",
-      "orbitCover": "https://picsum.photos/seed/cse-read-wos/320/480",
+      "cover": "content/images/cse-read-wos.jpg",
+      "orbitCover": "content/images/cse-read-wos.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/coverstory8/960/720",
+          "src": "content/images/coverstory8.jpg",
           "caption": "Fig. 01 — Placeholder book plate."
         },
         {
-          "src": "https://picsum.photos/seed/coverstory9/960/720",
+          "src": "content/images/coverstory9.jpg",
           "caption": "Fig. 02 — Placeholder margin note."
         }
       ],
@@ -153,11 +153,11 @@ window.COVER_STORY_DATA = {
       "creator": "Internet",
       "year": "2026",
       "logged": "Oct 2026",
-      "cover": "https://picsum.photos/seed/cse05/640/800",
-      "orbitCover": "https://picsum.photos/seed/cse05/320/480",
+      "cover": "content/images/cse05.jpg",
+      "orbitCover": "content/images/cse05.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse05/1200/675",
+          "src": "content/images/cse05.jpg",
           "caption": "Fig. 01 — Placeholder visual reference."
         }
       ],
@@ -175,11 +175,11 @@ window.COVER_STORY_DATA = {
       "creator": "Wim Wenders",
       "year": "1984",
       "logged": "Oct 2026",
-      "cover": "https://picsum.photos/seed/cse04/960/540",
-      "orbitCover": "https://picsum.photos/seed/cse04/320/480",
+      "cover": "content/images/cse04.jpg",
+      "orbitCover": "content/images/cse04.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse04/1200/675",
+          "src": "content/images/cse04.jpg",
           "caption": "Fig. 01 — Placeholder still."
         }
       ],
@@ -197,11 +197,11 @@ window.COVER_STORY_DATA = {
       "creator": "Radiohead",
       "year": "2008",
       "logged": "Sep 2026",
-      "cover": "https://picsum.photos/seed/cse06/640/640",
-      "orbitCover": "https://picsum.photos/seed/cse06/320/480",
+      "cover": "content/images/cse06.jpg",
+      "orbitCover": "content/images/cse06.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse06/1200/675",
+          "src": "content/images/cse06.jpg",
           "caption": "Fig. 01 — Placeholder session frame."
         }
       ],
@@ -219,11 +219,11 @@ window.COVER_STORY_DATA = {
       "creator": "J. Tanizaki",
       "year": "1933",
       "logged": "Aug 2026",
-      "cover": "https://picsum.photos/seed/cse10/480/720",
-      "orbitCover": "https://picsum.photos/seed/cse10/320/480",
+      "cover": "content/images/cse10.jpg",
+      "orbitCover": "content/images/cse10.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse10/1200/675",
+          "src": "content/images/cse10.jpg",
           "caption": "Fig. 01 — Placeholder shadow study."
         }
       ],
@@ -241,11 +241,11 @@ window.COVER_STORY_DATA = {
       "creator": "Cover Story",
       "year": "2026",
       "logged": "Sep 2026",
-      "cover": "https://picsum.photos/seed/cse08/640/800",
-      "orbitCover": "https://picsum.photos/seed/cse08/320/480",
+      "cover": "content/images/cse08.jpg",
+      "orbitCover": "content/images/cse08.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse08/1200/675",
+          "src": "content/images/cse08.jpg",
           "caption": "Fig. 01 — Placeholder specimen."
         }
       ],
@@ -263,11 +263,11 @@ window.COVER_STORY_DATA = {
       "creator": "Wong Kar-wai",
       "year": "1994",
       "logged": "Sep 2026",
-      "cover": "https://picsum.photos/seed/cse07/960/540",
-      "orbitCover": "https://picsum.photos/seed/cse07/320/480",
+      "cover": "content/images/cse07.jpg",
+      "orbitCover": "content/images/cse07.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse07/1200/675",
+          "src": "content/images/cse07.jpg",
           "caption": "Fig. 01 — Placeholder film frame."
         }
       ],
@@ -285,11 +285,11 @@ window.COVER_STORY_DATA = {
       "creator": "Brian Eno",
       "year": "1978",
       "logged": "Aug 2026",
-      "cover": "https://picsum.photos/seed/coverstory16/640/640",
-      "orbitCover": "https://picsum.photos/seed/coverstory16/320/480",
+      "cover": "content/images/coverstory16.jpg",
+      "orbitCover": "content/images/coverstory16.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/coverstory16/1200/675",
+          "src": "content/images/coverstory16.jpg",
           "caption": "Fig. 01 — Placeholder sleeve."
         }
       ],
@@ -307,11 +307,11 @@ window.COVER_STORY_DATA = {
       "creator": "Roland Barthes",
       "year": "1980",
       "logged": "Jun 2026",
-      "cover": "https://picsum.photos/seed/cse15/480/720",
-      "orbitCover": "https://picsum.photos/seed/cse15/320/480",
+      "cover": "content/images/cse15.jpg",
+      "orbitCover": "content/images/cse15.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse15/1200/675",
+          "src": "content/images/cse15.jpg",
           "caption": "Fig. 01 — Placeholder plate."
         }
       ],
@@ -329,11 +329,11 @@ window.COVER_STORY_DATA = {
       "creator": "Internet",
       "year": "2004",
       "logged": "Jul 2026",
-      "cover": "https://picsum.photos/seed/cse12/640/800",
-      "orbitCover": "https://picsum.photos/seed/cse12/320/480",
+      "cover": "content/images/cse12.jpg",
+      "orbitCover": "content/images/cse12.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse12/1200/675",
+          "src": "content/images/cse12.jpg",
           "caption": "Fig. 01 — Placeholder artifact."
         }
       ],
@@ -351,11 +351,11 @@ window.COVER_STORY_DATA = {
       "creator": "Mathieu Kassovitz",
       "year": "1995",
       "logged": "Aug 2026",
-      "cover": "https://picsum.photos/seed/cse11/960/540?grayscale",
-      "orbitCover": "https://picsum.photos/seed/cse11/320/480",
+      "cover": "content/images/cse11.jpg",
+      "orbitCover": "content/images/cse11.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse11/1200/675?grayscale",
+          "src": "content/images/cse11.jpg",
           "caption": "Fig. 01 — Placeholder monochrome frame."
         }
       ],
@@ -373,11 +373,11 @@ window.COVER_STORY_DATA = {
       "creator": "Aphex Twin",
       "year": "1992",
       "logged": "Jul 2026",
-      "cover": "https://picsum.photos/seed/cse13/640/640",
-      "orbitCover": "https://picsum.photos/seed/cse13/320/480",
+      "cover": "content/images/cse13.jpg",
+      "orbitCover": "content/images/cse13.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse13/1200/675",
+          "src": "content/images/cse13.jpg",
           "caption": "Fig. 01 — Placeholder visual."
         }
       ],
@@ -395,11 +395,11 @@ window.COVER_STORY_DATA = {
       "creator": "Subculture",
       "year": "2026",
       "logged": "Jun 2026",
-      "cover": "https://picsum.photos/seed/cse16/640/800",
-      "orbitCover": "https://picsum.photos/seed/cse16/320/480",
+      "cover": "content/images/cse16.jpg",
+      "orbitCover": "content/images/cse16.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse16/1200/675",
+          "src": "content/images/cse16.jpg",
           "caption": "Fig. 01 — Placeholder tape."
         }
       ],
@@ -417,11 +417,11 @@ window.COVER_STORY_DATA = {
       "creator": "Andrei Tarkovsky",
       "year": "1979",
       "logged": "Jul 2026",
-      "cover": "https://picsum.photos/seed/cse14/960/540",
-      "orbitCover": "https://picsum.photos/seed/cse14/320/480",
+      "cover": "content/images/cse14.jpg",
+      "orbitCover": "content/images/cse14.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse14/1200/675",
+          "src": "content/images/cse14.jpg",
           "caption": "Fig. 01 — Placeholder still."
         }
       ],
@@ -439,11 +439,11 @@ window.COVER_STORY_DATA = {
       "creator": "Frank Ocean",
       "year": "2016",
       "logged": "Jun 2026",
-      "cover": "https://picsum.photos/seed/cse17/640/640",
-      "orbitCover": "https://picsum.photos/seed/cse17/320/480",
+      "cover": "content/images/cse17.jpg",
+      "orbitCover": "content/images/cse17.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse17/1200/675",
+          "src": "content/images/cse17.jpg",
           "caption": "Fig. 01 — Placeholder frame."
         }
       ],
@@ -461,11 +461,11 @@ window.COVER_STORY_DATA = {
       "creator": "Cover Story",
       "year": "2026",
       "logged": "May 2026",
-      "cover": "https://picsum.photos/seed/cse18/640/800",
-      "orbitCover": "https://picsum.photos/seed/cse18/320/480",
+      "cover": "content/images/cse18.jpg",
+      "orbitCover": "content/images/cse18.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse18/1200/675",
+          "src": "content/images/cse18.jpg",
           "caption": "Fig. 01 — Placeholder note visual."
         }
       ],
@@ -483,11 +483,11 @@ window.COVER_STORY_DATA = {
       "creator": "Charlotte Wells",
       "year": "2022",
       "logged": "May 2026",
-      "cover": "https://picsum.photos/seed/cse19/960/540",
-      "orbitCover": "https://picsum.photos/seed/cse19/320/480",
+      "cover": "content/images/cse19.jpg",
+      "orbitCover": "content/images/cse19.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse19/1200/675",
+          "src": "content/images/cse19.jpg",
           "caption": "Fig. 01 — Placeholder still."
         }
       ],
@@ -505,11 +505,11 @@ window.COVER_STORY_DATA = {
       "creator": "Print",
       "year": "2026",
       "logged": "May 2026",
-      "cover": "https://picsum.photos/seed/cse20/640/800",
-      "orbitCover": "https://picsum.photos/seed/cse20/320/480",
+      "cover": "content/images/cse20.jpg",
+      "orbitCover": "content/images/cse20.jpg",
       "figures": [
         {
-          "src": "https://picsum.photos/seed/cse20/1200/675",
+          "src": "content/images/cse20.jpg",
           "caption": "Fig. 01 — Placeholder spread."
         }
       ],

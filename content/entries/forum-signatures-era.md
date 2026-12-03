@@ -9,10 +9,10 @@ category: "Oddities"
 creator: "Internet"
 year: "2004"
 logged: "Jul 2026"
-cover: "https://picsum.photos/seed/cse12/640/800"
-orbitCover: "https://picsum.photos/seed/cse12/320/480"
+cover: "content/images/cse12.jpg"
+orbitCover: "content/images/cse12.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse12/1200/675"
+  - src: "content/images/cse12.jpg"
     caption: "Fig. 01 — Placeholder artifact."
 ---
 

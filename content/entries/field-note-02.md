@@ -9,10 +9,10 @@ category: "Oddities"
 creator: "Cover Story"
 year: "2026"
 logged: "May 2026"
-cover: "https://picsum.photos/seed/cse18/640/800"
-orbitCover: "https://picsum.photos/seed/cse18/320/480"
+cover: "content/images/cse18.jpg"
+orbitCover: "content/images/cse18.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse18/1200/675"
+  - src: "content/images/cse18.jpg"
     caption: "Fig. 01 — Placeholder note visual."
 ---
 

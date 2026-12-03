@@ -17,19 +17,19 @@ content:
     fields:
       - name: shortTitle
         label: Short Title (Card)
+        description: "★ Essential — Shown on grid cards and orbit."
         type: string
-        required: true
       - name: title
         label: Full Headline
+        description: "★ Essential — Shown at the top of the entry reader."
         type: string
-        required: true
       - name: subtitle
         label: Subtitle / Deck
         type: text
       - name: category
         label: Category
+        description: "★ Essential — Controls the card's aspect ratio and filter tab."
         type: select
-        required: true
         options:
           values: [Films, Music, Reading, Oddities]
       - name: creator
@@ -43,8 +43,8 @@ content:
         type: string
       - name: cover
         label: Cover Image
+        description: "★ Essential — Main image for the grid card and orbit."
         type: image
-        required: true
       - name: heroImage
         label: Hero Image (only if Cover Story)
         type: image
@@ -84,16 +84,16 @@ content:
     fields:
       - name: editionLabel
         label: Edition Label
+        description: "★ Essential — Shown in the topbar and menu."
         type: string
-        required: true
       - name: descriptor
         label: Hero Descriptor
+        description: "★ Essential — One-line intro under the COVER STORY masthead."
         type: text
-        required: true
       - name: coverStorySlug
         label: Cover Story Slug (filename without .md)
+        description: "★ Essential — Controls which entry appears in the 21:9 hero."
         type: string
-        required: true
       - name: currently
         label: Currently (Now)
         type: object

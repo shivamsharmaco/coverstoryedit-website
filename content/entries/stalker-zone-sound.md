@@ -9,10 +9,10 @@ category: "Films"
 creator: "Andrei Tarkovsky"
 year: "1979"
 logged: "Jul 2026"
-cover: "https://picsum.photos/seed/cse14/960/540"
-orbitCover: "https://picsum.photos/seed/cse14/320/480"
+cover: "content/images/cse14.jpg"
+orbitCover: "content/images/cse14.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse14/1200/675"
+  - src: "content/images/cse14.jpg"
     caption: "Fig. 01 — Placeholder still."
 ---
 

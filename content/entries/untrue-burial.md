@@ -9,10 +9,10 @@ category: "Music"
 creator: "Burial"
 year: "2007"
 logged: "Nov 2026"
-cover: "https://picsum.photos/seed/coverstory14/640/640"
-orbitCover: "https://picsum.photos/seed/coverstory14/320/480"
+cover: "content/images/coverstory14.jpg"
+orbitCover: "content/images/coverstory14.jpg"
 figures:
-  - src: "https://picsum.photos/seed/coverstory14/1200/675"
+  - src: "content/images/coverstory14.jpg"
     caption: "Fig. 01 — Placeholder sleeve study."
 links:
   - label: "Listen on Bandcamp ↗"

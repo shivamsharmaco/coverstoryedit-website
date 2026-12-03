@@ -9,10 +9,10 @@ category: "Oddities"
 creator: "Subculture"
 year: "2026"
 logged: "Jun 2026"
-cover: "https://picsum.photos/seed/cse16/640/800"
-orbitCover: "https://picsum.photos/seed/cse16/320/480"
+cover: "content/images/cse16.jpg"
+orbitCover: "content/images/cse16.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse16/1200/675"
+  - src: "content/images/cse16.jpg"
     caption: "Fig. 01 — Placeholder tape."
 ---
 

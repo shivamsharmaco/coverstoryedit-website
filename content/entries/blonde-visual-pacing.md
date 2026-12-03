@@ -9,10 +9,10 @@ category: "Music"
 creator: "Frank Ocean"
 year: "2016"
 logged: "Jun 2026"
-cover: "https://picsum.photos/seed/cse17/640/640"
-orbitCover: "https://picsum.photos/seed/cse17/320/480"
+cover: "content/images/cse17.jpg"
+orbitCover: "content/images/cse17.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse17/1200/675"
+  - src: "content/images/cse17.jpg"
     caption: "Fig. 01 — Placeholder frame."
 ---
 

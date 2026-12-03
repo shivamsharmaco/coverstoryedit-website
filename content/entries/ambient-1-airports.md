@@ -9,10 +9,10 @@ category: "Music"
 creator: "Brian Eno"
 year: "1978"
 logged: "Aug 2026"
-cover: "https://picsum.photos/seed/coverstory16/640/640"
-orbitCover: "https://picsum.photos/seed/coverstory16/320/480"
+cover: "content/images/coverstory16.jpg"
+orbitCover: "content/images/coverstory16.jpg"
 figures:
-  - src: "https://picsum.photos/seed/coverstory16/1200/675"
+  - src: "content/images/coverstory16.jpg"
     caption: "Fig. 01 — Placeholder sleeve."
 ---
 

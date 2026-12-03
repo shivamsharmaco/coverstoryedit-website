@@ -9,10 +9,10 @@ category: "Reading"
 creator: "Roland Barthes"
 year: "1980"
 logged: "Jun 2026"
-cover: "https://picsum.photos/seed/cse15/480/720"
-orbitCover: "https://picsum.photos/seed/cse15/320/480"
+cover: "content/images/cse15.jpg"
+orbitCover: "content/images/cse15.jpg"
 figures:
-  - src: "https://picsum.photos/seed/cse15/1200/675"
+  - src: "content/images/cse15.jpg"
     caption: "Fig. 01 — Placeholder plate."
 ---
 
