@@ -286,6 +286,7 @@ a:focus-visible {
 }
 
 .hero__frame {
+  position: relative;
   width: 100%;
   aspect-ratio: 21 / 9;
   min-height: 260px;
@@ -300,9 +301,8 @@ a:focus-visible {
 }
 
 .hero__parallax {
-  width: 100%;
-  height: 118%;
-  margin-top: -9%;
+  position: absolute;
+  inset: -34px 0;
   will-change: transform;
 }
 
@@ -311,18 +311,50 @@ a:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center 35%;
+  filter: brightness(0.92);
   will-change: transform, filter;
+  transition: filter 320ms var(--ease-editorial);
+}
+
+html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
   transition:
     transform 1080ms var(--ease-cinema) 260ms,
     filter 980ms var(--ease-cinema) 340ms;
 }
 
 .hero__plate:hover .hero__image {
-  transform: scale(1.026);
-  filter: brightness(1.04);
-  transition:
-    transform 620ms var(--ease-editorial) 0ms,
-    filter 420ms var(--ease-editorial) 0ms;
+  filter: brightness(1.05);
+}
+
+.hero__cursor-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  padding: 6px 11px;
+  background-color: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 180ms var(--ease-editorial);
+}
+
+.hero__cursor-tag.is-visible {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hero__cursor-tag {
+    display: none;
+  }
 }
 
 .hero__caption-bar {
@@ -362,6 +394,20 @@ a:focus-visible {
     border-color var(--dur-fast) var(--ease-editorial),
     opacity 540ms ease 580ms,
     transform 700ms var(--ease-cinema) 580ms;
+}
+
+.text-link__arrow {
+  display: inline-block;
+  transition: transform 240ms var(--ease-editorial);
+}
+
+.hero__plate:hover .hero__title-group .text-link {
+  color: var(--ink-primary);
+  border-bottom-color: var(--ink-primary);
+}
+
+.hero__plate:hover .text-link__arrow {
+  transform: translate3d(4px, 0, 0);
 }
 
 .hero__credit {
@@ -1660,8 +1706,7 @@ html.hero-intro-pending .hero__credit {
   }
 
   .hero__parallax {
-    height: 100%;
-    margin-top: 0;
+    inset: 0;
     transform: none !important;
   }
 

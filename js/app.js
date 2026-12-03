@@ -33,8 +33,10 @@
   var heroSection = document.getElementById("hero");
   var heroMasthead = document.getElementById("hero-masthead");
   var mastheadWrap = document.getElementById("masthead-wrap");
+  var heroFrame = document.getElementById("hero-frame");
   var heroParallax = document.getElementById("hero-parallax");
   var heroImage = document.getElementById("hero-image");
+  var heroCursorTag = document.getElementById("hero-cursor-tag");
   var heroDescriptor = document.getElementById("hero-descriptor");
   var heroHeadline = document.getElementById("hero-headline");
   var heroCreditMain = document.getElementById("hero-credit-main");
@@ -91,6 +93,7 @@
   var spinSpeed = 1; // smoothly damps 1 -> 0 on hover
   var lastFrameTime = performance.now();
   var currentlyCards = [];
+  var heroCursor = { active: false, x: 0, y: 0, tx: 0, ty: 0 };
 
   function clamp(val, min, max) {
     return Math.min(Math.max(val, min), max);
@@ -159,6 +162,57 @@
       .join("");
   }
 
+  function initHeroCursorTag() {
+    if (!heroFrame || !heroCursorTag) return;
+    var finePointer =
+      window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!finePointer) return;
+
+    function computeTarget(e) {
+      var rect = heroFrame.getBoundingClientRect();
+      var tagW = heroCursorTag.offsetWidth || 110;
+      var tagH = heroCursorTag.offsetHeight || 28;
+      var pad = 10;
+      var rawX = e.clientX - rect.left + 16;
+      var rawY = e.clientY - rect.top + 16;
+      return {
+        x: clamp(rawX, pad, Math.max(pad, rect.width - tagW - pad)),
+        y: clamp(rawY, pad, Math.max(pad, rect.height - tagH - pad))
+      };
+    }
+
+    heroFrame.addEventListener("pointerenter", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      var pos = computeTarget(e);
+      heroCursor.x = pos.x;
+      heroCursor.y = pos.y;
+      heroCursor.tx = pos.x;
+      heroCursor.ty = pos.y;
+      heroCursor.active = true;
+      heroCursorTag.style.transform =
+        "translate3d(" + pos.x.toFixed(1) + "px, " + pos.y.toFixed(1) + "px, 0)";
+      heroCursorTag.classList.add("is-visible");
+    });
+
+    heroFrame.addEventListener("pointermove", function (e) {
+      if (!heroCursor.active) return;
+      var pos = computeTarget(e);
+      heroCursor.tx = pos.x;
+      heroCursor.ty = pos.y;
+      if (REDUCED_MOTION) {
+        heroCursor.x = pos.x;
+        heroCursor.y = pos.y;
+        heroCursorTag.style.transform =
+          "translate3d(" + pos.x.toFixed(1) + "px, " + pos.y.toFixed(1) + "px, 0)";
+      }
+    });
+
+    heroFrame.addEventListener("pointerleave", function () {
+      heroCursor.active = false;
+      heroCursorTag.classList.remove("is-visible");
+    });
+  }
+
   function renderHero() {
     splitMastheadChars();
     var coverEntry = findEntry(DATA.coverStorySlug);
@@ -168,6 +222,8 @@
     heroHeadline.textContent = coverEntry.title;
     heroCreditMain.textContent = coverEntry.creator + ", " + coverEntry.year;
     heroCreditSub.textContent = coverEntry.category + " · " + coverEntry.logged;
+
+    initHeroCursorTag();
 
     heroPlate.addEventListener("click", function () {
       openEntry(coverEntry.slug);
@@ -664,6 +720,14 @@
     scrollProgressEl.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
   }
 
+  function renderHeroCursorTag() {
+    if (!heroCursor.active || !heroCursorTag || REDUCED_MOTION) return;
+    heroCursor.x += (heroCursor.tx - heroCursor.x) * 0.22;
+    heroCursor.y += (heroCursor.ty - heroCursor.y) * 0.22;
+    heroCursorTag.style.transform =
+      "translate3d(" + heroCursor.x.toFixed(1) + "px, " + heroCursor.y.toFixed(1) + "px, 0)";
+  }
+
   function tick(now) {
     var dt = Math.min(now - lastFrameTime, 48);
     lastFrameTime = now;
@@ -680,6 +744,7 @@
 
       renderOrbitFrame(orbitProgress, dt);
       renderHeroParallax();
+      renderHeroCursorTag();
       renderCurrentlyParallax();
     }
 
@@ -1095,13 +1160,16 @@
           document.documentElement.classList.remove("hero-intro-pending");
           document.documentElement.classList.add("hero-intro-ready");
           scheduleBelowFoldPreload();
+          setTimeout(function () {
+            document.documentElement.classList.add("hero-intro-settled");
+          }, 1450);
         });
       });
     }
 
     if (REDUCED_MOTION) {
       document.documentElement.classList.remove("hero-intro-pending");
-      document.documentElement.classList.add("hero-intro-ready");
+      document.documentElement.classList.add("hero-intro-ready", "hero-intro-settled");
       scheduleBelowFoldPreload();
       return;
     }

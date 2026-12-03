@@ -57,16 +57,19 @@
         </div>
 
         <div id="hero-plate" class="hero__plate" tabindex="0">
-          <div class="hero__frame">
+          <div id="hero-frame" class="hero__frame">
             <div id="hero-parallax" class="hero__parallax">
               <img id="hero-image" class="hero__image" src="" alt="" fetchpriority="high" decoding="async" />
             </div>
+            <span id="hero-cursor-tag" class="hero__cursor-tag" aria-hidden="true">Open entry →</span>
           </div>
 
           <div class="hero__caption-bar">
             <div class="hero__title-group">
               <h1 id="hero-headline" class="hero__headline"></h1>
-              <button id="hero-read-btn" type="button" class="text-link">Read entry →</button>
+              <button id="hero-read-btn" type="button" class="text-link">
+                Read entry <span class="text-link__arrow" aria-hidden="true">→</span>
+              </button>
             </div>
 
             <div class="hero__credit">
