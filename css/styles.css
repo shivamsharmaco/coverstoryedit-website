@@ -1019,7 +1019,7 @@ html.hero-intro-pending .hero__credit {
   cursor: pointer;
 }
 
-.sheet-card--film {
+.sheet-card--films {
   grid-column: span 4;
 }
 
@@ -1031,8 +1031,7 @@ html.hero-intro-pending .hero__credit {
   grid-column: span 2;
 }
 
-.sheet-card--culture,
-.sheet-card--notes {
+.sheet-card--oddities {
   grid-column: span 3;
 }
 
@@ -1042,7 +1041,7 @@ html.hero-intro-pending .hero__credit {
   overflow: hidden;
 }
 
-.sheet-card--film .sheet-card__media {
+.sheet-card--films .sheet-card__media {
   aspect-ratio: 16 / 9;
 }
 
@@ -1054,8 +1053,7 @@ html.hero-intro-pending .hero__credit {
   aspect-ratio: 2 / 3;
 }
 
-.sheet-card--culture .sheet-card__media,
-.sheet-card--notes .sheet-card__media {
+.sheet-card--oddities .sheet-card__media {
   aspect-ratio: 4 / 5;
 }
 
@@ -1538,13 +1536,12 @@ html.hero-intro-pending .hero__credit {
    ========================================================================== */
 
 @media (max-width: 1080px) {
-  .sheet-card--film {
+  .sheet-card--films {
     grid-column: span 6;
   }
 
   .sheet-card--music,
-  .sheet-card--culture,
-  .sheet-card--notes,
+  .sheet-card--oddities,
   .sheet-card--reading {
     grid-column: span 4;
   }
@@ -1640,14 +1637,13 @@ html.hero-intro-pending .hero__credit {
     gap: 28px 12px;
   }
 
-  .sheet-card--film {
+  .sheet-card--films {
     grid-column: span 2;
   }
 
   .sheet-card--music,
   .sheet-card--reading,
-  .sheet-card--culture,
-  .sheet-card--notes {
+  .sheet-card--oddities {
     grid-column: span 1;
   }
 }

@@ -12,7 +12,7 @@
   var DATA = window.COVER_STORY_DATA;
   if (!DATA) return;
 
-  var CATEGORIES = ["All", "Film", "Music", "Reading", "Culture", "Notes"];
+  var CATEGORIES = ["All", "Films", "Music", "Reading", "Oddities"];
   var REDUCED_MOTION =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -1,14 +1,14 @@
 /* ==========================================================================
    COVER STORY EDIT — Placeholder Content Data Store
    Honest aspect-ratio photography per medium:
-   - Film: 16:9 widescreen stills
+   - Films: 16:9 widescreen stills
    - Music: 1:1 square covers
    - Reading: 2:3 vertical covers
-   - Culture / Notes: 4:5 editorial frames
+   - Oddities: 4:5 editorial frames
    ========================================================================== */
 
 window.COVER_STORY_DATA = {
-  editionLabel: "Edition 2026",
+  editionLabel: "Edition 2027",
   descriptor: "Films, records, books and whatever else is on my mind.",
 
   coverStorySlug: "fallen-angels-1995",
@@ -38,7 +38,7 @@ window.COVER_STORY_DATA = {
     },
     note: {
       kicker: "Note",
-      date: "Nov 2026",
+      date: "Jan 2027",
       preview:
         "Placeholder note for whatever is currently on my mind — half-formed thoughts, late-night rabbit holes, or a quick recommendation.",
       full:
@@ -61,7 +61,7 @@ window.COVER_STORY_DATA = {
       title: "Fallen Angels and the neon loneliness of 1995.",
       shortTitle: "Fallen Angels",
       subtitle: "Placeholder deck on wide-angle lenses, late-night Hong Kong, and Christopher Doyle's handheld neon palette.",
-      category: "Film",
+      category: "Films",
       creator: "Wong Kar-wai",
       year: "1995",
       logged: "Nov 2026",
@@ -129,7 +129,7 @@ window.COVER_STORY_DATA = {
       title: "Why weird personal archives outlive social feeds.",
       shortTitle: "Small Web Archives",
       subtitle: "Placeholder essay on self-owned corners of internet culture.",
-      category: "Culture",
+      category: "Oddities",
       creator: "Internet",
       year: "2026",
       logged: "Oct 2026",
@@ -148,7 +148,7 @@ window.COVER_STORY_DATA = {
       title: "Paris, Texas — color saturation as memory.",
       shortTitle: "Paris, Texas",
       subtitle: "Placeholder notes on Robby Müller's neon motels and Ry Cooder's slide guitar.",
-      category: "Film",
+      category: "Films",
       creator: "Wim Wenders",
       year: "1984",
       logged: "Oct 2026",
@@ -195,7 +195,7 @@ window.COVER_STORY_DATA = {
       title: "Field note: why tall type feels quieter than wide type.",
       shortTitle: "Field Note 01",
       subtitle: "Quick placeholder note on graphic proportion and print spines.",
-      category: "Notes",
+      category: "Oddities",
       creator: "Cover Story",
       year: "2026",
       logged: "Sep 2026",
@@ -210,7 +210,7 @@ window.COVER_STORY_DATA = {
       title: "Chungking Express and step-printed motion.",
       shortTitle: "Chungking Express",
       subtitle: "Placeholder notes on kinetic romance and midnight snack bars.",
-      category: "Film",
+      category: "Films",
       creator: "Wong Kar-wai",
       year: "1994",
       logged: "Sep 2026",
@@ -255,7 +255,7 @@ window.COVER_STORY_DATA = {
       title: "Remembering early-2000s forum visual culture.",
       shortTitle: "Forum Culture",
       subtitle: "Placeholder subculture archive note.",
-      category: "Culture",
+      category: "Oddities",
       creator: "Internet",
       year: "2004",
       logged: "Jul 2026",
@@ -270,7 +270,7 @@ window.COVER_STORY_DATA = {
       title: "La Haine and the voltage of crisp black-and-white.",
       shortTitle: "La Haine",
       subtitle: "Placeholder film note.",
-      category: "Film",
+      category: "Films",
       creator: "Mathieu Kassovitz",
       year: "1995",
       logged: "Aug 2026",
@@ -300,7 +300,7 @@ window.COVER_STORY_DATA = {
       title: "The charm of imperfect bootleg live recordings.",
       shortTitle: "Bootleg Tapes",
       subtitle: "Placeholder subculture note.",
-      category: "Culture",
+      category: "Oddities",
       creator: "Subculture",
       year: "2026",
       logged: "Jun 2026",
@@ -315,7 +315,7 @@ window.COVER_STORY_DATA = {
       title: "Stalker and the patience of long takes.",
       shortTitle: "Stalker",
       subtitle: "Placeholder cinema log.",
-      category: "Film",
+      category: "Films",
       creator: "Andrei Tarkovsky",
       year: "1979",
       logged: "Jul 2026",
@@ -345,7 +345,7 @@ window.COVER_STORY_DATA = {
       title: "Field note: building a personal taste index.",
       shortTitle: "Field Note 02",
       subtitle: "Placeholder note.",
-      category: "Notes",
+      category: "Oddities",
       creator: "Cover Story",
       year: "2026",
       logged: "May 2026",
@@ -360,7 +360,7 @@ window.COVER_STORY_DATA = {
       title: "Aftersun and the ache of MiniDV grain.",
       shortTitle: "Aftersun",
       subtitle: "Placeholder film note.",
-      category: "Film",
+      category: "Films",
       creator: "Charlotte Wells",
       year: "2022",
       logged: "May 2026",
@@ -375,7 +375,7 @@ window.COVER_STORY_DATA = {
       title: "Independent print zines and tactile permanence.",
       shortTitle: "Print Zines",
       subtitle: "Placeholder culture log.",
-      category: "Culture",
+      category: "Oddities",
       creator: "Print",
       year: "2026",
       logged: "May 2026",
