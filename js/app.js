@@ -206,7 +206,7 @@
         '<span class="artifact-card__kicker">' + cur.note.kicker + '</span>' +
         '<p class="currently__note-text">' + cur.note.preview + '</p>' +
         '<div>' +
-          '<button type="button" id="currently-note-btn" class="artifact-card__plus" aria-label="Expand full note">+</button>' +
+          '<button type="button" id="currently-note-btn" class="artifact-card__plus" aria-label="Expand full note"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></button>' +
         '</div>' +
       '</article>' +
 
