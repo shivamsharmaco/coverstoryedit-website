@@ -194,7 +194,7 @@
       '<article class="artifact-card artifact-card--clickable currently__card--watching" data-depth="-14" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
         '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
         '<div class="artifact-card__media">' +
-          '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="lazy" />' +
+          '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="eager" decoding="async" />' +
         '</div>' +
         '<div class="artifact-card__footer">' +
           '<span class="artifact-card__title">' + cur.watching.title + '</span>' +
@@ -213,7 +213,7 @@
       '<article class="artifact-card artifact-card--clickable currently__card--reading" data-depth="16" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
         '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
         '<div class="artifact-card__media artifact-card__media--mono">' +
-          '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="lazy" />' +
+          '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="eager" decoding="async" />' +
         '</div>' +
         '<div class="artifact-card__footer">' +
           '<span class="artifact-card__title">' + cur.reading.title + '</span>' +
@@ -289,12 +289,13 @@
 
   function renderContactGrid(entries) {
     contactGrid.innerHTML = entries
-      .map(function (entry) {
+      .map(function (entry, idx) {
         var mod = entry.category.toLowerCase();
+        var loadMode = idx < 12 ? "eager" : "lazy";
         return (
           '<article class="sheet-card sheet-card--' + mod + '" data-slug="' + entry.slug + '" tabindex="0">' +
             '<div class="sheet-card__media" data-target-slug="' + entry.slug + '">' +
-              '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
+              '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="' + loadMode + '" decoding="async" />' +
             '</div>' +
             '<div class="sheet-card__meta">' +
               '<span class="sheet-card__title">' + entry.shortTitle + '</span>' +
@@ -343,7 +344,7 @@
         // Use exact same entry.cover src as Grid for seamless zero-pop morph handoff
         return (
           '<button type="button" class="orbit-thumb" data-slug="' + entry.slug + '" aria-label="Preview ' + entry.shortTitle + '">' +
-            '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
+            '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="eager" decoding="async" />' +
           '</button>'
         );
       })
@@ -996,6 +997,93 @@
     }
   }
 
+  function waitForImageDecode(img) {
+    return new Promise(function (resolve) {
+      if (!img || !img.src) {
+        resolve();
+        return;
+      }
+      function done() {
+        resolve();
+      }
+      if (img.complete && img.naturalWidth > 0) {
+        if (img.decode) {
+          img.decode().then(done, done);
+        } else {
+          done();
+        }
+        return;
+      }
+      img.addEventListener("load", function () {
+        if (img.decode) {
+          img.decode().then(done, done);
+        } else {
+          done();
+        }
+      }, { once: true });
+      img.addEventListener("error", done, { once: true });
+    });
+  }
+
+  function preloadBelowFoldAssets() {
+    var seen = {};
+    var queue = [];
+
+    function pushUrl(url) {
+      if (!url || seen[url]) return;
+      seen[url] = true;
+      queue.push(url);
+    }
+
+    // Priority order: Currently -> Orbit & Archive covers -> Menu previews
+    if (DATA.currently) {
+      if (DATA.currently.watching) pushUrl(DATA.currently.watching.image);
+      if (DATA.currently.reading) pushUrl(DATA.currently.reading.image);
+    }
+    var maxArchivePreload = Math.min(DATA.entries.length, 36);
+    for (var i = 0; i < maxArchivePreload; i++) {
+      pushUrl(DATA.entries[i].cover);
+    }
+    if (DATA.menuPreviews) {
+      Object.keys(DATA.menuPreviews).forEach(function (k) {
+        pushUrl(DATA.menuPreviews[k]);
+      });
+    }
+
+    var cursor = 0;
+    var concurrency = 4;
+
+    function next() {
+      if (cursor >= queue.length) return;
+      var url = queue[cursor++];
+      var img = new Image();
+      img.decoding = "async";
+      img.src = url;
+
+      var advance = function () {
+        next();
+      };
+      if (img.decode) {
+        img.decode().then(advance, advance);
+      } else {
+        img.onload = advance;
+        img.onerror = advance;
+      }
+    }
+
+    for (var c = 0; c < Math.min(concurrency, queue.length); c++) {
+      next();
+    }
+  }
+
+  function scheduleBelowFoldPreload() {
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(preloadBelowFoldAssets, { timeout: 600 });
+    } else {
+      setTimeout(preloadBelowFoldAssets, 180);
+    }
+  }
+
   function releaseHeroIntro() {
     var released = false;
     function fire() {
@@ -1006,6 +1094,7 @@
         requestAnimationFrame(function () {
           document.documentElement.classList.remove("hero-intro-pending");
           document.documentElement.classList.add("hero-intro-ready");
+          scheduleBelowFoldPreload();
         });
       });
     }
@@ -1013,18 +1102,19 @@
     if (REDUCED_MOTION) {
       document.documentElement.classList.remove("hero-intro-pending");
       document.documentElement.classList.add("hero-intro-ready");
+      scheduleBelowFoldPreload();
       return;
     }
 
-    var fallback = setTimeout(fire, 320);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        clearTimeout(fallback);
-        fire();
-      });
-    } else {
+    var fallback = setTimeout(fire, 450);
+    var fontsPromise =
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var heroPromise = waitForImageDecode(heroImage);
+
+    Promise.all([fontsPromise, heroPromise]).then(function () {
+      clearTimeout(fallback);
       fire();
-    }
+    });
   }
 
   function init() {
