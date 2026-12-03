@@ -135,6 +135,15 @@ a:focus-visible {
   color: var(--ink-secondary);
 }
 
+.icon-ext-arrow {
+  display: inline-block;
+  width: 0.68em;
+  height: 0.68em;
+  vertical-align: baseline;
+  margin-left: 0.18em;
+  flex-shrink: 0;
+}
+
 /* ==========================================================================
    Entrance & Scroll Reveal Animations
    ========================================================================== */
@@ -718,17 +727,22 @@ html.hero-intro-pending .hero__credit {
 .audio-row__play {
   width: 26px;
   height: 26px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--ink-primary);
-  font-size: 11px;
   border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  transition: border-color var(--dur-fast) var(--ease-editorial), background-color var(--dur-fast) var(--ease-editorial);
+  border-radius: 999px;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
 }
 
 .audio-row__play:hover {
+  background-color: var(--ink-primary);
+  color: var(--bg-canvas);
   border-color: var(--ink-primary);
 }
 
@@ -761,6 +775,11 @@ html.hero-intro-pending .hero__credit {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: opacity var(--dur-fast) var(--ease-editorial);
+}
+
+.audio-row__track:hover {
+  opacity: 0.78;
 }
 
 .audio-row__track span {
@@ -1517,6 +1536,14 @@ html.hero-intro-pending .hero__credit {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.note-modal__head button {
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.note-modal__head button:hover {
+  color: var(--ink-primary);
 }
 
 .note-modal__body {

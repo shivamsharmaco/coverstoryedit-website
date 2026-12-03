@@ -797,12 +797,14 @@
 
     var quoteHtml = entry.quote ? '<blockquote class="reader__quote">' + entry.quote + "</blockquote>" : "";
 
+    var extArrowSvg = '<svg class="icon-ext-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M3 9L9 3M4.5 3H9V7.5"/></svg>';
     var linksHtml =
       entry.links && entry.links.length
         ? '<div class="reader__ext-links">' +
           entry.links
             .map(function (l) {
-              return '<a href="' + l.href + '">' + l.label + "</a>";
+              var labelHtml = l.label.replace(/\s*↗\s*$/, "") + (l.label.indexOf("↗") !== -1 ? " " + extArrowSvg : "");
+              return '<a href="' + l.href + '">' + labelHtml + "</a>";
             })
             .join("") +
           "</div>"
