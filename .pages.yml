@@ -1,0 +1,195 @@
+media:
+  input: content/images
+  output: content/images
+
+content:
+  - name: entries
+    label: Entries
+    type: collection
+    path: content/entries
+    filename: "{primary}.md"
+    view:
+      fields: [shortTitle, category, year, logged]
+      primary: shortTitle
+      default:
+        sort: logged
+        order: desc
+    fields:
+      - name: shortTitle
+        label: Short Title (Card)
+        type: string
+        required: true
+      - name: title
+        label: Full Headline
+        type: string
+        required: true
+      - name: subtitle
+        label: Subtitle / Deck
+        type: text
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values: [Films, Music, Reading, Oddities]
+      - name: creator
+        label: Creator / Source
+        type: string
+      - name: year
+        label: Release Year
+        type: string
+      - name: logged
+        label: Logged (e.g. Jan 2027)
+        type: string
+      - name: cover
+        label: Cover Image
+        type: image
+        required: true
+      - name: heroImage
+        label: Hero Image (only if Cover Story)
+        type: image
+      - name: quote
+        label: Pull Quote (optional)
+        type: text
+      - name: figures
+        label: Figures (optional)
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Image
+            type: image
+          - name: caption
+            label: Caption
+            type: string
+      - name: links
+        label: Links (optional)
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label (e.g. Letterboxd ↗)
+            type: string
+          - name: href
+            label: URL
+            type: string
+      - name: body
+        label: Body
+        type: rich-text
+
+  - name: site
+    label: Site & Currently
+    type: file
+    path: content/site.md
+    fields:
+      - name: editionLabel
+        label: Edition Label
+        type: string
+        required: true
+      - name: descriptor
+        label: Hero Descriptor
+        type: text
+        required: true
+      - name: coverStorySlug
+        label: Cover Story Slug (filename without .md)
+        type: string
+        required: true
+      - name: currently
+        label: Currently (Now)
+        type: object
+        fields:
+          - name: watching
+            label: Watching
+            type: object
+            fields:
+              - name: slug
+                label: Linked Entry Slug
+                type: string
+              - name: kicker
+                label: Kicker
+                type: string
+              - name: title
+                label: Title
+                type: string
+              - name: meta
+                label: Meta (e.g. Year)
+                type: string
+              - name: image
+                label: Image
+                type: image
+          - name: reading
+            label: Reading
+            type: object
+            fields:
+              - name: slug
+                label: Linked Entry Slug
+                type: string
+              - name: kicker
+                label: Kicker
+                type: string
+              - name: title
+                label: Title
+                type: string
+              - name: meta
+                label: Meta (e.g. Author)
+                type: string
+              - name: image
+                label: Image
+                type: image
+          - name: listening
+            label: Listening
+            type: object
+            fields:
+              - name: slug
+                label: Linked Entry Slug
+                type: string
+              - name: kicker
+                label: Kicker
+                type: string
+              - name: artist
+                label: Artist
+                type: string
+              - name: track
+                label: Track
+                type: string
+              - name: duration
+                label: Duration (e.g. 3:58)
+                type: string
+              - name: progress
+                label: Progress (%)
+                type: number
+          - name: note
+            label: Note
+            type: object
+            fields:
+              - name: kicker
+                label: Kicker
+                type: string
+              - name: date
+                label: Date (e.g. Jan 2027)
+                type: string
+              - name: preview
+                label: Preview Text
+                type: text
+              - name: full
+                label: Full Note Text
+                type: text
+      - name: menuPreviews
+        label: Menu Preview Images
+        type: object
+        fields:
+          - name: currently
+            label: Currently
+            type: image
+          - name: archive
+            label: Archive
+            type: image
+          - name: orbit
+            label: Orbit
+            type: image
+          - name: about
+            label: About
+            type: image
+          - name: instagram
+            label: Instagram
+            type: image
