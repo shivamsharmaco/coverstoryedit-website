@@ -224,7 +224,7 @@
       '<article class="artifact-card currently__card--listening" data-depth="-20">' +
         '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
         '<div class="audio-row">' +
-          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle audio placeholder">▶</button>' +
+          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle audio placeholder"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +
           '<div class="audio-row__main">' +
             '<div class="audio-row__bar"><div class="audio-row__fill" style="width:' + cur.listening.progress + '%"></div></div>' +
             '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>— ' + cur.listening.track + '</span></a>' +
@@ -256,9 +256,11 @@
 
     var playBtn = document.getElementById("listening-play-btn");
     if (playBtn) {
+      var playIcon = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg>';
+      var pauseIcon = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2" height="7"/><rect x="6" y="1.5" width="2" height="7"/></svg>';
       playBtn.addEventListener("click", function () {
         isPlaying = !isPlaying;
-        playBtn.textContent = isPlaying ? "❚❚" : "▶";
+        playBtn.innerHTML = isPlaying ? pauseIcon : playIcon;
       });
     }
   }
@@ -319,11 +321,18 @@
     });
   }
 
+  function getOrbitIdleHint() {
+    var isTouchOrCompact =
+      (window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches) ||
+      window.innerWidth <= 1080;
+    return isTouchOrCompact ? "Scroll down" : "Hover a frame or scroll";
+  }
+
   function updateOrbitCenter(entry, totalCount) {
     if (!entry) {
       orbitCenterTag.textContent = totalCount + (totalCount === 1 ? " entry" : " entries");
       orbitCenterTitle.textContent = "Archive";
-      orbitCenterAction.textContent = "Hover a frame or scroll";
+      orbitCenterAction.textContent = getOrbitIdleHint();
       orbitCenterAction.disabled = true;
       orbitCenterAction.onclick = null;
       return;
