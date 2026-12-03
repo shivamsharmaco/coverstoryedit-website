@@ -30,8 +30,10 @@
   var readerContent = document.getElementById("reader-content");
   var aboutView = document.getElementById("about-view");
 
+  var heroSection = document.getElementById("hero");
   var heroMasthead = document.getElementById("hero-masthead");
   var mastheadWrap = document.getElementById("masthead-wrap");
+  var heroParallax = document.getElementById("hero-parallax");
   var heroImage = document.getElementById("hero-image");
   var heroDescriptor = document.getElementById("hero-descriptor");
   var heroHeadline = document.getElementById("hero-headline");
@@ -137,7 +139,28 @@
   // ------------------------------------------------------------------------
   // 02. Render Hard-Cropped Hero
   // ------------------------------------------------------------------------
+  function splitMastheadChars() {
+    if (!heroMasthead) return;
+    var text = heroMasthead.getAttribute("aria-label") || heroMasthead.textContent || "COVER STORY";
+    var idx = 0;
+    heroMasthead.innerHTML = text
+      .split("")
+      .map(function (ch) {
+        if (ch === " ") {
+          return '<span class="masthead-space" aria-hidden="true">&nbsp;</span>';
+        }
+        var html =
+          '<span class="masthead-char-mask" aria-hidden="true">' +
+            '<span class="masthead-char" style="--char-i:' + idx + '">' + ch + '</span>' +
+          '</span>';
+        idx += 1;
+        return html;
+      })
+      .join("");
+  }
+
   function renderHero() {
+    splitMastheadChars();
     var coverEntry = findEntry(DATA.coverStorySlug);
     heroImage.src = coverEntry.heroImage || coverEntry.cover;
     heroImage.alt = coverEntry.shortTitle;
@@ -594,6 +617,19 @@
     viewGridBtn.classList.toggle("is-active", !inOrbitZone);
   }
 
+  function renderHeroParallax() {
+    if (REDUCED_MOTION || state.activeView !== "home" || !heroSection || !heroParallax) return;
+    if (window.innerWidth <= 780) {
+      heroParallax.style.transform = "translate3d(0, 0, 0)";
+      return;
+    }
+    var rect = heroSection.getBoundingClientRect();
+    if (rect.bottom < -80) return;
+    var progress = clamp(-rect.top / Math.max(1, rect.height), 0, 1);
+    var offsetY = progress * 26;
+    heroParallax.style.transform = "translate3d(0, " + offsetY.toFixed(1) + "px, 0)";
+  }
+
   function renderCurrentlyParallax() {
     if (REDUCED_MOTION || state.activeView !== "home" || window.innerWidth <= 920) return;
     if (!currentlySection) return;
@@ -642,6 +678,7 @@
       }
 
       renderOrbitFrame(orbitProgress, dt);
+      renderHeroParallax();
       renderCurrentlyParallax();
     }
 
@@ -959,6 +996,37 @@
     }
   }
 
+  function releaseHeroIntro() {
+    var released = false;
+    function fire() {
+      if (released) return;
+      released = true;
+      fitMasthead();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          document.documentElement.classList.remove("hero-intro-pending");
+          document.documentElement.classList.add("hero-intro-ready");
+        });
+      });
+    }
+
+    if (REDUCED_MOTION) {
+      document.documentElement.classList.remove("hero-intro-pending");
+      document.documentElement.classList.add("hero-intro-ready");
+      return;
+    }
+
+    var fallback = setTimeout(fire, 320);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        clearTimeout(fallback);
+        fire();
+      });
+    } else {
+      fire();
+    }
+  }
+
   function init() {
     renderHero();
     renderCurrently();
@@ -969,9 +1037,7 @@
     handleHashRoute();
 
     fitMasthead();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitMasthead);
-    }
+    releaseHeroIntro();
 
     if (REDUCED_MOTION) {
       renderOrbitFrame(0, 0);
