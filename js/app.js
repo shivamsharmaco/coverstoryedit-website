@@ -88,7 +88,6 @@
   var spinAngle = 0;
   var spinSpeed = 1; // smoothly damps 1 -> 0 on hover
   var lastFrameTime = performance.now();
-  var revealObserver = null;
   var currentlyCards = [];
 
   function clamp(val, min, max) {
@@ -242,25 +241,8 @@
   }
 
   // ------------------------------------------------------------------------
-  // 04. Archive Filters, Staggered Reveals & Expanding Orbit Ring
+  // 04. Archive Filters & Expanding Orbit Ring -> Grid Morph
   // ------------------------------------------------------------------------
-  function initRevealObserver() {
-    if (REDUCED_MOTION || !("IntersectionObserver" in window)) return;
-    if (revealObserver) revealObserver.disconnect();
-
-    revealObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (item) {
-          if (item.isIntersecting) {
-            item.target.classList.add("is-visible");
-            revealObserver.unobserve(item.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
-    );
-  }
-
   function renderFilters() {
     archiveFilters.innerHTML = CATEGORIES.map(function (cat) {
       var active = cat === state.category ? " is-active" : "";
@@ -283,16 +265,12 @@
   }
 
   function renderContactGrid(entries) {
-    initRevealObserver();
-
     contactGrid.innerHTML = entries
-      .map(function (entry, i) {
+      .map(function (entry) {
         var mod = entry.category.toLowerCase();
-        var revealClass = REDUCED_MOTION ? "" : " reveal";
-        var delayMs = (i % 4) * 55;
         return (
-          '<article class="sheet-card sheet-card--' + mod + revealClass + '" style="transition-delay:' + delayMs + 'ms" data-slug="' + entry.slug + '" tabindex="0">' +
-            '<div class="sheet-card__media">' +
+          '<article class="sheet-card sheet-card--' + mod + '" data-slug="' + entry.slug + '" tabindex="0">' +
+            '<div class="sheet-card__media" data-target-slug="' + entry.slug + '">' +
               '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
             '</div>' +
             '<div class="sheet-card__meta">' +
@@ -305,7 +283,6 @@
       .join("");
 
     contactGrid.querySelectorAll(".sheet-card").forEach(function (card) {
-      if (revealObserver) revealObserver.observe(card);
       card.addEventListener("click", function () {
         openEntry(card.getAttribute("data-slug"));
       });
@@ -340,10 +317,10 @@
   function buildOrbit(entries) {
     orbitRing.innerHTML = entries
       .map(function (entry) {
-        var imgSrc = entry.orbitCover || entry.cover;
+        // Use exact same entry.cover src as Grid for seamless zero-pop morph handoff
         return (
           '<button type="button" class="orbit-thumb" data-slug="' + entry.slug + '" aria-label="Preview ' + entry.shortTitle + '">' +
-            '<img src="' + imgSrc + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
+            '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="lazy" />' +
           '</button>'
         );
       })
@@ -357,11 +334,14 @@
     buttons.forEach(function (btn, i) {
       var slug = btn.getAttribute("data-slug");
       var entry = findEntry(slug);
+      var targetEl = contactGrid.querySelector('[data-target-slug="' + slug + '"]');
 
       var item = {
         el: btn,
+        targetEl: targetEl,
         slug: slug,
         entry: entry,
+        index: i,
         baseAngle: (i / count) * Math.PI * 2,
         widthFactor: 0.052 + rand() * 0.025,
         baseOpacity: 0.75 + rand() * 0.25,
@@ -403,16 +383,17 @@
     renderContactGrid(entries);
     buildOrbit(entries);
     if (REDUCED_MOTION) {
+      archiveGridAnchor.classList.remove("is-morphing");
       renderOrbitFrame(0, 0);
     }
   }
 
   // ------------------------------------------------------------------------
   // 05. Unified 60fps Motion Engine
-  //     Phase 1 (0.00 -> 0.16): Full upright Orbit ring at rest
-  //     Phase 2 (0.16 -> 0.46): Zoom into giant bottom-centered radial fan arc
-  //     Phase 3 (0.46 -> 0.86): Scroll-driven wheel rotation through featured covers
-  //     Phase 4 (0.86 -> 1.00): Graceful lift & fade handoff into Archive Grid
+  //     Phase 1 (0.00 -> 0.14): Full upright Orbit ring at rest
+  //     Phase 2 (0.14 -> 0.42): Zoom into giant bottom-centered radial fan wheel
+  //     Phase 3 (0.42 -> 0.66): Scroll-driven wheel scrub through featured covers
+  //     Phase 4 (0.66 -> 0.99): True geometric FLIP morph straight into Grid slots
   // ------------------------------------------------------------------------
   function smoothstep(edge0, edge1, x) {
     var t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
@@ -421,17 +402,21 @@
 
   function wrapAngle(rad) {
     var twoPi = Math.PI * 2;
-    var a = ((rad + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
-    return a;
+    return (((rad + Math.PI) % twoPi) + twoPi) % twoPi - Math.PI;
   }
 
   function computeRunwayProgress() {
-    if (!orbitRunway || !orbitSticky || state.activeView !== "home") return 0;
+    if (!orbitRunway || !orbitSticky || state.activeView !== "home") {
+      return { p: 0, pastEnd: false };
+    }
     var rect = orbitRunway.getBoundingClientRect();
     var topbarH = topbar ? topbar.offsetHeight : 52;
     var travel = Math.max(1, orbitRunway.offsetHeight - orbitSticky.offsetHeight);
-    var scrolledInto = topbarH - rect.top;
-    return clamp(scrolledInto / travel, 0, 1);
+    var raw = (topbarH - rect.top) / travel;
+    return {
+      p: clamp(raw, 0, 1),
+      pastEnd: raw > 1.005
+    };
   }
 
   function renderOrbitFrame(p, dt) {
@@ -439,40 +424,60 @@
     var rect = orbitSticky.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
+    // Seamless handoff once every card has landed pixel-for-pixel in the Grid
+    var landedInGrid = !REDUCED_MOTION && p >= 0.99;
+    if (landedInGrid) {
+      archiveGridAnchor.classList.remove("is-morphing");
+      archiveGridAnchor.style.setProperty("--grid-chrome-opacity", "1");
+      orbitSticky.style.visibility = "hidden";
+      viewOrbitBtn.classList.remove("is-active");
+      viewGridBtn.classList.add("is-active");
+      return;
+    }
+
+    orbitSticky.style.visibility = "visible";
+    if (!REDUCED_MOTION) {
+      archiveGridAnchor.classList.add("is-morphing");
+    }
+
     var minDim = Math.min(rect.width, rect.height);
     var cx = rect.width / 2;
     var count = orbitItems.length;
     var angleStep = (Math.PI * 2) / Math.max(count, 1);
 
     // 4-phase normalized curves
-    var zoomT = REDUCED_MOTION ? 0 : smoothstep(0.14, 0.46, p);
-    var scrubT = REDUCED_MOTION ? 0 : smoothstep(0.42, 0.86, p);
-    var exitT = REDUCED_MOTION ? 0 : smoothstep(0.85, 1.0, p);
+    var zoomT = REDUCED_MOTION ? 0 : smoothstep(0.12, 0.42, p);
+    var scrubT = REDUCED_MOTION ? 0 : smoothstep(0.4, 0.66, p);
+    var morphGlobal = REDUCED_MOTION ? 0 : smoothstep(0.66, 0.985, p);
 
-    // Ambient orbit spin slows smoothly when hovering OR once inside the scroll-scrubbed fan
-    var isHovering = Boolean(state.activeOrbitSlug);
-    var targetSpeed = isHovering || REDUCED_MOTION || zoomT > 0.65 ? 0 : 1 - zoomT;
-    spinSpeed += (targetSpeed - spinSpeed) * 0.08;
+    // Ambient orbit spin slows smoothly when hovering OR as soon as zoom begins
+    var isHovering = Boolean(state.activeOrbitSlug) && morphGlobal < 0.05;
+    var targetSpeed = isHovering || REDUCED_MOTION || zoomT > 0.12 ? 0 : 1 - zoomT * 8;
+    spinSpeed += (targetSpeed - spinSpeed) * 0.1;
     spinAngle += (dt / 90000) * Math.PI * 2 * spinSpeed;
 
-    // Scroll scrubs the giant fanned wheel smoothly through ~6-7 covers
-    var wheelScrubAngle = -scrubT * Math.PI * 0.68;
+    // Choreograph Phase 3 wheel scrub so Row 1 lands symmetrically left-to-right
+    // across the radial fan right before Phase 4 morphs each card into its column
+    var rowCenterIdx = Math.min(rect.width <= 780 ? 0.5 : 1.5, Math.max(0, (count - 1) / 2));
+    var desiredEndAngle = -rowCenterIdx * angleStep;
+    var scrubSweep = Math.min(Math.PI * 0.42, Math.max(2, count - 1) * angleStep * 0.42);
+    var startFanAngle = desiredEndAngle + scrubSweep;
+    var zoomAlignDelta = wrapAngle(startFanAngle - spinAngle);
+    var wheelOffset = spinAngle + zoomAlignDelta * zoomT - scrubSweep * scrubT;
 
     // Resting full-circle orbit geometry
     var restRadius = minDim * 0.36;
     var restCy = rect.height * 0.5;
 
-    // Zoomed radial fan geometry (matching 5 large fanned cards across viewport width with crisp wedge gaps)
+    // Zoomed radial fan geometry (5 large fanned cards across viewport width)
     var targetCardW = clamp(rect.width * 0.17, 148, 248);
     var effectiveStep = Math.max(angleStep, 0.28);
     var fanRadius = (targetCardW * 1.38) / effectiveStep;
     var crownY = rect.height * 0.57;
     var fanCy = crownY + fanRadius;
 
-    // Interpolate smoothly from full ring -> zoomed radial fan -> graceful exit lift
-    var radius = restRadius + (fanRadius - restRadius) * zoomT + exitT * 120;
-    var cy = restCy + (fanCy - restCy) * zoomT - exitT * 180;
-    var ringFade = 1 - exitT;
+    var radius = restRadius + (fanRadius - restRadius) * zoomT;
+    var cy = restCy + (fanCy - restCy) * zoomT;
 
     // Track whichever cover is closest to the 12 o'clock crown in the zoomed fan
     var crownItem = null;
@@ -480,69 +485,98 @@
 
     for (var i = 0; i < count; i++) {
       var it = orbitItems[i];
-      var a = wrapAngle(it.baseAngle + spinAngle + wheelScrubAngle);
+      var a = wrapAngle(it.baseAngle + wheelOffset);
       var absA = Math.abs(a);
       if (absA < bestAbsAngle) {
         bestAbsAngle = absA;
         crownItem = it;
       }
 
-      var x = Math.sin(a) * radius;
-      var y = -Math.cos(a) * radius;
-
-      // Smoothly grow each card from delicate Coming Soon size -> lush uniform gallery cover
+      // Compute radial orbit / fan state
+      var fanX = cx + Math.sin(a) * radius;
+      var fanY = cy - Math.cos(a) * radius;
       var baseW = Math.max(32, minDim * it.widthFactor);
-      var cardW = baseW + (targetCardW - baseW) * zoomT;
+      var fanW = baseW + (targetCardW - baseW) * zoomT;
+      var fanH = fanW * 1.5;
+      var fanRotDeg = ((a * 180) / Math.PI) * zoomT;
 
-      var isActive = it.slug === state.activeOrbitSlug;
+      // Subtle staggered FLIP morph from fan state -> exact live Grid slot
+      var stagger = Math.min(it.index, 12) * 0.005;
+      var cardMorph = REDUCED_MOTION ? 0 : smoothstep(0.66 + stagger, 0.94 + stagger * 0.25, p);
+
+      var finalX = fanX;
+      var finalY = fanY;
+      var finalW = fanW;
+      var finalH = fanH;
+      var finalRot = fanRotDeg;
+      var targetVisible = false;
+
+      if (cardMorph > 0 && it.targetEl) {
+        var tRect = it.targetEl.getBoundingClientRect();
+        var targetX = tRect.left + tRect.width / 2 - rect.left;
+        var targetY = tRect.top + tRect.height / 2 - rect.top;
+        var targetW = tRect.width;
+        var targetH = tRect.height;
+
+        finalX = fanX + (targetX - fanX) * cardMorph;
+        finalY = fanY + (targetY - fanY) * cardMorph;
+        finalW = fanW + (targetW - fanW) * cardMorph;
+        finalH = fanH + (targetH - fanH) * cardMorph;
+        finalRot = fanRotDeg * (1 - cardMorph);
+        targetVisible = targetY < rect.height + targetH * 0.65 && targetY > -targetH;
+      }
+
+      var isActive = it.slug === state.activeOrbitSlug && morphGlobal < 0.05;
       var targetHover = isActive ? (zoomT > 0.5 ? 1.05 : 1.36) : 1;
       it.hoverScale += (targetHover - it.hoverScale) * 0.16;
 
-      // Upright (0deg) in Orbit -> gracefully fanned radially (angle * zoomT) when zoomed in
-      var rotDeg = (a * 180) / Math.PI * zoomT;
+      var inViewport = finalY < rect.height + finalH * 1.15 && finalY > -finalH * 1.15;
 
-      // Cull cards far below the screen in the zoomed fan to keep rendering ultra-clean
-      var screenY = cy + y;
-      var visible = screenY < rect.height + cardW * 1.4 && screenY > -cardW * 1.4;
-
-      // Grayscale -> full color bloom as you zoom into the radial fan
+      // Grayscale -> full color bloom on zoom, settling cleanly to Grid's brightness(0.9) on land
       var grayPct = Math.round((1 - zoomT) * 100);
       var crownFocus = clamp(1 - absA / 0.9, 0, 1);
-      var brightVal = (0.84 + zoomT * (0.04 + crownFocus * 0.18)).toFixed(2);
+      var fanBright = 0.84 + zoomT * (0.04 + crownFocus * 0.18);
+      var brightVal = (fanBright + (0.9 - fanBright) * cardMorph).toFixed(2);
 
-      var opacity = (it.baseOpacity + (1 - it.baseOpacity) * zoomT) * ringFade;
+      var opacity = it.baseOpacity + (1 - it.baseOpacity) * zoomT;
       if (isHovering && zoomT < 0.45) {
-        opacity = isActive ? ringFade : 0.24 * ringFade;
-      } else if (zoomT >= 0.45 && !visible) {
+        opacity = isActive ? 1 : 0.24;
+      } else if (zoomT >= 0.45 && cardMorph === 0 && !inViewport) {
         opacity = 0;
+      } else if (cardMorph > 0 && !targetVisible) {
+        // Off-fold wing cards dissolve softly downward so Row 1-2 morph stays uncluttered
+        opacity *= 1 - smoothstep(0.04, 0.4, cardMorph);
       }
 
-      it.el.style.width = cardW.toFixed(1) + "px";
+      it.el.style.width = finalW.toFixed(1) + "px";
+      it.el.style.height = finalH.toFixed(1) + "px";
       it.el.style.opacity = opacity.toFixed(3);
-      it.el.style.pointerEvents = opacity > 0.15 ? "auto" : "none";
-      it.el.style.zIndex = isActive ? "24" : String(Math.round(10 + crownFocus * 8));
+      it.el.style.pointerEvents = opacity > 0.15 && morphGlobal < 0.85 ? "auto" : "none";
+      it.el.style.zIndex = isActive
+        ? "24"
+        : String(Math.round(10 + crownFocus * 8 * (1 - cardMorph)));
       it.el.style.setProperty("--orbit-gray", grayPct + "%");
       it.el.style.setProperty("--orbit-bright", brightVal);
       it.el.style.transform =
         "translate3d(" +
-        (cx + x).toFixed(1) + "px, " +
-        screenY.toFixed(1) + "px, 0) translate(-50%, -50%) rotate(" +
-        rotDeg.toFixed(2) + "deg) scale(" +
+        finalX.toFixed(1) + "px, " +
+        finalY.toFixed(1) + "px, 0) translate(-50%, -50%) rotate(" +
+        finalRot.toFixed(2) + "deg) scale(" +
         it.hoverScale.toFixed(3) + ")";
       it.el.classList.toggle("is-active", isActive);
     }
 
-    // Center "Archive" text fades cleanly out before the zoomed arc rises through center
-    var centerFade = 1 - smoothstep(0.1, 0.24, p);
+    // Center "Archive" text fades cleanly out before the zoomed arc rises
+    var centerFade = 1 - smoothstep(0.08, 0.22, p);
     var centerScale = 1 - (1 - centerFade) * 0.06;
     orbitCenter.style.opacity = centerFade.toFixed(3);
     orbitCenter.style.transform =
       "translate(-50%, -50%) scale(" + centerScale.toFixed(3) + ")";
     orbitCenter.style.pointerEvents = centerFade > 0.2 ? "auto" : "none";
 
-    // Quiet crown caption appears cleanly above the zoomed fan and tracks the 12 o'clock cover
+    // Crown caption shows during radial fan stage, fades cleanly out as cards morph into Grid
     if (orbitCrownCaption && crownItem) {
-      var captionShow = smoothstep(0.38, 0.52, p) * (1 - exitT);
+      var captionShow = smoothstep(0.36, 0.48, p) * (1 - smoothstep(0.64, 0.76, p));
       var activeDisplay = state.activeOrbitSlug ? findEntry(state.activeOrbitSlug) : crownItem.entry;
       orbitCrownTitle.textContent = activeDisplay.shortTitle;
       orbitCrownMeta.textContent = activeDisplay.category + " · " + activeDisplay.year + " · Click to read";
@@ -551,8 +585,11 @@
         "translate3d(-50%, " + ((1 - captionShow) * 8).toFixed(1) + "px, 0)";
     }
 
-    // Sync Archive Grid/Orbit indicator buttons based on scroll position
-    var inOrbitZone = p < 0.9 && orbitRunway.getBoundingClientRect().top <= window.innerHeight * 0.5;
+    // Grid chrome (filter bar + card titles) fades in right as the morphing photos straighten & lock in
+    var chromeOpacity = REDUCED_MOTION ? 1 : smoothstep(0.84, 0.985, p);
+    archiveGridAnchor.style.setProperty("--grid-chrome-opacity", chromeOpacity.toFixed(3));
+
+    var inOrbitZone = p < 0.85 && orbitRunway.getBoundingClientRect().top <= window.innerHeight * 0.5;
     viewOrbitBtn.classList.toggle("is-active", inOrbitZone);
     viewGridBtn.classList.toggle("is-active", !inOrbitZone);
   }
@@ -565,7 +602,6 @@
     var vh = window.innerHeight;
     if (rect.bottom < -120 || rect.top > vh + 120) return;
 
-    // -1 (entering bottom) -> 0 (centered) -> +1 (leaving top)
     var centerOffset = (rect.top + rect.height / 2 - vh / 2) / (vh * 0.75);
     var norm = clamp(centerOffset, -1, 1);
 
@@ -596,9 +632,14 @@
     lastFrameTime = now;
 
     if (state.activeView === "home") {
-      var targetP = computeRunwayProgress();
-      orbitProgress += (targetP - orbitProgress) * (REDUCED_MOTION ? 1 : 0.14);
-      if (Math.abs(targetP - orbitProgress) < 0.0005) orbitProgress = targetP;
+      var prog = computeRunwayProgress();
+      if (prog.pastEnd) {
+        orbitProgress = 1;
+      } else {
+        orbitProgress += (prog.p - orbitProgress) * (REDUCED_MOTION ? 1 : 0.16);
+        if (Math.abs(prog.p - orbitProgress) < 0.001) orbitProgress = prog.p;
+        if (prog.p >= 0.996 && orbitProgress > 0.985) orbitProgress = 1;
+      }
 
       renderOrbitFrame(orbitProgress, dt);
       renderCurrentlyParallax();
