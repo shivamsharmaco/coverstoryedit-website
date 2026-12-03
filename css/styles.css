@@ -930,11 +930,7 @@ html.hero-intro-pending .hero__credit {
 }
 
 .archive__grid-section.is-morphing .sheet-card__media {
-  visibility: hidden;
-}
-
-.archive__grid-section.is-morphing {
-  pointer-events: none;
+  opacity: 0;
 }
 
 .archive__grid-section.is-morphing .sheet-card__meta {

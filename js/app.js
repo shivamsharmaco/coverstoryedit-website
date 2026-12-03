@@ -408,6 +408,7 @@
     buildOrbit(entries);
     if (REDUCED_MOTION) {
       archiveGridAnchor.classList.remove("is-morphing");
+      archiveGridAnchor.style.pointerEvents = "";
       renderOrbitFrame(0, 0);
     }
   }
@@ -452,6 +453,7 @@
     var landedInGrid = !REDUCED_MOTION && p >= 0.99;
     if (landedInGrid) {
       archiveGridAnchor.classList.remove("is-morphing");
+      archiveGridAnchor.style.pointerEvents = "";
       archiveGridAnchor.style.setProperty("--grid-chrome-opacity", "1");
       orbitSticky.style.visibility = "hidden";
       viewOrbitBtn.classList.remove("is-active");
@@ -463,6 +465,8 @@
     if (!REDUCED_MOTION) {
       archiveGridAnchor.classList.add("is-morphing");
     }
+    var chromeOpacityEarly = REDUCED_MOTION ? 1 : smoothstep(0.84, 0.985, p);
+    archiveGridAnchor.style.pointerEvents = chromeOpacityEarly > 0.2 ? "auto" : "none";
 
     var minDim = Math.min(rect.width, rect.height);
     var cx = rect.width / 2;
@@ -575,7 +579,7 @@
       it.el.style.width = finalW.toFixed(1) + "px";
       it.el.style.height = finalH.toFixed(1) + "px";
       it.el.style.opacity = opacity.toFixed(3);
-      it.el.style.pointerEvents = opacity > 0.15 && morphGlobal < 0.85 ? "auto" : "none";
+      it.el.style.pointerEvents = opacity > 0.15 && chromeOpacityEarly <= 0.2 ? "auto" : "none";
       it.el.style.zIndex = isActive
         ? "24"
         : String(Math.round(10 + crownFocus * 8 * (1 - cardMorph)));
@@ -610,8 +614,7 @@
     }
 
     // Grid chrome (filter bar + card titles) fades in right as the morphing photos straighten & lock in
-    var chromeOpacity = REDUCED_MOTION ? 1 : smoothstep(0.84, 0.985, p);
-    archiveGridAnchor.style.setProperty("--grid-chrome-opacity", chromeOpacity.toFixed(3));
+    archiveGridAnchor.style.setProperty("--grid-chrome-opacity", chromeOpacityEarly.toFixed(3));
 
     var inOrbitZone = p < 0.85 && orbitRunway.getBoundingClientRect().top <= window.innerHeight * 0.5;
     viewOrbitBtn.classList.toggle("is-active", inOrbitZone);
