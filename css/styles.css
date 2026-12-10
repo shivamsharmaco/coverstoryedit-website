@@ -1367,7 +1367,22 @@ html.hero-intro-pending .hero__credit {
    07. Entry Reader & Dedicated About View
    ========================================================================== */
 
-.reader,
+.reader {
+  padding: clamp(36px, 5vw, 64px) 0 clamp(76px, 8vw, 120px);
+}
+
+.reader.is-expanding {
+  position: fixed;
+  top: var(--topbar-height);
+  left: 0;
+  width: 100%;
+  bottom: 0;
+  z-index: 30;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  will-change: clip-path;
+}
+
 .about-view {
   padding: clamp(36px, 5vw, 64px) 0 clamp(76px, 8vw, 120px);
   animation: viewFadeIn 480ms var(--ease-editorial) both;
@@ -1400,6 +1415,22 @@ html.hero-intro-pending .hero__credit {
   transform: translateX(-3px);
 }
 
+.reader-mask {
+  overflow: hidden;
+}
+
+.reader-mask--subtitle {
+  margin-top: 14px;
+}
+
+.reader-mask--byline {
+  margin-top: 20px;
+}
+
+.reader-mask__line {
+  will-change: transform;
+}
+
 .reader__title {
   font-weight: 500;
   font-size: clamp(2.2rem, 4.2vw, 3.5rem);
@@ -1411,7 +1442,6 @@ html.hero-intro-pending .hero__credit {
 }
 
 .reader__subtitle {
-  margin-top: 14px;
   font-size: 19px;
   line-height: 1.45;
   color: var(--ink-secondary);
@@ -1419,7 +1449,6 @@ html.hero-intro-pending .hero__credit {
 }
 
 .reader__byline {
-  margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--border-hairline);
   font-family: var(--font-mono);
