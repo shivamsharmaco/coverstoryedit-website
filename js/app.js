@@ -367,11 +367,11 @@
     buttons.forEach(function (btn, i) {
       var slug = btn.getAttribute("data-slug");
       var entry = findEntry(slug);
-      var targetEl = contactGrid.querySelector('[data-target-slug="' + slug + '"]');
 
       var item = {
         el: btn,
-        targetEl: targetEl,
+        targetEl: null,
+        gridIndex: i,
         slug: slug,
         entry: entry,
         index: i,
@@ -410,11 +410,29 @@
     updateOrbitCenter(null, entries.length);
   }
 
+  function syncOrbitTargets(filteredEntries) {
+    var gridOrder = {};
+    for (var i = 0; i < filteredEntries.length; i++) {
+      gridOrder[filteredEntries[i].slug] = i;
+    }
+    for (var j = 0; j < orbitItems.length; j++) {
+      var it = orbitItems[j];
+      var match = Object.prototype.hasOwnProperty.call(gridOrder, it.slug);
+      it.gridIndex = match ? gridOrder[it.slug] : -1;
+      it.targetEl = match
+        ? contactGrid.querySelector('[data-target-slug="' + it.slug + '"]')
+        : null;
+    }
+  }
+
   function renderArchive() {
     var entries = getFilteredEntries();
     archiveCount.textContent = entries.length + (entries.length === 1 ? " entry" : " entries");
     renderContactGrid(entries);
-    buildOrbit(entries);
+    if (!orbitItems.length) {
+      buildOrbit(DATA.entries);
+    }
+    syncOrbitTargets(entries);
     if (REDUCED_MOTION) {
       archiveGridAnchor.classList.remove("is-morphing");
       archiveGridAnchor.style.pointerEvents = "";
@@ -536,9 +554,12 @@
       var fanW = baseW + (targetCardW - baseW) * zoomT;
       var fanH = fanW * 1.5;
       var fanRotDeg = ((a * 180) / Math.PI) * zoomT;
+      var fanInViewport = fanY < rect.height + fanH * 0.85 && fanY > -fanH * 0.85;
 
       // Subtle staggered FLIP morph from fan state -> exact live Grid slot
-      var stagger = Math.min(it.index, 12) * 0.005;
+      var isMatched = Boolean(it.targetEl);
+      var staggerIdx = isMatched ? it.gridIndex : it.index;
+      var stagger = Math.min(Math.max(staggerIdx, 0), 12) * 0.005;
       var cardMorph = REDUCED_MOTION ? 0 : smoothstep(0.66 + stagger, 0.94 + stagger * 0.25, p);
 
       var finalX = fanX;
@@ -546,9 +567,11 @@
       var finalW = fanW;
       var finalH = fanH;
       var finalRot = fanRotDeg;
+      var cardScale = 1;
       var targetVisible = false;
+      var filterExitT = 0;
 
-      if (cardMorph > 0 && it.targetEl) {
+      if (isMatched && cardMorph > 0) {
         var tRect = it.targetEl.getBoundingClientRect();
         var targetX = tRect.left + tRect.width / 2 - rect.left;
         var targetY = tRect.top + tRect.height / 2 - rect.top;
@@ -561,6 +584,18 @@
         finalH = fanH + (targetH - fanH) * cardMorph;
         finalRot = fanRotDeg * (1 - cardMorph);
         targetVisible = targetY < rect.height + targetH * 0.65 && targetY > -targetH;
+      } else if (!isMatched && !REDUCED_MOTION) {
+        // Filtered-out entries tuck smoothly inward along their radial spoke on scroll-down,
+        // and bloom cleanly back out into the full fan/orbit on scroll-up
+        var wingDelay = clamp(absA / 1.5, 0, 1) * 0.05;
+        filterExitT = smoothstep(0.64 + wingDelay, 0.86 + wingDelay * 0.6, p);
+        if (filterExitT > 0) {
+          var spokePull = filterExitT * 92;
+          var pulledR = Math.max(0, radius - spokePull);
+          finalX = cx + Math.sin(a) * pulledR;
+          finalY = cy - Math.cos(a) * pulledR;
+          cardScale = 1 - filterExitT * 0.14;
+        }
       }
 
       var isActive = it.slug === state.activeOrbitSlug && morphGlobal < 0.05;
@@ -573,18 +608,25 @@
       var grayPct = Math.round((1 - zoomT) * 100);
       var crownFocus = clamp(1 - absA / 0.9, 0, 1);
       var fanBright = 0.84 + zoomT * (0.04 + crownFocus * 0.18);
-      var brightVal = (fanBright + (0.9 - fanBright) * cardMorph).toFixed(2);
+      var brightVal = (fanBright + (0.9 - fanBright) * (isMatched ? cardMorph : 0)).toFixed(2);
 
       var opacity = it.baseOpacity + (1 - it.baseOpacity) * zoomT;
       if (isHovering && zoomT < 0.45) {
         opacity = isActive ? 1 : 0.24;
+      } else if (!isMatched && filterExitT > 0) {
+        opacity *= 1 - filterExitT;
+        if (!inViewport) opacity = 0;
       } else if (zoomT >= 0.45 && cardMorph === 0 && !inViewport) {
         opacity = 0;
-      } else if (cardMorph > 0 && !targetVisible) {
+      } else if (isMatched && cardMorph > 0 && !targetVisible) {
         // Off-fold wing cards dissolve softly downward so Row 1-2 morph stays uncluttered
         opacity *= 1 - smoothstep(0.04, 0.4, cardMorph);
+      } else if (isMatched && cardMorph > 0 && !fanInViewport) {
+        // Matched cards originating from the back/lower arc glide in without popping
+        opacity *= smoothstep(0, 0.24, cardMorph);
       }
 
+      var totalScale = it.hoverScale * cardScale;
       it.el.style.width = finalW.toFixed(1) + "px";
       it.el.style.height = finalH.toFixed(1) + "px";
       it.el.style.opacity = opacity.toFixed(3);
@@ -599,7 +641,7 @@
         finalX.toFixed(1) + "px, " +
         finalY.toFixed(1) + "px, 0) translate(-50%, -50%) rotate(" +
         finalRot.toFixed(2) + "deg) scale(" +
-        it.hoverScale.toFixed(3) + ")";
+        totalScale.toFixed(3) + ")";
       it.el.classList.toggle("is-active", isActive);
     }
 
