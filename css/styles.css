@@ -579,7 +579,6 @@ html.hero-intro-pending .hero__credit {
   width: 100%;
   min-height: clamp(680px, 86vh, 880px);
   padding: clamp(56px, 7vw, 96px) 0 clamp(72px, 8vw, 112px);
-  border-bottom: 1px solid var(--border-hairline);
   overflow: hidden;
   display: flex;
   align-items: center;
