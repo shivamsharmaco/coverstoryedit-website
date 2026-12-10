@@ -13,7 +13,7 @@ cover: "content/images/cse08.jpg"
 orbitCover: "content/images/cse08.jpg"
 figures:
   - src: "content/images/cse08.jpg"
-    caption: "Fig. 01 — Placeholder specimen."
+    caption: "Fig. 01: Placeholder specimen."
 ---
 
 Placeholder quick note entry.

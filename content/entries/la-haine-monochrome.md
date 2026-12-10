@@ -13,7 +13,7 @@ cover: "content/images/cse11.jpg"
 orbitCover: "content/images/cse11.jpg"
 figures:
   - src: "content/images/cse11.jpg"
-    caption: "Fig. 01 — Placeholder monochrome frame."
+    caption: "Fig. 01: Placeholder monochrome frame."
 ---
 
 Placeholder entry body.

@@ -13,7 +13,7 @@ cover: "content/images/cse20.jpg"
 orbitCover: "content/images/cse20.jpg"
 figures:
   - src: "content/images/cse20.jpg"
-    caption: "Fig. 01 — Placeholder spread."
+    caption: "Fig. 01: Placeholder spread."
 ---
 
 Placeholder entry body.

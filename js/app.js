@@ -1,5 +1,5 @@
 /* ==========================================================================
-   COVER STORY EDIT — Phase 2 Motion & UI Controller
+   COVER STORY EDIT - Phase 2 Motion & UI Controller
    - Continuous calm Orbit revolution + smooth hover deceleration
    - Scroll-driven Expanding Orbit Ring Portal -> Mixed-Ratio Archive Grid
    - Subtle Currently / (NOW) depth parallax (desktop)
@@ -246,7 +246,7 @@
           '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle listening indicator" aria-pressed="false"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +
           '<div class="audio-row__main">' +
             '<div class="audio-row__bar"><div class="audio-row__fill" style="width:' + cur.listening.progress + '%"></div></div>' +
-            '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>— ' + cur.listening.track + '</span></a>' +
+            '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>- ' + cur.listening.track + '</span></a>' +
           '</div>' +
           '<span class="audio-row__time">' + cur.listening.duration + '</span>' +
         '</div>' +
@@ -963,7 +963,7 @@
     readerSection.hidden = true;
     aboutView.hidden = false;
     topbarCenter.textContent = "About";
-    document.title = "About — COVER STORY";
+    document.title = "About · COVER STORY";
     setTopbarActive("about");
     window.scrollTo(0, 0);
   }
@@ -1074,7 +1074,7 @@
     });
 
     topbarCenter.textContent = entry.category + ", " + entry.year;
-    document.title = entry.shortTitle + " — COVER STORY";
+    document.title = entry.shortTitle + " · COVER STORY";
   }
 
   function openEntry(slug) {

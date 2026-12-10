@@ -13,7 +13,7 @@ cover: "content/images/coverstory16.jpg"
 orbitCover: "content/images/coverstory16.jpg"
 figures:
   - src: "content/images/coverstory16.jpg"
-    caption: "Fig. 01 — Placeholder sleeve."
+    caption: "Fig. 01: Placeholder sleeve."
 ---
 
 Placeholder music reflection.

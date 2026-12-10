@@ -13,7 +13,7 @@ cover: "content/images/cse16.jpg"
 orbitCover: "content/images/cse16.jpg"
 figures:
   - src: "content/images/cse16.jpg"
-    caption: "Fig. 01 — Placeholder tape."
+    caption: "Fig. 01: Placeholder tape."
 ---
 
 Placeholder entry body.

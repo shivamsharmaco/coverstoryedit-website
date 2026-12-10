@@ -13,7 +13,7 @@ cover: "content/images/cse15.jpg"
 orbitCover: "content/images/cse15.jpg"
 figures:
   - src: "content/images/cse15.jpg"
-    caption: "Fig. 01 — Placeholder plate."
+    caption: "Fig. 01: Placeholder plate."
 ---
 
 Placeholder entry body.

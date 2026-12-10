@@ -1,5 +1,5 @@
 /* ==========================================================================
-   COVER STORY EDIT — Generated Content Data Store
+   COVER STORY EDIT - Generated Content Data Store
    Built from content/site.md and content/entries/*.md via `npm run build`.
    ========================================================================== */
 window.COVER_STORY_DATA = {
@@ -9,7 +9,7 @@ window.COVER_STORY_DATA = {
   "about": {
     "title": "Cover Story Edit",
     "body": [
-      "A personal living archive — built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.",
+      "A personal living archive, built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.",
       "No fixed schedule and no rigid format: some entries are a few lines next to a still, others are longer late-night notes. Placeholder copy until the first real pieces go up."
     ]
   },
@@ -39,7 +39,7 @@ window.COVER_STORY_DATA = {
     "note": {
       "kicker": "Note",
       "date": "Jan 2027",
-      "preview": "Placeholder note for whatever is currently on my mind — half-formed thoughts, late-night rabbit holes, or a quick recommendation.",
+      "preview": "Placeholder note for whatever is currently on my mind, half-formed thoughts, late-night rabbit holes, or a quick recommendation.",
       "full": "Placeholder full note. This space is meant for quick, low-pressure dispatches that don't need a full entry: a scene I can't stop replaying, a record that only works after midnight, or a forgotten corner of the internet worth saving."
     }
   },
@@ -68,18 +68,18 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse-watch-fa-1200.webp",
-          "caption": "Fig. 01 — Placeholder cinema still."
+          "caption": "Fig. 01: Placeholder cinema still."
         },
         {
           "src": "assets/media/coverstory5-1200.webp",
-          "caption": "Fig. 02 — Placeholder lighting study."
+          "caption": "Fig. 02: Placeholder lighting study."
         }
       ],
       "body": [
         "Placeholder paragraph one. Every entry on Cover Story Edit flexes between a two-sentence quick log and a longer late-night obsession. Keeping the reading column narrow against pure black makes both feel deliberate.",
         "Placeholder paragraph two. Replace this text with actual notes on cinematography, sound design, pacing, or whatever single scene made you pause and rewind."
       ],
-      "quote": "Placeholder pull-quote — pure upright Archivo Narrow framed cleanly by two subtle horizontal hairlines.",
+      "quote": "Placeholder pull-quote, pure upright Archivo Narrow framed cleanly by two subtle horizontal hairlines.",
       "links": [
         {
           "label": "Criterion ↗",
@@ -107,7 +107,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/coverstory14-1200.webp",
-          "caption": "Fig. 01 — Placeholder sleeve study."
+          "caption": "Fig. 01: Placeholder sleeve study."
         }
       ],
       "body": [
@@ -136,11 +136,11 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/coverstory8-1200.webp",
-          "caption": "Fig. 01 — Placeholder book plate."
+          "caption": "Fig. 01: Placeholder book plate."
         },
         {
           "src": "assets/media/coverstory9-1200.webp",
-          "caption": "Fig. 02 — Placeholder margin note."
+          "caption": "Fig. 02: Placeholder margin note."
         }
       ],
       "body": [
@@ -156,7 +156,7 @@ window.COVER_STORY_DATA = {
     {
       "id": "04",
       "slug": "paris-texas",
-      "title": "Paris, Texas — color saturation as memory.",
+      "title": "Paris, Texas: color saturation as memory.",
       "shortTitle": "Paris, Texas",
       "subtitle": "Placeholder notes on Robby Müller's neon motels and Ry Cooder's slide guitar.",
       "category": "Films",
@@ -169,7 +169,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse04-1200.webp",
-          "caption": "Fig. 01 — Placeholder still."
+          "caption": "Fig. 01: Placeholder still."
         }
       ],
       "body": [
@@ -192,7 +192,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse06-1200.webp",
-          "caption": "Fig. 01 — Placeholder session frame."
+          "caption": "Fig. 01: Placeholder session frame."
         }
       ],
       "body": [
@@ -202,7 +202,7 @@ window.COVER_STORY_DATA = {
     {
       "id": "06",
       "slug": "in-praise-of-shadows",
-      "title": "In Praise of Shadows — darkness as texture.",
+      "title": "In Praise of Shadows: darkness as texture.",
       "shortTitle": "In Praise of Shadows",
       "subtitle": "Placeholder reading notes on Jun'ichirō Tanizaki.",
       "category": "Reading",
@@ -215,7 +215,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse10-1200.webp",
-          "caption": "Fig. 01 — Placeholder shadow study."
+          "caption": "Fig. 01: Placeholder shadow study."
         }
       ],
       "body": [
@@ -238,7 +238,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse08-1200.webp",
-          "caption": "Fig. 01 — Placeholder specimen."
+          "caption": "Fig. 01: Placeholder specimen."
         }
       ],
       "body": [
@@ -261,7 +261,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse07-1200.webp",
-          "caption": "Fig. 01 — Placeholder film frame."
+          "caption": "Fig. 01: Placeholder film frame."
         }
       ],
       "body": [
@@ -284,7 +284,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/coverstory16-1200.webp",
-          "caption": "Fig. 01 — Placeholder sleeve."
+          "caption": "Fig. 01: Placeholder sleeve."
         }
       ],
       "body": [
@@ -307,7 +307,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse15-1200.webp",
-          "caption": "Fig. 01 — Placeholder plate."
+          "caption": "Fig. 01: Placeholder plate."
         }
       ],
       "body": [
@@ -330,7 +330,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse12-1200.webp",
-          "caption": "Fig. 01 — Placeholder artifact."
+          "caption": "Fig. 01: Placeholder artifact."
         }
       ],
       "body": [
@@ -353,7 +353,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse11-1200.webp",
-          "caption": "Fig. 01 — Placeholder monochrome frame."
+          "caption": "Fig. 01: Placeholder monochrome frame."
         }
       ],
       "body": [
@@ -376,7 +376,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse13-1200.webp",
-          "caption": "Fig. 01 — Placeholder visual."
+          "caption": "Fig. 01: Placeholder visual."
         }
       ],
       "body": [
@@ -399,7 +399,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse16-1200.webp",
-          "caption": "Fig. 01 — Placeholder tape."
+          "caption": "Fig. 01: Placeholder tape."
         }
       ],
       "body": [
@@ -422,7 +422,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse14-1200.webp",
-          "caption": "Fig. 01 — Placeholder still."
+          "caption": "Fig. 01: Placeholder still."
         }
       ],
       "body": [
@@ -445,7 +445,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse17-1200.webp",
-          "caption": "Fig. 01 — Placeholder frame."
+          "caption": "Fig. 01: Placeholder frame."
         }
       ],
       "body": [
@@ -468,7 +468,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse18-1200.webp",
-          "caption": "Fig. 01 — Placeholder note visual."
+          "caption": "Fig. 01: Placeholder note visual."
         }
       ],
       "body": [
@@ -491,7 +491,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse19-1200.webp",
-          "caption": "Fig. 01 — Placeholder still."
+          "caption": "Fig. 01: Placeholder still."
         }
       ],
       "body": [
@@ -514,7 +514,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse20-1200.webp",
-          "caption": "Fig. 01 — Placeholder spread."
+          "caption": "Fig. 01: Placeholder spread."
         }
       ],
       "body": [
@@ -537,7 +537,7 @@ window.COVER_STORY_DATA = {
       "figures": [
         {
           "src": "assets/media/cse05-1200.webp",
-          "caption": "Fig. 01 — Placeholder visual reference."
+          "caption": "Fig. 01: Placeholder visual reference."
         }
       ],
       "body": [

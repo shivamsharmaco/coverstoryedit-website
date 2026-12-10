@@ -27,7 +27,7 @@ currently:
     kicker: Note
     date: Jan 2027
     preview: >-
-      Placeholder note for whatever is currently on my mind — half-formed
+      Placeholder note for whatever is currently on my mind, half-formed
       thoughts, late-night rabbit holes, or a quick recommendation.
     full: >-
       Placeholder full note. This space is meant for quick, low-pressure
@@ -42,7 +42,7 @@ menuPreviews:
   instagram: content/images/coverstory22.jpg
 ---
 
-A personal living archive — built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.
+A personal living archive, built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.
 
 No fixed schedule and no rigid format: some entries are a few lines next to a still, others are longer late-night notes. Placeholder copy until the first real pieces go up.
 

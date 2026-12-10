@@ -321,7 +321,7 @@ function escapeHtmlAttr(str) {
 function syncIndexHtmlMeta(descriptor) {
   if (!fs.existsSync(INDEX_HTML)) return;
   let html = fs.readFileSync(INDEX_HTML, "utf8");
-  const desc = escapeHtmlAttr(descriptor || "COVER STORY — Living archive.");
+  const desc = escapeHtmlAttr(descriptor || "COVER STORY · Living archive.");
 
   html = html.replace(
     /(<meta\s+name="description"\s+content=")[^"]*(")/i,
@@ -471,7 +471,7 @@ async function main() {
 
   const banner = [
     "/* ==========================================================================",
-    "   COVER STORY EDIT — Generated Content Data Store",
+    "   COVER STORY EDIT - Generated Content Data Store",
     "   Built from content/site.md and content/entries/*.md via `npm run build`.",
     "   ========================================================================== */",
     ""

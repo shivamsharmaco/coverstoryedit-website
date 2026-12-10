@@ -9,6 +9,6 @@ date: "2026-11-01"
 cover: content/images/cse05.jpg
 figures:
   - src: content/images/cse05.jpg
-    caption: Fig. 01 — Placeholder visual reference.
+    caption: Fig. 01: Placeholder visual reference.
 ---
 Placeholder internet culture note on personal indexing, curation, and building a quiet space outside algorithmic feeds.

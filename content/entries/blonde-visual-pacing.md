@@ -13,7 +13,7 @@ cover: "content/images/cse17.jpg"
 orbitCover: "content/images/cse17.jpg"
 figures:
   - src: "content/images/cse17.jpg"
-    caption: "Fig. 01 — Placeholder frame."
+    caption: "Fig. 01: Placeholder frame."
 ---
 
 Placeholder entry body.

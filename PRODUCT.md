@@ -12,7 +12,7 @@ The creator (keeping a personal running record of films, music, reading, and odd
 
 ## Product Purpose
 
-Cover Story Edit (`coverstoryedit.com`) is a solo, un-bylined living archive and personal cultural publication starting in Edition 2027. Success means a zero-friction place to log whatever was watched, heard, read, or stumbled into—at any length, on no fixed schedule—while giving visitors a calm, focused reading and browsing experience.
+Cover Story Edit (`coverstoryedit.com`) is a solo, un-bylined living archive and personal cultural publication starting in Edition 2027. Success means a zero-friction place to log whatever was watched, heard, read, or stumbled into (at any length, on no fixed schedule) while giving visitors a calm, focused reading and browsing experience.
 
 ## Positioning
 
@@ -32,7 +32,7 @@ Unlike platform-siloed trackers (Letterboxd, Goodreads, Spotify) or anonymous pe
 
 ## Brand Commitments
 
-- Conversational, natural sentence-case voice written directly by the creator—never AI-generated essay prose.
+- Conversational, natural sentence-case voice written directly by the creator, never AI-generated essay prose.
 - No public author name or personal email links on the site.
 - No hover effects on the landing hero cover image; only the `Read entry →` link reacts.
 

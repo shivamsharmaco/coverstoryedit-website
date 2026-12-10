@@ -13,7 +13,7 @@ cover: "content/images/cse12.jpg"
 orbitCover: "content/images/cse12.jpg"
 figures:
   - src: "content/images/cse12.jpg"
-    caption: "Fig. 01 — Placeholder artifact."
+    caption: "Fig. 01: Placeholder artifact."
 ---
 
 Placeholder culture entry.

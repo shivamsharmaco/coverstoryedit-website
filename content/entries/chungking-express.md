@@ -13,7 +13,7 @@ cover: "content/images/cse07.jpg"
 orbitCover: "content/images/cse07.jpg"
 figures:
   - src: "content/images/cse07.jpg"
-    caption: "Fig. 01 — Placeholder film frame."
+    caption: "Fig. 01: Placeholder film frame."
 ---
 
 Placeholder note on frame rates and handheld editing rhythm.

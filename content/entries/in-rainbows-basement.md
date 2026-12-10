@@ -13,7 +13,7 @@ cover: "content/images/cse06.jpg"
 orbitCover: "content/images/cse06.jpg"
 figures:
   - src: "content/images/cse06.jpg"
-    caption: "Fig. 01 — Placeholder session frame."
+    caption: "Fig. 01: Placeholder session frame."
 ---
 
 Placeholder note on studio sessions and analog live film.

@@ -13,9 +13,9 @@ cover: "content/images/cse-read-wos.jpg"
 orbitCover: "content/images/cse-read-wos.jpg"
 figures:
   - src: "content/images/coverstory8.jpg"
-    caption: "Fig. 01 — Placeholder book plate."
+    caption: "Fig. 01: Placeholder book plate."
   - src: "content/images/coverstory9.jpg"
-    caption: "Fig. 02 — Placeholder margin note."
+    caption: "Fig. 02: Placeholder margin note."
 links:
   - label: "Penguin Edition ↗"
     href: "#"

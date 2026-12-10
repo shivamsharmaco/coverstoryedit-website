@@ -13,7 +13,7 @@ cover: "content/images/coverstory14.jpg"
 orbitCover: "content/images/coverstory14.jpg"
 figures:
   - src: "content/images/coverstory14.jpg"
-    caption: "Fig. 01 — Placeholder sleeve study."
+    caption: "Fig. 01: Placeholder sleeve study."
 links:
   - label: "Listen on Bandcamp ↗"
     href: "#"

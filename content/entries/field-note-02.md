@@ -13,7 +13,7 @@ cover: "content/images/cse18.jpg"
 orbitCover: "content/images/cse18.jpg"
 figures:
   - src: "content/images/cse18.jpg"
-    caption: "Fig. 01 — Placeholder note visual."
+    caption: "Fig. 01: Placeholder note visual."
 ---
 
 Placeholder entry body.
