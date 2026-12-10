@@ -1,3 +1,7 @@
 node_modules/
 assets/media/
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
 .DS_Store
