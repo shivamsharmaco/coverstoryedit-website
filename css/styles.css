@@ -1367,25 +1367,55 @@ html.hero-intro-pending .hero__credit {
    07. Entry Reader & Dedicated About View
    ========================================================================== */
 
+@keyframes readerLineRise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes readerRuleDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes readerContentSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes homeReturnFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.is-returning {
+  animation: homeReturnFade 220ms var(--ease-editorial) both;
+}
+
 .reader {
   padding: clamp(36px, 5vw, 64px) 0 clamp(76px, 8vw, 120px);
 }
 
-.reader.is-expanding {
-  position: fixed;
-  top: var(--topbar-height);
-  left: 0;
-  width: 100%;
-  bottom: 0;
-  z-index: 30;
-  overflow: hidden;
-  background-color: var(--bg-canvas);
-  will-change: clip-path;
-}
-
 .about-view {
   padding: clamp(36px, 5vw, 64px) 0 clamp(76px, 8vw, 120px);
-  animation: viewFadeIn 480ms var(--ease-editorial) both;
+  animation: viewFadeIn 320ms var(--ease-editorial) both;
 }
 
 .reader[hidden],
@@ -1423,14 +1453,6 @@ html.hero-intro-pending .hero__credit {
   margin-top: 14px;
 }
 
-.reader-mask--byline {
-  margin-top: 20px;
-}
-
-.reader-mask__line {
-  will-change: transform;
-}
-
 .reader__title {
   font-weight: 500;
   font-size: clamp(2.2rem, 4.2vw, 3.5rem);
@@ -1439,6 +1461,7 @@ html.hero-intro-pending .hero__credit {
   text-wrap: balance;
   color: var(--ink-primary);
   max-width: 24ch;
+  animation: readerLineRise 380ms var(--ease-editorial) both;
 }
 
 .reader__subtitle {
@@ -1446,15 +1469,37 @@ html.hero-intro-pending .hero__credit {
   line-height: 1.45;
   color: var(--ink-secondary);
   max-width: 56ch;
+  animation: readerLineRise 380ms var(--ease-editorial) 45ms both;
 }
 
 .reader__byline {
+  position: relative;
+  margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid var(--border-hairline);
   font-family: var(--font-mono);
   font-size: var(--mono-size);
   letter-spacing: 0.04em;
   color: var(--ink-secondary);
+  animation: readerContentSettle 320ms var(--ease-editorial) 60ms both;
+}
+
+.reader__byline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--border-hairline);
+  transform-origin: left center;
+  animation: readerRuleDraw 420ms var(--ease-editorial) 20ms both;
+}
+
+.reader__media,
+.reader__spotify,
+.reader__body,
+.reader__next {
+  animation: readerContentSettle 340ms var(--ease-editorial) 70ms both;
 }
 
 .reader__media {

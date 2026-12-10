@@ -161,6 +161,25 @@
         .join("");
   }
 
+  var prefetchedUrls = {};
+  function prefetchUrl(url) {
+    if (!url || prefetchedUrls[url]) return;
+    prefetchedUrls[url] = true;
+    var img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+
+  function prefetchEntryMedia(slug) {
+    var entry = findEntry(slug);
+    if (!entry) return;
+    if (entry.figures) {
+      for (var i = 0; i < entry.figures.length; i++) {
+        prefetchUrl(entry.figures[i].src);
+      }
+    }
+  }
+
   function renderHero() {
     splitMastheadChars();
     var coverEntry = findEntry(DATA.coverStorySlug);
@@ -172,12 +191,15 @@
     heroCreditSub.textContent = coverEntry.category + " · " + coverEntry.logged;
     heroReadBtn.setAttribute("aria-label", "Read entry: " + coverEntry.shortTitle);
 
+    heroPlate.addEventListener("pointerenter", function () {
+      prefetchEntryMedia(coverEntry.slug);
+    }, { passive: true });
     heroPlate.addEventListener("click", function () {
-      openEntry(coverEntry.slug, document.getElementById("hero-frame"));
+      openEntry(coverEntry.slug);
     });
     heroReadBtn.addEventListener("click", function (e) {
       e.stopPropagation();
-      openEntry(coverEntry.slug, document.getElementById("hero-frame"));
+      openEntry(coverEntry.slug);
     });
   }
 
@@ -235,25 +257,29 @@
     );
 
     currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (card) {
+      var slug = card.getAttribute("data-open-slug");
+      card.addEventListener("pointerenter", function () {
+        prefetchEntryMedia(slug);
+      }, { passive: true });
       card.addEventListener("click", function () {
-        var media = card.querySelector(".artifact-card__media") || card;
-        openEntry(card.getAttribute("data-open-slug"), media);
+        openEntry(slug);
       });
       card.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          var media = card.querySelector(".artifact-card__media") || card;
-          openEntry(card.getAttribute("data-open-slug"), media);
+          openEntry(slug);
         }
       });
     });
 
     var listeningTrack = currentlyStage.querySelector(".audio-row__track");
     if (listeningTrack) {
+      listeningTrack.addEventListener("pointerenter", function () {
+        prefetchEntryMedia(cur.listening.slug);
+      }, { passive: true });
       listeningTrack.addEventListener("click", function (e) {
         e.preventDefault();
-        var card = currentlyStage.querySelector(".currently__card--listening");
-        openEntry(cur.listening.slug, card);
+        openEntry(cur.listening.slug);
       });
     }
 
@@ -323,15 +349,17 @@
       .join("");
 
     contactGrid.querySelectorAll(".sheet-card").forEach(function (card) {
+      var slug = card.getAttribute("data-slug");
+      card.addEventListener("pointerenter", function () {
+        prefetchEntryMedia(slug);
+      }, { passive: true });
       card.addEventListener("click", function () {
-        var media = card.querySelector(".sheet-card__media") || card;
-        openEntry(card.getAttribute("data-slug"), media);
+        openEntry(slug);
       });
       card.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          var media = card.querySelector(".sheet-card__media") || card;
-          openEntry(card.getAttribute("data-slug"), media);
+          openEntry(slug);
         }
       });
     });
@@ -359,8 +387,7 @@
     orbitCenterAction.textContent = "Open entry →";
     orbitCenterAction.disabled = false;
     orbitCenterAction.onclick = function () {
-      var thumb = orbitRing.querySelector('.orbit-thumb[data-slug="' + entry.slug + '"]');
-      openEntry(entry.slug, thumb || orbitCenter);
+      openEntry(entry.slug);
     };
   }
 
@@ -402,16 +429,18 @@
       btn.addEventListener("mouseenter", function () {
         state.activeOrbitSlug = slug;
         updateOrbitCenter(entry, entries.length);
+        prefetchEntryMedia(slug);
       });
 
       btn.addEventListener("focus", function () {
         state.activeOrbitSlug = slug;
         updateOrbitCenter(entry, entries.length);
+        prefetchEntryMedia(slug);
       });
 
       btn.addEventListener("click", function () {
         if (orbitProgress > 0.32 || state.activeOrbitSlug === slug) {
-          openEntry(slug, btn);
+          openEntry(slug);
         } else {
           state.activeOrbitSlug = slug;
           updateOrbitCenter(entry, entries.length);
@@ -838,174 +867,82 @@
     }
   }
 
-  var activeReaderAnims = [];
-  var lastEntryReturn = null;
+  var savedHomeScrollY = null;
 
-  function cancelReaderTransition() {
-    while (activeReaderAnims.length) {
-      var anim = activeReaderAnims.pop();
-      try {
-        anim.cancel();
-      } catch (e) {}
-    }
-    readerSection.classList.remove("is-expanding");
-    readerSection.style.clipPath = "";
-    var readerWrap = readerSection.querySelector(".container");
-    if (readerWrap) readerWrap.style.transform = "";
-  }
-
-  function rectClipInsets(rect) {
-    var topbarH = topbar ? topbar.offsetHeight : 52;
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    return (
-      "inset(" +
-      Math.max(0, rect.top - topbarH).toFixed(1) + "px " +
-      Math.max(0, vw - rect.right).toFixed(1) + "px " +
-      Math.max(0, vh - rect.bottom).toFixed(1) + "px " +
-      Math.max(0, rect.left).toFixed(1) + "px)"
-    );
-  }
-
-  function isVisibleRect(rect) {
-    if (!rect || rect.width < 12 || rect.height < 12) return false;
-    return (
-      rect.bottom > 0 &&
-      rect.top < window.innerHeight &&
-      rect.right > 0 &&
-      rect.left < window.innerWidth
-    );
-  }
-
-  function animateReaderContents(withExpandDelay) {
-    if (REDUCED_MOTION || !readerSection.animate) return;
-    var baseDelay = withExpandDelay ? 120 : 20;
-    var lines = readerContent.querySelectorAll(".reader-mask__line");
-    lines.forEach(function (line, i) {
-      var anim = line.animate(
-        [
-          { transform: "translate3d(0, 108%, 0)" },
-          { transform: "translate3d(0, 0, 0)" }
-        ],
-        {
-          duration: 620,
-          delay: baseDelay + i * 70,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "both"
-        }
-      );
-      activeReaderAnims.push(anim);
-    });
-
-    var mediaAndBody = readerContent.querySelectorAll(".reader__media, .reader__spotify, .reader__body");
-    mediaAndBody.forEach(function (block, idx) {
-      var anim = block.animate(
-        [
-          { transform: "translate3d(0, 22px, 0)", opacity: 0 },
-          { transform: "translate3d(0, 0, 0)", opacity: 1 }
-        ],
-        {
-          duration: 560,
-          delay: baseDelay + 120 + idx * 55,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "both"
-        }
-      );
-      activeReaderAnims.push(anim);
-    });
+  function triggerHomeReturnFade() {
+    if (REDUCED_MOTION) return;
+    mainHeroWrap.classList.remove("is-returning");
+    mainSections.classList.remove("is-returning");
+    void mainSections.offsetWidth;
+    mainHeroWrap.classList.add("is-returning");
+    mainSections.classList.add("is-returning");
   }
 
   function showHome(scrollKey) {
-    var wasEntry = state.activeView === "entry" && !readerSection.hidden;
-    var closingSlug = state.activeEntrySlug;
-    var originInfo = lastEntryReturn;
-    lastEntryReturn = null;
-
-    cancelReaderTransition();
+    var returningFromReader = state.activeView === "entry" || state.activeView === "about";
+    var savedY = savedHomeScrollY;
+    savedHomeScrollY = null;
 
     state.activeView = "home";
     state.activeEntrySlug = null;
+    readerSection.hidden = true;
     aboutView.hidden = true;
     mainHeroWrap.hidden = false;
     mainSections.hidden = false;
     topbarCenter.textContent = DATA.editionLabel;
     document.title = DEFAULT_TITLE;
-    updateTopbarNavActive();
 
     history.replaceState(null, "", window.location.pathname);
     fitMasthead();
 
-    var useGridCollapse =
-      wasEntry &&
-      !REDUCED_MOTION &&
-      typeof readerSection.animate === "function" &&
-      (scrollKey === "grid" || !scrollKey);
-
-    if (!useGridCollapse) {
-      readerSection.hidden = true;
-      if (scrollKey) {
-        requestAnimationFrame(function () {
-          scrollToSection(scrollKey);
-        });
-      } else {
-        window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? "auto" : "smooth" });
-      }
+    if (scrollKey === "restore" && savedY !== null) {
+      window.scrollTo({ top: savedY, behavior: "auto" });
+      var prog = computeRunwayProgress();
+      orbitProgress = prog.pastEnd ? 1 : prog.p;
+      renderOrbitFrame(orbitProgress, 0);
+      renderHeroParallax();
+      renderCurrentlyParallax();
+      updateTopbarNavActive();
+      updateScrollProgress();
+      if (returningFromReader) triggerHomeReturnFade();
       return;
     }
 
-    var readerScrollY = window.scrollY;
-    var targetY = 0;
-    if (scrollKey === "grid") {
-      if (originInfo && originInfo.fromGrid && originInfo.category === state.category) {
-        targetY = originInfo.scrollY;
-      } else {
+    if (scrollKey) {
+      if (returningFromReader) {
         var topbarH = topbar ? topbar.offsetHeight : 52;
-        targetY = Math.max(0, getDocTop(archiveGridAnchor) - topbarH);
+        var destY = 0;
+        if (scrollKey === "currently") {
+          destY = Math.max(0, getDocTop(currentlySection) - topbarH);
+        } else if (scrollKey === "orbit") {
+          var travel = Math.max(0, orbitRunway.offsetHeight - orbitSticky.offsetHeight);
+          destY = Math.max(0, getDocTop(orbitRunway) - topbarH + travel * 0.14);
+        } else if (scrollKey === "grid") {
+          destY = Math.max(0, getDocTop(archiveGridAnchor) - topbarH);
+        }
+        window.scrollTo({ top: destY, behavior: "auto" });
+        var progDest = computeRunwayProgress();
+        orbitProgress = progDest.pastEnd ? 1 : progDest.p;
+        renderOrbitFrame(orbitProgress, 0);
+        renderHeroParallax();
+        renderCurrentlyParallax();
+        updateTopbarNavActive();
+        updateScrollProgress();
+        triggerHomeReturnFade();
+      } else {
+        requestAnimationFrame(function () {
+          scrollToSection(scrollKey);
+        });
       }
-    } else if (originInfo) {
-      targetY = originInfo.scrollY;
-    }
-
-    // Settle underlying Home layout to destination before collapsing Reader sheet
-    window.scrollTo({ top: targetY, behavior: "auto" });
-    var progAfter = computeRunwayProgress();
-    orbitProgress = progAfter.pastEnd ? 1 : progAfter.p;
-    renderOrbitFrame(orbitProgress, 0);
-    renderHeroParallax();
-    renderCurrentlyParallax();
-
-    var readerWrap = readerSection.querySelector(".container");
-    if (readerWrap && readerScrollY > 0) {
-      readerWrap.style.transform = "translate3d(0, " + (-readerScrollY) + "px, 0)";
-    }
-    readerSection.classList.add("is-expanding");
-
-    var targetEl = closingSlug
-      ? contactGrid.querySelector('[data-target-slug="' + closingSlug + '"]')
-      : null;
-    var targetRect = targetEl ? targetEl.getBoundingClientRect() : null;
-    var toClip = isVisibleRect(targetRect)
-      ? rectClipInsets(targetRect)
-      : "inset(0px 0px 100% 0px)";
-
-    var closeAnim = readerSection.animate(
-      [
-        { clipPath: "inset(0px 0px 0px 0px)" },
-        { clipPath: toClip }
-      ],
-      {
-        duration: 420,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        fill: "both"
-      }
-    );
-    activeReaderAnims.push(closeAnim);
-    closeAnim.onfinish = function () {
-      cancelReaderTransition();
-      readerSection.hidden = true;
+    } else {
+      window.scrollTo({ top: 0, behavior: returningFromReader || REDUCED_MOTION ? "auto" : "smooth" });
+      var progTop = computeRunwayProgress();
+      orbitProgress = progTop.pastEnd ? 1 : progTop.p;
+      renderOrbitFrame(orbitProgress, 0);
       updateTopbarNavActive();
       updateScrollProgress();
-    };
+      if (returningFromReader) triggerHomeReturnFade();
+    }
   }
 
   function renderAbout() {
@@ -1025,7 +962,9 @@
   }
 
   function openAbout() {
-    cancelReaderTransition();
+    if (state.activeView === "home") {
+      savedHomeScrollY = window.scrollY;
+    }
     state.activeView = "about";
     state.activeEntrySlug = null;
     if (window.location.hash !== "#about") {
@@ -1051,7 +990,7 @@
       .map(function (fig) {
         return (
           '<figure class="reader__figure">' +
-            '<img src="' + fig.src + '" alt="' + entry.shortTitle + '" />' +
+            '<img src="' + fig.src + '" alt="' + entry.shortTitle + '" loading="eager" decoding="async" />' +
             '<figcaption class="reader__figcaption">' + fig.caption + '</figcaption>' +
           '</figure>'
         );
@@ -1098,9 +1037,9 @@
 
     readerContent.innerHTML =
       '<button type="button" id="reader-back-btn" class="reader__back">← Archive</button>' +
-      '<div class="reader-mask"><h1 class="reader__title reader-mask__line">' + entry.title + '</h1></div>' +
-      (entry.subtitle ? '<div class="reader-mask reader-mask--subtitle"><p class="reader__subtitle reader-mask__line">' + entry.subtitle + '</p></div>' : '') +
-      '<div class="reader-mask reader-mask--byline"><div class="reader__byline reader-mask__line">' + bylineParts.join(" · ") + '</div></div>' +
+      '<div class="reader-mask"><h1 class="reader__title">' + entry.title + '</h1></div>' +
+      (entry.subtitle ? '<div class="reader-mask reader-mask--subtitle"><p class="reader__subtitle">' + entry.subtitle + '</p></div>' : '') +
+      '<div class="reader__byline">' + bylineParts.join(" · ") + '</div>' +
 
       (figuresHtml
         ? '<div class="reader__media' + (isSingleMedia ? " reader__media--single" : "") + '">' + figuresHtml + '</div>'
@@ -1125,16 +1064,18 @@
     var backBtn = document.getElementById("reader-back-btn");
     if (backBtn) {
       backBtn.addEventListener("click", function () {
-        showHome("grid");
+        showHome(savedHomeScrollY !== null ? "restore" : "grid");
       });
     }
 
     var nextLink = readerContent.querySelector(".reader__next");
     if (nextLink) {
+      nextLink.addEventListener("pointerenter", function () {
+        prefetchEntryMedia(nextEntry.slug);
+      }, { passive: true });
       nextLink.addEventListener("click", function (e) {
         e.preventDefault();
-        var nextThumb = nextLink.querySelector(".reader__next-thumb") || nextLink;
-        openEntry(nextEntry.slug, nextThumb);
+        openEntry(nextEntry.slug);
       });
     }
 
@@ -1148,27 +1089,9 @@
     document.title = entry.shortTitle + " — COVER STORY";
   }
 
-  function openEntry(slug, originEl) {
-    if (state.activeView === "entry" && state.activeEntrySlug === slug && !readerSection.hidden) {
-      return;
-    }
-
-    var fromHome = state.activeView === "home";
-    var originRect = originEl && originEl.getBoundingClientRect ? originEl.getBoundingClientRect() : null;
-    var canClipExpand =
-      !REDUCED_MOTION &&
-      typeof readerSection.animate === "function" &&
-      isVisibleRect(originRect);
-
-    cancelReaderTransition();
-
-    if (fromHome) {
-      lastEntryReturn = {
-        slug: slug,
-        scrollY: window.scrollY,
-        category: state.category,
-        fromGrid: Boolean(originEl && originEl.closest && originEl.closest("#archive-grid-anchor"))
-      };
+  function openEntry(slug) {
+    if (state.activeView === "home") {
+      savedHomeScrollY = window.scrollY;
     }
 
     state.activeView = "entry";
@@ -1178,43 +1101,13 @@
     }
 
     renderReader(slug);
+    mainHeroWrap.hidden = true;
+    mainSections.hidden = true;
     aboutView.hidden = true;
-    setTopbarActive("grid");
-
-    if (!canClipExpand) {
-      mainHeroWrap.hidden = true;
-      mainSections.hidden = true;
-      readerSection.hidden = false;
-      window.scrollTo(0, 0);
-      animateReaderContents(false);
-      return;
-    }
-
-    // Keep Home frozen underneath while Reader sheet grows out of the clicked photo
     readerSection.hidden = false;
-    readerSection.classList.add("is-expanding");
-
-    var expandAnim = readerSection.animate(
-      [
-        { clipPath: rectClipInsets(originRect) },
-        { clipPath: "inset(0px 0px 0px 0px)" }
-      ],
-      {
-        duration: 540,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        fill: "both"
-      }
-    );
-    activeReaderAnims.push(expandAnim);
-    animateReaderContents(true);
-
-    expandAnim.onfinish = function () {
-      mainHeroWrap.hidden = true;
-      mainSections.hidden = true;
-      cancelReaderTransition();
-      window.scrollTo(0, 0);
-      updateScrollProgress();
-    };
+    setTopbarActive("grid");
+    window.scrollTo(0, 0);
+    updateScrollProgress();
   }
 
   function handleHashRoute() {
@@ -1227,22 +1120,8 @@
       openAbout();
       return;
     }
-    if (state.activeView === "entry") {
-      showHome(lastEntryReturn && lastEntryReturn.fromGrid ? "grid" : null);
-      return;
-    }
     if (state.activeView !== "home") {
-      cancelReaderTransition();
-      state.activeView = "home";
-      state.activeEntrySlug = null;
-      readerSection.hidden = true;
-      aboutView.hidden = true;
-      mainHeroWrap.hidden = false;
-      mainSections.hidden = false;
-      topbarCenter.textContent = DATA.editionLabel;
-      document.title = DEFAULT_TITLE;
-      updateTopbarNavActive();
-      fitMasthead();
+      showHome(savedHomeScrollY !== null ? "restore" : null);
     }
   }
 
@@ -1449,6 +1328,14 @@
       Object.keys(DATA.menuPreviews).forEach(function (k) {
         pushUrl(DATA.menuPreviews[k]);
       });
+    }
+    for (var f = 0; f < maxArchivePreload; f++) {
+      var figs = DATA.entries[f].figures;
+      if (figs && figs.length) {
+        for (var j = 0; j < figs.length; j++) {
+          pushUrl(figs[j].src);
+        }
+      }
     }
 
     var cursor = 0;
