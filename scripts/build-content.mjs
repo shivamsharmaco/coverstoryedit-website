@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 
 const ROOT = process.cwd();
 const CONTENT_DIR = path.join(ROOT, "content");
 const ENTRIES_DIR = path.join(CONTENT_DIR, "entries");
 const SITE_FILE = path.join(CONTENT_DIR, "site.md");
 const OUT_FILE = path.join(ROOT, "js", "data.js");
+const INDEX_HTML = path.join(ROOT, "index.html");
+const ASSETS_DIR = path.join(ROOT, "assets");
+const MEDIA_OUT_DIR = path.join(ASSETS_DIR, "media");
+const OG_CARD_OUT = path.join(ASSETS_DIR, "og-card.png");
 
-/**
- * Minimal, solid YAML frontmatter parser (handles objects, lists of objects,
- * quoted strings, numbers, booleans, and folded/literal multiline strings).
- */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 function unquote(str) {
   const s = str.trim();
   if (
@@ -44,6 +47,10 @@ function parseScalar(raw) {
     return inner.split(",").map((item) => parseScalar(item));
   }
   return unquote(s);
+}
+
+function isBlockScalar(rest) {
+  return /^[|>][-+]?$/.test(rest);
 }
 
 function parseYamlLines(lines, startIdx = 0, baseIndent = 0) {
@@ -79,8 +86,8 @@ function parseYamlLines(lines, startIdx = 0, baseIndent = 0) {
         const obj = {};
         const key = afterDash.slice(0, colonIdx).trim();
         const rest = afterDash.slice(colonIdx + 1).trim();
-        if (rest === "|" || rest === ">") {
-          const ml = readMultiline(lines, i + 1, indent + 4, rest === ">");
+        if (isBlockScalar(rest)) {
+          const ml = readMultiline(lines, i + 1, indent + 4, rest.startsWith(">"));
           obj[key] = ml.text;
           i = ml.nextIdx;
         } else if (rest === "") {
@@ -92,7 +99,6 @@ function parseYamlLines(lines, startIdx = 0, baseIndent = 0) {
           i++;
         }
 
-        // Read remaining keys belonging to this list item object
         const more = parseYamlLines(lines, i, indent + 2);
         if (more.value && typeof more.value === "object" && !Array.isArray(more.value)) {
           Object.assign(obj, more.value);
@@ -119,12 +125,11 @@ function parseYamlLines(lines, startIdx = 0, baseIndent = 0) {
     const key = trimmed.slice(0, colonIdx).trim();
     const rest = trimmed.slice(colonIdx + 1).trim();
 
-    if (rest === "|" || rest === ">") {
-      const ml = readMultiline(lines, i + 1, indent + 2, rest === ">");
+    if (isBlockScalar(rest)) {
+      const ml = readMultiline(lines, i + 1, indent + 2, rest.startsWith(">"));
       result[key] = ml.text;
       i = ml.nextIdx;
     } else if (rest === "") {
-      // Peek next non-empty line to see if nested object/list
       let next = i + 1;
       while (next < lines.length && !lines[next].trim()) next++;
       if (next < lines.length && lines[next].search(/\S/) > indent) {
@@ -217,20 +222,139 @@ function normalizeAssetPath(val) {
   return s;
 }
 
-function main() {
+function formatDateDisplay(dateStr, fallbackLogged) {
+  if (dateStr) {
+    const m = String(dateStr).trim().match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+    if (m) {
+      const year = m[1];
+      const monthIdx = Number(m[2]) - 1;
+      if (monthIdx >= 0 && monthIdx < 12) {
+        return `${MONTHS[monthIdx]} ${year}`;
+      }
+    }
+  }
+  return fallbackLogged || "";
+}
+
+function parseSpotifyEmbed(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  const s = rawUrl.trim();
+  if (!s) return null;
+  const match = s.match(/open\.spotify\.com\/(?:embed\/)?(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+  if (!match) return null;
+  const kind = match[1];
+  const id = match[2];
+  return {
+    embedUrl: `https://open.spotify.com/embed/${kind}/${id}?utm_source=generator&theme=0`,
+    height: kind === "track" || kind === "episode" ? 152 : 352
+  };
+}
+
+const optimizedCache = new Map();
+
+async function optimizeImage(assetPath, maxWidth = 1000) {
+  if (!assetPath || typeof assetPath !== "string") return assetPath;
+  const normalized = normalizeAssetPath(assetPath);
+  if (/^https?:\/\//i.test(normalized) || normalized.startsWith("data:")) {
+    return normalized;
+  }
+
+  const absSrc = path.join(ROOT, normalized);
+  if (!fs.existsSync(absSrc)) {
+    return normalized;
+  }
+
+  const ext = path.extname(absSrc).toLowerCase();
+  if (![".jpg", ".jpeg", ".png", ".webp", ".avif", ".tiff", ".gif"].includes(ext)) {
+    return normalized;
+  }
+
+  const cacheKey = `${normalized}@${maxWidth}`;
+  if (optimizedCache.has(cacheKey)) {
+    return optimizedCache.get(cacheKey);
+  }
+
+  fs.mkdirSync(MEDIA_OUT_DIR, { recursive: true });
+  const baseName = path.basename(absSrc, ext).replace(/[^a-zA-Z0-9_-]/g, "-");
+  const outName = `${baseName}-${maxWidth}.webp`;
+  const absOut = path.join(MEDIA_OUT_DIR, outName);
+  const relOut = `assets/media/${outName}`;
+
+  await sharp(absSrc)
+    .rotate()
+    .resize({ width: maxWidth, withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toFile(absOut);
+
+  optimizedCache.set(cacheKey, relOut);
+  return relOut;
+}
+
+async function generateOgCard(editionLabel) {
+  fs.mkdirSync(ASSETS_DIR, { recursive: true });
+  const safeEdition = String(editionLabel || "Edition 2027")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  const svg = `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#000000"/>
+  <line x1="80" y1="92" x2="1120" y2="92" stroke="#222222" stroke-width="1"/>
+  <text x="80" y="72" fill="#888888" font-family="DejaVu Sans Mono, monospace" font-size="18" letter-spacing="3">COVERSTORYEDIT.COM</text>
+  <text x="1120" y="72" text-anchor="end" fill="#888888" font-family="DejaVu Sans Mono, monospace" font-size="18" letter-spacing="2">${safeEdition.toUpperCase()}</text>
+  <text x="600" y="346" text-anchor="middle" fill="#FFFFFF" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="122" letter-spacing="10">COVER STORY</text>
+  <line x1="80" y1="538" x2="1120" y2="538" stroke="#222222" stroke-width="1"/>
+  <text x="80" y="576" fill="#666666" font-family="DejaVu Sans Mono, monospace" font-size="16" letter-spacing="2">FILMS · MUSIC · READING · ODDITIES</text>
+</svg>`;
+
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(OG_CARD_OUT);
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function syncIndexHtmlMeta(descriptor) {
+  if (!fs.existsSync(INDEX_HTML)) return;
+  let html = fs.readFileSync(INDEX_HTML, "utf8");
+  const desc = escapeHtmlAttr(descriptor || "COVER STORY — Living archive.");
+
+  html = html.replace(
+    /(<meta\s+name="description"\s+content=")[^"]*(")/i,
+    `$1${desc}$2`
+  );
+  html = html.replace(
+    /(<meta\s+property="og:description"\s+content=")[^"]*(")/i,
+    `$1${desc}$2`
+  );
+  html = html.replace(
+    /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i,
+    `$1${desc}$2`
+  );
+
+  fs.writeFileSync(INDEX_HTML, html, "utf8");
+}
+
+async function main() {
   if (!fs.existsSync(SITE_FILE)) {
     throw new Error(`Missing ${SITE_FILE}`);
   }
 
-  const site = parseFrontmatterFile(SITE_FILE).data;
+  const parsedSite = parseFrontmatterFile(SITE_FILE);
+  const site = parsedSite.data;
+  const aboutBody = parseMarkdownBody(parsedSite.body).paragraphs;
 
-  // Normalize site image paths
+  // Optimize site images
   if (site.currently) {
     if (site.currently.watching?.image) {
-      site.currently.watching.image = normalizeAssetPath(site.currently.watching.image);
+      site.currently.watching.image = await optimizeImage(site.currently.watching.image, 800);
     }
     if (site.currently.reading?.image) {
-      site.currently.reading.image = normalizeAssetPath(site.currently.reading.image);
+      site.currently.reading.image = await optimizeImage(site.currently.reading.image, 800);
     }
     if (site.currently.listening?.progress !== undefined) {
       site.currently.listening.progress = Number(site.currently.listening.progress) || 0;
@@ -238,7 +362,7 @@ function main() {
   }
   if (site.menuPreviews) {
     for (const k of Object.keys(site.menuPreviews)) {
-      site.menuPreviews[k] = normalizeAssetPath(site.menuPreviews[k]);
+      site.menuPreviews[k] = await optimizeImage(site.menuPreviews[k], 720);
     }
   }
 
@@ -249,14 +373,17 @@ function main() {
         .sort()
     : [];
 
-  const parsedEntries = entryFiles.map((file) => {
+  const parsedEntries = [];
+  for (const file of entryFiles) {
     const fullPath = path.join(ENTRIES_DIR, file);
     const { data, body } = parseFrontmatterFile(fullPath);
     const { paragraphs, inlineFigures, inlineQuote } = parseMarkdownBody(body);
 
     const slug = (data.slug && String(data.slug).trim()) || file.replace(/\.md$/, "");
-    const cover = normalizeAssetPath(data.cover || "");
-    const orbitCover = normalizeAssetPath(data.orbitCover || cover);
+    const rawCover = normalizeAssetPath(data.cover || "");
+    const cover = await optimizeImage(rawCover, 1000);
+    const orbitCover = await optimizeImage(normalizeAssetPath(data.orbitCover || rawCover), 640);
+    const dateStr = data.date ? String(data.date).trim() : "";
 
     const entry = {
       id: data.id ? String(data.id) : "",
@@ -267,21 +394,30 @@ function main() {
       category: data.category || "Oddities",
       creator: data.creator || "",
       year: data.year !== undefined && data.year !== "" ? String(data.year) : "",
-      logged: data.logged || "",
+      date: dateStr,
+      logged: formatDateDisplay(dateStr, data.logged),
       cover,
       orbitCover
     };
 
     if (data.heroImage) {
-      entry.heroImage = normalizeAssetPath(data.heroImage);
+      entry.heroImage = await optimizeImage(data.heroImage, 1600);
+    }
+
+    const spotify = parseSpotifyEmbed(data.spotifyUrl);
+    if (spotify) {
+      entry.spotifyEmbed = spotify;
     }
 
     const rawFigures = Array.isArray(data.figures) && data.figures.length ? data.figures : inlineFigures;
     if (rawFigures.length) {
-      entry.figures = rawFigures.map((fig) => ({
-        src: normalizeAssetPath(fig.src || ""),
-        caption: fig.caption || ""
-      }));
+      entry.figures = [];
+      for (const fig of rawFigures) {
+        entry.figures.push({
+          src: await optimizeImage(fig.src || "", 1200),
+          caption: fig.caption || ""
+        });
+      }
     }
 
     entry.body = paragraphs;
@@ -297,22 +433,26 @@ function main() {
         .map((l) => ({ label: l.label || "Link ↗", href: l.href || "#" }));
     }
 
-    return {
+    parsedEntries.push({
+      dateSort: dateStr || "",
       order: data.order !== undefined ? Number(data.order) : 9999,
       entry
-    };
-  });
+    });
+  }
 
+  // Newest date first; fallback to manual order / slug
   parsedEntries.sort((a, b) => {
+    if (a.dateSort && b.dateSort && a.dateSort !== b.dateSort) {
+      return b.dateSort.localeCompare(a.dateSort);
+    }
+    if (a.dateSort && !b.dateSort) return -1;
+    if (!a.dateSort && b.dateSort) return 1;
     if (a.order !== b.order) return a.order - b.order;
-    if (a.entry.id && b.entry.id) return a.entry.id.localeCompare(b.entry.id);
     return a.entry.slug.localeCompare(b.entry.slug);
   });
 
   const entries = parsedEntries.map((item, idx) => {
-    if (!item.entry.id) {
-      item.entry.id = String(idx + 1).padStart(2, "0");
-    }
+    item.entry.id = String(idx + 1).padStart(2, "0");
     return item.entry;
   });
 
@@ -320,6 +460,10 @@ function main() {
     editionLabel: site.editionLabel || "Edition 2027",
     descriptor: site.descriptor || "",
     coverStorySlug: site.coverStorySlug || (entries[0] ? entries[0].slug : ""),
+    about: {
+      title: site.aboutTitle || "Cover Story Edit",
+      body: aboutBody
+    },
     currently: site.currently || {},
     menuPreviews: site.menuPreviews || {},
     entries
@@ -339,7 +483,13 @@ function main() {
     "utf8"
   );
 
-  console.log(`Built js/data.js with ${entries.length} entries.`);
+  await generateOgCard(output.editionLabel);
+  syncIndexHtmlMeta(output.descriptor);
+
+  console.log(`Built js/data.js (${entries.length} entries), ${optimizedCache.size} WebP assets, and assets/og-card.png.`);
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

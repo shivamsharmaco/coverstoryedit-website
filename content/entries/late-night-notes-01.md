@@ -8,7 +8,7 @@ subtitle: "Quick placeholder note on graphic proportion and print spines."
 category: "Oddities"
 creator: "Cover Story"
 year: "2026"
-logged: "Sep 2026"
+date: "2026-11-14"
 cover: "content/images/cse08.jpg"
 orbitCover: "content/images/cse08.jpg"
 figures:

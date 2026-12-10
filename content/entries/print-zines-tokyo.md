@@ -8,7 +8,7 @@ subtitle: "Placeholder culture log."
 category: "Oddities"
 creator: "Print"
 year: "2026"
-logged: "May 2026"
+date: "2026-11-02"
 cover: "content/images/cse20.jpg"
 orbitCover: "content/images/cse20.jpg"
 figures:

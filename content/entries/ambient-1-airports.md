@@ -8,7 +8,7 @@ subtitle: "Placeholder listening log on Brian Eno's tape loops."
 category: "Music"
 creator: "Brian Eno"
 year: "1978"
-logged: "Aug 2026"
+date: "2026-11-12"
 cover: "content/images/coverstory16.jpg"
 orbitCover: "content/images/coverstory16.jpg"
 figures:

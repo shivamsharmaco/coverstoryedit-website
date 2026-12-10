@@ -6,27 +6,34 @@ window.COVER_STORY_DATA = {
   "editionLabel": "Edition 2027",
   "descriptor": "Films, records, books and whatever else is on my mind.",
   "coverStorySlug": "fallen-angels-1995",
+  "about": {
+    "title": "Cover Story Edit",
+    "body": [
+      "A personal living archive — built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.",
+      "No fixed schedule and no rigid format: some entries are a few lines next to a still, others are longer late-night notes. Placeholder copy until the first real pieces go up."
+    ]
+  },
   "currently": {
     "watching": {
       "slug": "fallen-angels-1995",
       "kicker": "Watching",
-      "title": "Fallen Angels",
-      "meta": "1995",
-      "image": "content/images/cse-watch-fa.jpg"
+      "title": "The Body",
+      "meta": "2026",
+      "image": "assets/media/cse-watch-fa-800.webp"
     },
     "reading": {
       "slug": "ways-of-seeing",
       "kicker": "Reading",
       "title": "Ways of Seeing",
       "meta": "Berger",
-      "image": "content/images/cse-read-wos.jpg"
+      "image": "assets/media/cse-read-wos-800.webp"
     },
     "listening": {
       "slug": "untrue-burial",
       "kicker": "Listening",
-      "artist": "Burial",
-      "track": "Archangel",
-      "duration": "3:58",
+      "artist": "Daniel Di Angelo",
+      "track": "The Ins and Outs",
+      "duration": "8:13",
       "progress": 48
     },
     "note": {
@@ -37,11 +44,11 @@ window.COVER_STORY_DATA = {
     }
   },
   "menuPreviews": {
-    "currently": "content/images/coverstory3.jpg",
-    "archive": "content/images/coverstory7.jpg",
-    "orbit": "content/images/coverstory12.jpg",
-    "about": "content/images/coverstory19.jpg",
-    "instagram": "content/images/coverstory22.jpg"
+    "currently": "assets/media/coverstory3-720.webp",
+    "archive": "assets/media/coverstory7-720.webp",
+    "orbit": "assets/media/coverstory12-720.webp",
+    "about": "assets/media/coverstory19-720.webp",
+    "instagram": "assets/media/coverstory22-720.webp"
   },
   "entries": [
     {
@@ -53,17 +60,18 @@ window.COVER_STORY_DATA = {
       "category": "Films",
       "creator": "Wong Kar-wai",
       "year": "1995",
+      "date": "2026-11-20",
       "logged": "Nov 2026",
-      "cover": "content/images/cse-watch-fa.jpg",
-      "orbitCover": "content/images/cse-watch-fa.jpg",
-      "heroImage": "content/images/cse-watch-fa.jpg",
+      "cover": "assets/media/cse-watch-fa-1000.webp",
+      "orbitCover": "assets/media/cse-watch-fa-640.webp",
+      "heroImage": "assets/media/cse-watch-fa-1600.webp",
       "figures": [
         {
-          "src": "content/images/cse-watch-fa.jpg",
+          "src": "assets/media/cse-watch-fa-1200.webp",
           "caption": "Fig. 01 — Placeholder cinema still."
         },
         {
-          "src": "content/images/coverstory5.jpg",
+          "src": "assets/media/coverstory5-1200.webp",
           "caption": "Fig. 02 — Placeholder lighting study."
         }
       ],
@@ -92,12 +100,13 @@ window.COVER_STORY_DATA = {
       "category": "Music",
       "creator": "Burial",
       "year": "2007",
+      "date": "2026-11-19",
       "logged": "Nov 2026",
-      "cover": "content/images/coverstory14.jpg",
-      "orbitCover": "content/images/coverstory14.jpg",
+      "cover": "assets/media/coverstory14-1000.webp",
+      "orbitCover": "assets/media/coverstory14-640.webp",
       "figures": [
         {
-          "src": "content/images/coverstory14.jpg",
+          "src": "assets/media/coverstory14-1200.webp",
           "caption": "Fig. 01 — Placeholder sleeve study."
         }
       ],
@@ -120,16 +129,17 @@ window.COVER_STORY_DATA = {
       "category": "Reading",
       "creator": "John Berger",
       "year": "1972",
-      "logged": "Oct 2026",
-      "cover": "content/images/cse-read-wos.jpg",
-      "orbitCover": "content/images/cse-read-wos.jpg",
+      "date": "2026-11-18",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse-read-wos-1000.webp",
+      "orbitCover": "assets/media/cse-read-wos-640.webp",
       "figures": [
         {
-          "src": "content/images/coverstory8.jpg",
+          "src": "assets/media/coverstory8-1200.webp",
           "caption": "Fig. 01 — Placeholder book plate."
         },
         {
-          "src": "content/images/coverstory9.jpg",
+          "src": "assets/media/coverstory9-1200.webp",
           "caption": "Fig. 02 — Placeholder margin note."
         }
       ],
@@ -145,28 +155,6 @@ window.COVER_STORY_DATA = {
     },
     {
       "id": "04",
-      "slug": "small-web-archives",
-      "title": "Why weird personal archives outlive social feeds.",
-      "shortTitle": "Small Web Archives",
-      "subtitle": "Placeholder essay on self-owned corners of internet culture.",
-      "category": "Oddities",
-      "creator": "Internet",
-      "year": "2026",
-      "logged": "Oct 2026",
-      "cover": "content/images/cse05.jpg",
-      "orbitCover": "content/images/cse05.jpg",
-      "figures": [
-        {
-          "src": "content/images/cse05.jpg",
-          "caption": "Fig. 01 — Placeholder visual reference."
-        }
-      ],
-      "body": [
-        "Placeholder internet culture note on personal indexing, curation, and building a quiet space outside algorithmic feeds."
-      ]
-    },
-    {
-      "id": "05",
       "slug": "paris-texas",
       "title": "Paris, Texas — color saturation as memory.",
       "shortTitle": "Paris, Texas",
@@ -174,12 +162,13 @@ window.COVER_STORY_DATA = {
       "category": "Films",
       "creator": "Wim Wenders",
       "year": "1984",
-      "logged": "Oct 2026",
-      "cover": "content/images/cse04.jpg",
-      "orbitCover": "content/images/cse04.jpg",
+      "date": "2026-11-17",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse04-1000.webp",
+      "orbitCover": "assets/media/cse04-640.webp",
       "figures": [
         {
-          "src": "content/images/cse04.jpg",
+          "src": "assets/media/cse04-1200.webp",
           "caption": "Fig. 01 — Placeholder still."
         }
       ],
@@ -188,7 +177,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "06",
+      "id": "05",
       "slug": "in-rainbows-basement",
       "title": "From the Basement sessions and studio intimacy.",
       "shortTitle": "From the Basement",
@@ -196,12 +185,13 @@ window.COVER_STORY_DATA = {
       "category": "Music",
       "creator": "Radiohead",
       "year": "2008",
-      "logged": "Sep 2026",
-      "cover": "content/images/cse06.jpg",
-      "orbitCover": "content/images/cse06.jpg",
+      "date": "2026-11-16",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse06-1000.webp",
+      "orbitCover": "assets/media/cse06-640.webp",
       "figures": [
         {
-          "src": "content/images/cse06.jpg",
+          "src": "assets/media/cse06-1200.webp",
           "caption": "Fig. 01 — Placeholder session frame."
         }
       ],
@@ -210,7 +200,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "07",
+      "id": "06",
       "slug": "in-praise-of-shadows",
       "title": "In Praise of Shadows — darkness as texture.",
       "shortTitle": "In Praise of Shadows",
@@ -218,12 +208,13 @@ window.COVER_STORY_DATA = {
       "category": "Reading",
       "creator": "J. Tanizaki",
       "year": "1933",
-      "logged": "Aug 2026",
-      "cover": "content/images/cse10.jpg",
-      "orbitCover": "content/images/cse10.jpg",
+      "date": "2026-11-15",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse10-1000.webp",
+      "orbitCover": "assets/media/cse10-640.webp",
       "figures": [
         {
-          "src": "content/images/cse10.jpg",
+          "src": "assets/media/cse10-1200.webp",
           "caption": "Fig. 01 — Placeholder shadow study."
         }
       ],
@@ -232,7 +223,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "08",
+      "id": "07",
       "slug": "late-night-notes-01",
       "title": "Field note: why tall type feels quieter than wide type.",
       "shortTitle": "Field Note 01",
@@ -240,12 +231,13 @@ window.COVER_STORY_DATA = {
       "category": "Oddities",
       "creator": "Cover Story",
       "year": "2026",
-      "logged": "Sep 2026",
-      "cover": "content/images/cse08.jpg",
-      "orbitCover": "content/images/cse08.jpg",
+      "date": "2026-11-14",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse08-1000.webp",
+      "orbitCover": "assets/media/cse08-640.webp",
       "figures": [
         {
-          "src": "content/images/cse08.jpg",
+          "src": "assets/media/cse08-1200.webp",
           "caption": "Fig. 01 — Placeholder specimen."
         }
       ],
@@ -254,7 +246,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "09",
+      "id": "08",
       "slug": "chungking-express",
       "title": "Chungking Express and step-printed motion.",
       "shortTitle": "Chungking Express",
@@ -262,12 +254,13 @@ window.COVER_STORY_DATA = {
       "category": "Films",
       "creator": "Wong Kar-wai",
       "year": "1994",
-      "logged": "Sep 2026",
-      "cover": "content/images/cse07.jpg",
-      "orbitCover": "content/images/cse07.jpg",
+      "date": "2026-11-13",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse07-1000.webp",
+      "orbitCover": "assets/media/cse07-640.webp",
       "figures": [
         {
-          "src": "content/images/cse07.jpg",
+          "src": "assets/media/cse07-1200.webp",
           "caption": "Fig. 01 — Placeholder film frame."
         }
       ],
@@ -276,7 +269,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "10",
+      "id": "09",
       "slug": "ambient-1-airports",
       "title": "Ambient 1: Music for Airports as spatial architecture.",
       "shortTitle": "Music for Airports",
@@ -284,12 +277,13 @@ window.COVER_STORY_DATA = {
       "category": "Music",
       "creator": "Brian Eno",
       "year": "1978",
-      "logged": "Aug 2026",
-      "cover": "content/images/coverstory16.jpg",
-      "orbitCover": "content/images/coverstory16.jpg",
+      "date": "2026-11-12",
+      "logged": "Nov 2026",
+      "cover": "assets/media/coverstory16-1000.webp",
+      "orbitCover": "assets/media/coverstory16-640.webp",
       "figures": [
         {
-          "src": "content/images/coverstory16.jpg",
+          "src": "assets/media/coverstory16-1200.webp",
           "caption": "Fig. 01 — Placeholder sleeve."
         }
       ],
@@ -298,7 +292,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "11",
+      "id": "10",
       "slug": "camera-lucida-notes",
       "title": "Camera Lucida and the accidental detail.",
       "shortTitle": "Camera Lucida",
@@ -306,12 +300,13 @@ window.COVER_STORY_DATA = {
       "category": "Reading",
       "creator": "Roland Barthes",
       "year": "1980",
-      "logged": "Jun 2026",
-      "cover": "content/images/cse15.jpg",
-      "orbitCover": "content/images/cse15.jpg",
+      "date": "2026-11-11",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse15-1000.webp",
+      "orbitCover": "assets/media/cse15-640.webp",
       "figures": [
         {
-          "src": "content/images/cse15.jpg",
+          "src": "assets/media/cse15-1200.webp",
           "caption": "Fig. 01 — Placeholder plate."
         }
       ],
@@ -320,7 +315,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "12",
+      "id": "11",
       "slug": "forum-signatures-era",
       "title": "Remembering early-2000s forum visual culture.",
       "shortTitle": "Forum Culture",
@@ -328,12 +323,13 @@ window.COVER_STORY_DATA = {
       "category": "Oddities",
       "creator": "Internet",
       "year": "2004",
-      "logged": "Jul 2026",
-      "cover": "content/images/cse12.jpg",
-      "orbitCover": "content/images/cse12.jpg",
+      "date": "2026-11-10",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse12-1000.webp",
+      "orbitCover": "assets/media/cse12-640.webp",
       "figures": [
         {
-          "src": "content/images/cse12.jpg",
+          "src": "assets/media/cse12-1200.webp",
           "caption": "Fig. 01 — Placeholder artifact."
         }
       ],
@@ -342,7 +338,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "13",
+      "id": "12",
       "slug": "la-haine-monochrome",
       "title": "La Haine and the voltage of crisp black-and-white.",
       "shortTitle": "La Haine",
@@ -350,12 +346,13 @@ window.COVER_STORY_DATA = {
       "category": "Films",
       "creator": "Mathieu Kassovitz",
       "year": "1995",
-      "logged": "Aug 2026",
-      "cover": "content/images/cse11.jpg",
-      "orbitCover": "content/images/cse11.jpg",
+      "date": "2026-11-09",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse11-1000.webp",
+      "orbitCover": "assets/media/cse11-640.webp",
       "figures": [
         {
-          "src": "content/images/cse11.jpg",
+          "src": "assets/media/cse11-1200.webp",
           "caption": "Fig. 01 — Placeholder monochrome frame."
         }
       ],
@@ -364,7 +361,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "14",
+      "id": "13",
       "slug": "selected-ambient-works",
       "title": "Selected Ambient Works 85-92 on late flights.",
       "shortTitle": "SAW 85–92",
@@ -372,12 +369,13 @@ window.COVER_STORY_DATA = {
       "category": "Music",
       "creator": "Aphex Twin",
       "year": "1992",
-      "logged": "Jul 2026",
-      "cover": "content/images/cse13.jpg",
-      "orbitCover": "content/images/cse13.jpg",
+      "date": "2026-11-08",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse13-1000.webp",
+      "orbitCover": "assets/media/cse13-640.webp",
       "figures": [
         {
-          "src": "content/images/cse13.jpg",
+          "src": "assets/media/cse13-1200.webp",
           "caption": "Fig. 01 — Placeholder visual."
         }
       ],
@@ -386,7 +384,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "15",
+      "id": "14",
       "slug": "bootleg-concert-tapes",
       "title": "The charm of imperfect bootleg live recordings.",
       "shortTitle": "Bootleg Tapes",
@@ -394,12 +392,13 @@ window.COVER_STORY_DATA = {
       "category": "Oddities",
       "creator": "Subculture",
       "year": "2026",
-      "logged": "Jun 2026",
-      "cover": "content/images/cse16.jpg",
-      "orbitCover": "content/images/cse16.jpg",
+      "date": "2026-11-07",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse16-1000.webp",
+      "orbitCover": "assets/media/cse16-640.webp",
       "figures": [
         {
-          "src": "content/images/cse16.jpg",
+          "src": "assets/media/cse16-1200.webp",
           "caption": "Fig. 01 — Placeholder tape."
         }
       ],
@@ -408,7 +407,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "16",
+      "id": "15",
       "slug": "stalker-zone-sound",
       "title": "Stalker and the patience of long takes.",
       "shortTitle": "Stalker",
@@ -416,12 +415,13 @@ window.COVER_STORY_DATA = {
       "category": "Films",
       "creator": "Andrei Tarkovsky",
       "year": "1979",
-      "logged": "Jul 2026",
-      "cover": "content/images/cse14.jpg",
-      "orbitCover": "content/images/cse14.jpg",
+      "date": "2026-11-06",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse14-1000.webp",
+      "orbitCover": "assets/media/cse14-640.webp",
       "figures": [
         {
-          "src": "content/images/cse14.jpg",
+          "src": "assets/media/cse14-1200.webp",
           "caption": "Fig. 01 — Placeholder still."
         }
       ],
@@ -430,7 +430,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "17",
+      "id": "16",
       "slug": "blonde-visual-pacing",
       "title": "Blonde and minimal beatless songwriting.",
       "shortTitle": "Blonde",
@@ -438,12 +438,13 @@ window.COVER_STORY_DATA = {
       "category": "Music",
       "creator": "Frank Ocean",
       "year": "2016",
-      "logged": "Jun 2026",
-      "cover": "content/images/cse17.jpg",
-      "orbitCover": "content/images/cse17.jpg",
+      "date": "2026-11-05",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse17-1000.webp",
+      "orbitCover": "assets/media/cse17-640.webp",
       "figures": [
         {
-          "src": "content/images/cse17.jpg",
+          "src": "assets/media/cse17-1200.webp",
           "caption": "Fig. 01 — Placeholder frame."
         }
       ],
@@ -452,7 +453,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "18",
+      "id": "17",
       "slug": "field-note-02",
       "title": "Field note: building a personal taste index.",
       "shortTitle": "Field Note 02",
@@ -460,12 +461,13 @@ window.COVER_STORY_DATA = {
       "category": "Oddities",
       "creator": "Cover Story",
       "year": "2026",
-      "logged": "May 2026",
-      "cover": "content/images/cse18.jpg",
-      "orbitCover": "content/images/cse18.jpg",
+      "date": "2026-11-04",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse18-1000.webp",
+      "orbitCover": "assets/media/cse18-640.webp",
       "figures": [
         {
-          "src": "content/images/cse18.jpg",
+          "src": "assets/media/cse18-1200.webp",
           "caption": "Fig. 01 — Placeholder note visual."
         }
       ],
@@ -474,7 +476,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "19",
+      "id": "18",
       "slug": "aftersun-mini-dv",
       "title": "Aftersun and the ache of MiniDV grain.",
       "shortTitle": "Aftersun",
@@ -482,12 +484,13 @@ window.COVER_STORY_DATA = {
       "category": "Films",
       "creator": "Charlotte Wells",
       "year": "2022",
-      "logged": "May 2026",
-      "cover": "content/images/cse19.jpg",
-      "orbitCover": "content/images/cse19.jpg",
+      "date": "2026-11-03",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse19-1000.webp",
+      "orbitCover": "assets/media/cse19-640.webp",
       "figures": [
         {
-          "src": "content/images/cse19.jpg",
+          "src": "assets/media/cse19-1200.webp",
           "caption": "Fig. 01 — Placeholder still."
         }
       ],
@@ -496,7 +499,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "20",
+      "id": "19",
       "slug": "print-zines-tokyo",
       "title": "Independent print zines and tactile permanence.",
       "shortTitle": "Print Zines",
@@ -504,17 +507,41 @@ window.COVER_STORY_DATA = {
       "category": "Oddities",
       "creator": "Print",
       "year": "2026",
-      "logged": "May 2026",
-      "cover": "content/images/cse20.jpg",
-      "orbitCover": "content/images/cse20.jpg",
+      "date": "2026-11-02",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse20-1000.webp",
+      "orbitCover": "assets/media/cse20-640.webp",
       "figures": [
         {
-          "src": "content/images/cse20.jpg",
+          "src": "assets/media/cse20-1200.webp",
           "caption": "Fig. 01 — Placeholder spread."
         }
       ],
       "body": [
         "Placeholder entry body."
+      ]
+    },
+    {
+      "id": "20",
+      "slug": "small-web-archives",
+      "title": "Why weird personal archives outlive social feeds.",
+      "shortTitle": "Small Web Archives",
+      "subtitle": "Placeholder essay on self-owned corners of internet culture. Test.",
+      "category": "Oddities",
+      "creator": "Internet",
+      "year": "2026",
+      "date": "2026-11-01",
+      "logged": "Nov 2026",
+      "cover": "assets/media/cse05-1000.webp",
+      "orbitCover": "assets/media/cse05-640.webp",
+      "figures": [
+        {
+          "src": "assets/media/cse05-1200.webp",
+          "caption": "Fig. 01 — Placeholder visual reference."
+        }
+      ],
+      "body": [
+        "Placeholder internet culture note on personal indexing, curation, and building a quiet space outside algorithmic feeds."
       ]
     }
   ]

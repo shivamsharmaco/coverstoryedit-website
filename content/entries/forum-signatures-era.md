@@ -8,7 +8,7 @@ subtitle: "Placeholder subculture archive note."
 category: "Oddities"
 creator: "Internet"
 year: "2004"
-logged: "Jul 2026"
+date: "2026-11-10"
 cover: "content/images/cse12.jpg"
 orbitCover: "content/images/cse12.jpg"
 figures:

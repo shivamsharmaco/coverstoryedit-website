@@ -9,10 +9,10 @@ content:
     path: content/entries
     filename: "{primary}.md"
     view:
-      fields: [shortTitle, category, year, logged]
+      fields: [shortTitle, category, date, year]
       primary: shortTitle
       default:
-        sort: logged
+        sort: date
         order: desc
     fields:
       - name: shortTitle
@@ -32,14 +32,15 @@ content:
         type: select
         options:
           values: [Films, Music, Reading, Oddities]
+      - name: date
+        label: Date Logged
+        description: "★ Essential — Controls archive order (newest first) and display date."
+        type: date
       - name: creator
         label: Creator / Source
         type: string
       - name: year
         label: Release Year
-        type: string
-      - name: logged
-        label: Logged (e.g. Jan 2027)
         type: string
       - name: cover
         label: Cover Image
@@ -48,6 +49,10 @@ content:
       - name: heroImage
         label: Hero Image (only if Cover Story)
         type: image
+      - name: spotifyUrl
+        label: Spotify Link (optional)
+        description: "Paste any Spotify track, album, or playlist URL to embed a dark player in the reader."
+        type: string
       - name: quote
         label: Pull Quote (optional)
         type: text
@@ -88,12 +93,19 @@ content:
         type: string
       - name: descriptor
         label: Hero Descriptor
-        description: "★ Essential — One-line intro under the COVER STORY masthead."
+        description: "★ Essential — One-line intro under the COVER STORY masthead (also used for link previews)."
         type: text
       - name: coverStorySlug
         label: Cover Story Slug (filename without .md)
         description: "★ Essential — Controls which entry appears in the 21:9 hero."
         type: string
+      - name: aboutTitle
+        label: About Page Heading
+        type: string
+      - name: body
+        label: About Page Copy
+        description: "Write your About page here. Each blank line starts a new paragraph."
+        type: rich-text
       - name: currently
         label: Currently (Now)
         type: object

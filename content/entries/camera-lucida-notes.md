@@ -8,7 +8,7 @@ subtitle: "Placeholder reading log on Roland Barthes."
 category: "Reading"
 creator: "Roland Barthes"
 year: "1980"
-logged: "Jun 2026"
+date: "2026-11-11"
 cover: "content/images/cse15.jpg"
 orbitCover: "content/images/cse15.jpg"
 figures:

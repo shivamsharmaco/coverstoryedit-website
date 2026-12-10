@@ -8,7 +8,7 @@ subtitle: "Placeholder notes on kinetic romance and midnight snack bars."
 category: "Films"
 creator: "Wong Kar-wai"
 year: "1994"
-logged: "Sep 2026"
+date: "2026-11-13"
 cover: "content/images/cse07.jpg"
 orbitCover: "content/images/cse07.jpg"
 figures:

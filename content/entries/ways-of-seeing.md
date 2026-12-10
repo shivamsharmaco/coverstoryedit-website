@@ -8,7 +8,7 @@ subtitle: "Placeholder reading notes on John Berger's compact 1972 classic."
 category: "Reading"
 creator: "John Berger"
 year: "1972"
-logged: "Oct 2026"
+date: "2026-11-18"
 cover: "content/images/cse-read-wos.jpg"
 orbitCover: "content/images/cse-read-wos.jpg"
 figures:

@@ -8,7 +8,7 @@ subtitle: "Placeholder note."
 category: "Oddities"
 creator: "Cover Story"
 year: "2026"
-logged: "May 2026"
+date: "2026-11-04"
 cover: "content/images/cse18.jpg"
 orbitCover: "content/images/cse18.jpg"
 figures:

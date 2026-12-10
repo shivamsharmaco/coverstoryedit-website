@@ -8,7 +8,7 @@ subtitle: "Placeholder notes on Robby Müller's neon motels and Ry Cooder's slid
 category: "Films"
 creator: "Wim Wenders"
 year: "1984"
-logged: "Oct 2026"
+date: "2026-11-17"
 cover: "content/images/cse04.jpg"
 orbitCover: "content/images/cse04.jpg"
 figures:

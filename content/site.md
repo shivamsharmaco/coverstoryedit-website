@@ -2,6 +2,7 @@
 editionLabel: Edition 2027
 descriptor: Films, records, books and whatever else is on my mind.
 coverStorySlug: fallen-angels-1995
+aboutTitle: Cover Story Edit
 currently:
   watching:
     slug: fallen-angels-1995
@@ -40,3 +41,8 @@ menuPreviews:
   about: content/images/coverstory19.jpg
   instagram: content/images/coverstory22.jpg
 ---
+
+A personal living archive — built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.
+
+No fixed schedule and no rigid format: some entries are a few lines next to a still, others are longer late-night notes. Placeholder copy until the first real pieces go up.
+

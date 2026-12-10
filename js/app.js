@@ -758,6 +758,22 @@
     }
   }
 
+  function renderAbout() {
+    if (!DATA.about) return;
+    var titleEl = document.getElementById("about-view-title");
+    var bodyEl = document.getElementById("about-view-body");
+    if (titleEl && DATA.about.title) {
+      titleEl.textContent = DATA.about.title;
+    }
+    if (bodyEl && Array.isArray(DATA.about.body) && DATA.about.body.length) {
+      bodyEl.innerHTML = DATA.about.body
+        .map(function (p) {
+          return "<p>" + p + "</p>";
+        })
+        .join("");
+    }
+  }
+
   function openAbout() {
     state.activeView = "about";
     state.activeEntrySlug = null;
@@ -797,6 +813,13 @@
 
     var quoteHtml = entry.quote ? '<blockquote class="reader__quote">' + entry.quote + "</blockquote>" : "";
 
+    var spotifyHtml =
+      entry.spotifyEmbed && entry.spotifyEmbed.embedUrl
+        ? '<div class="reader__spotify">' +
+            '<iframe src="' + entry.spotifyEmbed.embedUrl + '" height="' + (entry.spotifyEmbed.height || 152) + '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player for ' + entry.shortTitle + '"></iframe>' +
+          '</div>'
+        : "";
+
     var extArrowSvg = '<svg class="icon-ext-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M3 9L9 3M4.5 3H9V7.5"/></svg>';
     var linksHtml =
       entry.links && entry.links.length
@@ -810,17 +833,23 @@
           "</div>"
         : "";
 
+    var bylineParts = [];
+    if (entry.category) bylineParts.push(entry.category);
+    var creditPart = [entry.creator, entry.year].filter(Boolean).join(", ");
+    if (creditPart) bylineParts.push(creditPart);
+    if (entry.logged) bylineParts.push("Logged " + entry.logged);
+
     readerContent.innerHTML =
       '<button type="button" id="reader-back-btn" class="reader__back">← Archive</button>' +
       '<h1 class="reader__title">' + entry.title + '</h1>' +
       (entry.subtitle ? '<p class="reader__subtitle">' + entry.subtitle + '</p>' : '') +
-      '<div class="reader__byline">' +
-        entry.category + ' · ' + entry.creator + ', ' + entry.year + ' · Logged ' + entry.logged +
-      '</div>' +
+      '<div class="reader__byline">' + bylineParts.join(" · ") + '</div>' +
 
       (figuresHtml
         ? '<div class="reader__media' + (isSingleMedia ? " reader__media--single" : "") + '">' + figuresHtml + '</div>'
         : '') +
+
+      spotifyHtml +
 
       '<div class="reader__body">' +
         bodyHtml +
@@ -1137,6 +1166,7 @@
   function init() {
     renderHero();
     renderCurrently();
+    renderAbout();
     renderFilters();
     renderArchive();
     initMenu();

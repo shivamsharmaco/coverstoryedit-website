@@ -8,7 +8,7 @@ subtitle: "Placeholder reading notes on Jun'ichirō Tanizaki."
 category: "Reading"
 creator: "J. Tanizaki"
 year: "1933"
-logged: "Aug 2026"
+date: "2026-11-15"
 cover: "content/images/cse10.jpg"
 orbitCover: "content/images/cse10.jpg"
 figures:

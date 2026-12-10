@@ -8,7 +8,7 @@ subtitle: "Placeholder music log on live room recordings."
 category: "Music"
 creator: "Radiohead"
 year: "2008"
-logged: "Sep 2026"
+date: "2026-11-16"
 cover: "content/images/cse06.jpg"
 orbitCover: "content/images/cse06.jpg"
 figures:

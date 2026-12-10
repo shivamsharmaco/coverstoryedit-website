@@ -8,7 +8,7 @@ subtitle: "Placeholder music entry."
 category: "Music"
 creator: "Aphex Twin"
 year: "1992"
-logged: "Jul 2026"
+date: "2026-11-08"
 cover: "content/images/cse13.jpg"
 orbitCover: "content/images/cse13.jpg"
 figures:

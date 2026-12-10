@@ -1392,6 +1392,19 @@ html.hero-intro-pending .hero__credit {
   gap: 22px;
 }
 
+.reader__spotify {
+  margin: 32px auto 0;
+  max-width: 58ch;
+}
+
+.reader__spotify iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+}
+
 .reader__body p {
   font-size: var(--body-size);
   line-height: 1.65;
@@ -1465,6 +1478,12 @@ html.hero-intro-pending .hero__credit {
 .about-view__wrap {
   max-width: 58ch;
   margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.about-view__body {
   display: flex;
   flex-direction: column;
   gap: 22px;

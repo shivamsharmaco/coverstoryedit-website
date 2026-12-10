@@ -8,7 +8,7 @@ subtitle: "Placeholder music log."
 category: "Music"
 creator: "Frank Ocean"
 year: "2016"
-logged: "Jun 2026"
+date: "2026-11-05"
 cover: "content/images/cse17.jpg"
 orbitCover: "content/images/cse17.jpg"
 figures:

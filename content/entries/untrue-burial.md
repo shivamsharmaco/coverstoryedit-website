@@ -8,7 +8,7 @@ subtitle: "Placeholder liner notes on pitched vocal ghosts, crackle, and South L
 category: "Music"
 creator: "Burial"
 year: "2007"
-logged: "Nov 2026"
+date: "2026-11-19"
 cover: "content/images/coverstory14.jpg"
 orbitCover: "content/images/coverstory14.jpg"
 figures:

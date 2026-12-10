@@ -8,7 +8,7 @@ subtitle: "Placeholder subculture note."
 category: "Oddities"
 creator: "Subculture"
 year: "2026"
-logged: "Jun 2026"
+date: "2026-11-07"
 cover: "content/images/cse16.jpg"
 orbitCover: "content/images/cse16.jpg"
 figures:

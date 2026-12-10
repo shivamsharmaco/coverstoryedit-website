@@ -8,7 +8,7 @@ subtitle: "Placeholder film note."
 category: "Films"
 creator: "Mathieu Kassovitz"
 year: "1995"
-logged: "Aug 2026"
+date: "2026-11-09"
 cover: "content/images/cse11.jpg"
 orbitCover: "content/images/cse11.jpg"
 figures:

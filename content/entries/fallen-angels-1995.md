@@ -8,7 +8,7 @@ subtitle: "Placeholder deck on wide-angle lenses, late-night Hong Kong, and Chri
 category: "Films"
 creator: "Wong Kar-wai"
 year: "1995"
-logged: "Nov 2026"
+date: "2026-11-20"
 cover: "content/images/cse-watch-fa.jpg"
 orbitCover: "content/images/cse-watch-fa.jpg"
 heroImage: "content/images/cse-watch-fa.jpg"

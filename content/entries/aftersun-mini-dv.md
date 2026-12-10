@@ -8,7 +8,7 @@ subtitle: "Placeholder film note."
 category: "Films"
 creator: "Charlotte Wells"
 year: "2022"
-logged: "May 2026"
+date: "2026-11-03"
 cover: "content/images/cse19.jpg"
 orbitCover: "content/images/cse19.jpg"
 figures:

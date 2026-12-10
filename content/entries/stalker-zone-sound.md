@@ -8,7 +8,7 @@ subtitle: "Placeholder cinema log."
 category: "Films"
 creator: "Andrei Tarkovsky"
 year: "1979"
-logged: "Jul 2026"
+date: "2026-11-06"
 cover: "content/images/cse14.jpg"
 orbitCover: "content/images/cse14.jpg"
 figures:
