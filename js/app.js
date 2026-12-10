@@ -869,15 +869,6 @@
 
   var savedHomeScrollY = null;
 
-  function triggerHomeReturnFade() {
-    if (REDUCED_MOTION) return;
-    mainHeroWrap.classList.remove("is-returning");
-    mainSections.classList.remove("is-returning");
-    void mainSections.offsetWidth;
-    mainHeroWrap.classList.add("is-returning");
-    mainSections.classList.add("is-returning");
-  }
-
   function showHome(scrollKey) {
     var returningFromReader = state.activeView === "entry" || state.activeView === "about";
     var savedY = savedHomeScrollY;
@@ -904,7 +895,6 @@
       renderCurrentlyParallax();
       updateTopbarNavActive();
       updateScrollProgress();
-      if (returningFromReader) triggerHomeReturnFade();
       return;
     }
 
@@ -928,7 +918,6 @@
         renderCurrentlyParallax();
         updateTopbarNavActive();
         updateScrollProgress();
-        triggerHomeReturnFade();
       } else {
         requestAnimationFrame(function () {
           scrollToSection(scrollKey);
@@ -941,7 +930,6 @@
       renderOrbitFrame(orbitProgress, 0);
       updateTopbarNavActive();
       updateScrollProgress();
-      if (returningFromReader) triggerHomeReturnFade();
     }
   }
 
@@ -1037,8 +1025,8 @@
 
     readerContent.innerHTML =
       '<button type="button" id="reader-back-btn" class="reader__back">← Archive</button>' +
-      '<div class="reader-mask"><h1 class="reader__title">' + entry.title + '</h1></div>' +
-      (entry.subtitle ? '<div class="reader-mask reader-mask--subtitle"><p class="reader__subtitle">' + entry.subtitle + '</p></div>' : '') +
+      '<h1 class="reader__title">' + entry.title + '</h1>' +
+      (entry.subtitle ? '<p class="reader__subtitle">' + entry.subtitle + '</p>' : '') +
       '<div class="reader__byline">' + bylineParts.join(" · ") + '</div>' +
 
       (figuresHtml
