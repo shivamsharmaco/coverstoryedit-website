@@ -141,22 +141,24 @@
   // ------------------------------------------------------------------------
   function splitMastheadChars() {
     if (!heroMasthead) return;
-    var text = heroMasthead.getAttribute("aria-label") || heroMasthead.textContent || "COVER STORY";
+    var text = heroMasthead.getAttribute("data-text") || heroMasthead.textContent || "COVER STORY";
     var idx = 0;
-    heroMasthead.innerHTML = text
-      .split("")
-      .map(function (ch) {
-        if (ch === " ") {
-          return '<span class="masthead-space" aria-hidden="true">&nbsp;</span>';
-        }
-        var html =
-          '<span class="masthead-char-mask" aria-hidden="true">' +
-            '<span class="masthead-char" style="--char-i:' + idx + '">' + ch + '</span>' +
-          '</span>';
-        idx += 1;
-        return html;
-      })
-      .join("");
+    heroMasthead.innerHTML =
+      '<span class="sr-only">' + text + '</span>' +
+      text
+        .split("")
+        .map(function (ch) {
+          if (ch === " ") {
+            return '<span class="masthead-space" aria-hidden="true">&nbsp;</span>';
+          }
+          var html =
+            '<span class="masthead-char-mask" aria-hidden="true">' +
+              '<span class="masthead-char" style="--char-i:' + idx + '">' + ch + '</span>' +
+            '</span>';
+          idx += 1;
+          return html;
+        })
+        .join("");
   }
 
   function renderHero() {
@@ -168,15 +170,10 @@
     heroHeadline.textContent = coverEntry.title;
     heroCreditMain.textContent = coverEntry.creator + ", " + coverEntry.year;
     heroCreditSub.textContent = coverEntry.category + " · " + coverEntry.logged;
+    heroReadBtn.setAttribute("aria-label", "Read entry: " + coverEntry.shortTitle);
 
     heroPlate.addEventListener("click", function () {
       openEntry(coverEntry.slug);
-    });
-    heroPlate.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openEntry(coverEntry.slug);
-      }
     });
     heroReadBtn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -191,7 +188,7 @@
     var cur = DATA.currently;
     var isPlaying = false;
     currentlyStage.innerHTML =
-      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-depth="-14" data-open-slug="' + cur.watching.slug + '" tabindex="0">' +
+      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-depth="-14" data-open-slug="' + cur.watching.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.watching.title + ' (' + cur.watching.kicker + ')">' +
         '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
         '<div class="artifact-card__media">' +
           '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="eager" decoding="async" />' +
@@ -210,7 +207,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-depth="16" data-open-slug="' + cur.reading.slug + '" tabindex="0">' +
+      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-depth="16" data-open-slug="' + cur.reading.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.reading.title + ' (' + cur.reading.kicker + ')">' +
         '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
         '<div class="artifact-card__media artifact-card__media--mono">' +
           '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="eager" decoding="async" />' +
@@ -224,7 +221,7 @@
       '<article class="artifact-card currently__card--listening" data-depth="-20">' +
         '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
         '<div class="audio-row">' +
-          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle audio placeholder"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +
+          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle listening indicator" aria-pressed="false"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +
           '<div class="audio-row__main">' +
             '<div class="audio-row__bar"><div class="audio-row__fill" style="width:' + cur.listening.progress + '%"></div></div>' +
             '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>— ' + cur.listening.track + '</span></a>' +
@@ -260,6 +257,7 @@
       var pauseIcon = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2" height="7"/><rect x="6" y="1.5" width="2" height="7"/></svg>';
       playBtn.addEventListener("click", function () {
         isPlaying = !isPlaying;
+        playBtn.setAttribute("aria-pressed", String(isPlaying));
         playBtn.innerHTML = isPlaying ? pauseIcon : playIcon;
       });
     }
@@ -290,12 +288,17 @@
   }
 
   function renderContactGrid(entries) {
+    if (!entries.length) {
+      contactGrid.innerHTML = '<p class="contact-grid__empty">No entries in this category yet.</p>';
+      return;
+    }
+
     contactGrid.innerHTML = entries
       .map(function (entry, idx) {
         var mod = entry.category.toLowerCase();
         var loadMode = idx < 12 ? "eager" : "lazy";
         return (
-          '<article class="sheet-card sheet-card--' + mod + '" data-slug="' + entry.slug + '" tabindex="0">' +
+          '<article class="sheet-card sheet-card--' + mod + '" data-slug="' + entry.slug + '" role="button" tabindex="0" aria-label="Open ' + entry.shortTitle + ', ' + entry.category + ' ' + entry.year + '">' +
             '<div class="sheet-card__media" data-target-slug="' + entry.slug + '">' +
               '<img src="' + entry.cover + '" alt="' + entry.shortTitle + '" loading="' + loadMode + '" decoding="async" />' +
             '</div>' +
@@ -710,6 +713,47 @@
     }
   }
 
+  var DEFAULT_TITLE = document.title;
+  var topbarNavLinks = topbar ? Array.prototype.slice.call(topbar.querySelectorAll(".topbar__nav [data-scroll-to], .topbar__nav [data-open-about]")) : [];
+  var lastActiveNavKey = null;
+  var lastFocusedEl = null;
+
+  function setTopbarActive(key) {
+    if (key === lastActiveNavKey) return;
+    lastActiveNavKey = key;
+    for (var i = 0; i < topbarNavLinks.length; i++) {
+      var link = topbarNavLinks[i];
+      var linkKey = link.getAttribute("data-scroll-to") || (link.hasAttribute("data-open-about") ? "about" : "");
+      link.classList.toggle("is-active", Boolean(key) && linkKey === key);
+    }
+  }
+
+  function updateTopbarNavActive() {
+    if (state.activeView === "about") {
+      setTopbarActive("about");
+      return;
+    }
+    if (state.activeView === "entry") {
+      setTopbarActive("grid");
+      return;
+    }
+    var topbarH = topbar ? topbar.offsetHeight : 52;
+    var probeY = topbarH + window.innerHeight * 0.28;
+    var gridTop = archiveGridAnchor ? archiveGridAnchor.getBoundingClientRect().top : Infinity;
+    var orbitTop = orbitRunway ? orbitRunway.getBoundingClientRect().top : Infinity;
+    var curTop = currentlySection ? currentlySection.getBoundingClientRect().top : Infinity;
+
+    if (gridTop <= probeY && orbitProgress >= 0.85) {
+      setTopbarActive("grid");
+    } else if (orbitTop <= probeY) {
+      setTopbarActive("orbit");
+    } else if (curTop <= probeY) {
+      setTopbarActive("currently");
+    } else {
+      setTopbarActive(null);
+    }
+  }
+
   function updateScrollProgress() {
     if (!scrollProgressEl) return;
     var doc = document.documentElement;
@@ -735,6 +779,7 @@
       renderOrbitFrame(orbitProgress, dt);
       renderHeroParallax();
       renderCurrentlyParallax();
+      updateTopbarNavActive();
     }
 
     updateScrollProgress();
@@ -787,6 +832,8 @@
     mainHeroWrap.hidden = false;
     mainSections.hidden = false;
     topbarCenter.textContent = DATA.editionLabel;
+    document.title = DEFAULT_TITLE;
+    updateTopbarNavActive();
 
     history.replaceState(null, "", window.location.pathname);
     fitMasthead();
@@ -827,6 +874,8 @@
     readerSection.hidden = true;
     aboutView.hidden = false;
     topbarCenter.textContent = "About";
+    document.title = "About — COVER STORY";
+    setTopbarActive("about");
     window.scrollTo(0, 0);
   }
 
@@ -869,7 +918,11 @@
           entry.links
             .map(function (l) {
               var labelHtml = l.label.replace(/\s*↗\s*$/, "") + (l.label.indexOf("↗") !== -1 ? " " + extArrowSvg : "");
-              return '<a href="' + l.href + '">' + labelHtml + "</a>";
+              var isExternal = /^https?:\/\//i.test(l.href || "");
+              var extraAttrs = isExternal
+                ? ' target="_blank" rel="noreferrer"'
+                : ' data-placeholder-link="true"';
+              return '<a href="' + l.href + '"' + extraAttrs + ">" + labelHtml + "</a>";
             })
             .join("") +
           "</div>"
@@ -914,7 +967,14 @@
       });
     }
 
+    readerContent.querySelectorAll('[data-placeholder-link="true"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+      });
+    });
+
     topbarCenter.textContent = entry.category + ", " + entry.year;
+    document.title = entry.shortTitle + " — COVER STORY";
   }
 
   function openEntry(slug) {
@@ -928,6 +988,7 @@
     mainSections.hidden = true;
     aboutView.hidden = true;
     readerSection.hidden = false;
+    setTopbarActive("grid");
     window.scrollTo(0, 0);
   }
 
@@ -949,6 +1010,8 @@
       mainHeroWrap.hidden = false;
       mainSections.hidden = false;
       topbarCenter.textContent = DATA.editionLabel;
+      document.title = DEFAULT_TITLE;
+      updateTopbarNavActive();
       fitMasthead();
     }
   }
@@ -957,15 +1020,18 @@
   // 07. Animated Menu Overlay & Note Modal
   // ------------------------------------------------------------------------
   function openMenu() {
+    lastFocusedEl = document.activeElement;
     menuOverlay.hidden = false;
     document.body.classList.add("is-locked");
     menuOpenBtn.setAttribute("aria-expanded", "true");
     requestAnimationFrame(function () {
       menuOverlay.classList.add("is-open");
+      if (menuCloseBtn) menuCloseBtn.focus();
     });
   }
 
   function closeMenu() {
+    if (menuOverlay.hidden && !menuOverlay.classList.contains("is-open")) return;
     menuOverlay.classList.remove("is-open");
     document.body.classList.remove("is-locked");
     menuOpenBtn.setAttribute("aria-expanded", "false");
@@ -974,19 +1040,26 @@
         menuOverlay.hidden = true;
       }
     }, REDUCED_MOTION ? 0 : 280);
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
   }
 
   function openNoteModal() {
+    lastFocusedEl = document.activeElement;
     noteModalTitle.textContent = DATA.currently.note.kicker + " · " + DATA.currently.note.date;
     noteModalBody.textContent = DATA.currently.note.full;
     noteModal.hidden = false;
     document.body.classList.add("is-locked");
     requestAnimationFrame(function () {
       noteModal.classList.add("is-open");
+      if (noteModalClose) noteModalClose.focus();
     });
   }
 
   function closeNoteModal() {
+    if (noteModal.hidden && !noteModal.classList.contains("is-open")) return;
     noteModal.classList.remove("is-open");
     document.body.classList.remove("is-locked");
     setTimeout(function () {
@@ -994,6 +1067,10 @@
         noteModal.hidden = true;
       }
     }, REDUCED_MOTION ? 0 : 240);
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
   }
 
   function initMenu() {
@@ -1006,7 +1083,7 @@
 
     menuOverlay.querySelectorAll(".menu-list__link").forEach(function (link) {
       var key = link.getAttribute("data-menu-key");
-      link.addEventListener("mouseenter", function () {
+      function preview() {
         if (DATA.menuPreviews[key] && menuPreviewImg.src !== DATA.menuPreviews[key]) {
           menuPreviewImg.style.opacity = "0.25";
           setTimeout(function () {
@@ -1014,7 +1091,9 @@
             menuPreviewImg.style.opacity = "1";
           }, 90);
         }
-      });
+      }
+      link.addEventListener("mouseenter", preview);
+      link.addEventListener("focus", preview);
     });
   }
 
@@ -1078,7 +1157,14 @@
     });
 
     if (REDUCED_MOTION) {
-      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      window.addEventListener(
+        "scroll",
+        function () {
+          updateScrollProgress();
+          updateTopbarNavActive();
+        },
+        { passive: true }
+      );
     }
   }
 
@@ -1182,7 +1268,7 @@
           scheduleBelowFoldPreload();
           setTimeout(function () {
             document.documentElement.classList.add("hero-intro-settled");
-          }, 1450);
+          }, 950);
         });
       });
     }
@@ -1221,6 +1307,7 @@
     if (REDUCED_MOTION) {
       renderOrbitFrame(0, 0);
       updateScrollProgress();
+      updateTopbarNavActive();
     } else {
       lastFrameTime = performance.now();
       requestAnimationFrame(tick);

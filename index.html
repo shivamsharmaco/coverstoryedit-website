@@ -41,6 +41,8 @@
   </script>
 </head>
 <body>
+  <a href="#main-sections" class="skip-link">Skip to content</a>
+
   <!-- ======================================================================
        01. Hard-Cropped Editorial Cover Hero
        ====================================================================== -->
@@ -48,7 +50,7 @@
     <header id="hero" class="hero">
       <div class="container">
         <div id="masthead-wrap" class="hero__masthead-wrap">
-          <div id="hero-masthead" class="hero__masthead" aria-label="COVER STORY">COVER STORY</div>
+          <div id="hero-masthead" class="hero__masthead" data-text="COVER STORY">COVER STORY</div>
         </div>
 
         <div class="hero__subbar">
@@ -64,10 +66,10 @@
           <span class="hero__year">2027</span>
         </div>
 
-        <div id="hero-plate" class="hero__plate" tabindex="0">
+        <div id="hero-plate" class="hero__plate">
           <div id="hero-frame" class="hero__frame">
             <div id="hero-parallax" class="hero__parallax">
-              <img id="hero-image" class="hero__image" src="" alt="" fetchpriority="high" decoding="async" />
+              <img id="hero-image" class="hero__image" src="assets/media/cse-watch-fa-1600.webp" alt="Fallen Angels" fetchpriority="high" decoding="async" />
             </div>
           </div>
 
@@ -160,7 +162,7 @@
             </div>
 
             <div class="archive__controls">
-              <span id="archive-count" class="archive__count">20 entries</span>
+              <span id="archive-count" class="archive__count" aria-live="polite">20 entries</span>
               <div class="view-switch" role="group" aria-label="Jump between Orbit and Grid">
                 <button id="view-orbit-btn" type="button" class="view-switch__btn">Orbit</button>
                 <span class="view-switch__sep" aria-hidden="true">/</span>
@@ -281,7 +283,7 @@
 
       <aside class="menu-preview" aria-hidden="true">
         <div class="menu-preview__frame">
-          <img id="menu-preview-img" src="" alt="" />
+          <img id="menu-preview-img" src="assets/media/coverstory3-720.webp" alt="" />
         </div>
         <span id="menu-preview-stats" class="menu-preview__caption">20 entries · Edition 2027</span>
       </aside>

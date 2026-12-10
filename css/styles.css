@@ -9,13 +9,13 @@
   --bg-surface: #0a0a0a;
   --bg-topbar: rgba(0, 0, 0, 0.9);
 
-  --border-hairline: rgba(255, 255, 255, 0.12);
-  --border-subtle: rgba(255, 255, 255, 0.24);
+  --border-hairline: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.28);
 
   --ink-primary: #ffffff;
-  --ink-reading: rgba(255, 255, 255, 0.86);
-  --ink-secondary: rgba(255, 255, 255, 0.54);
-  --ink-muted: rgba(255, 255, 255, 0.34);
+  --ink-reading: rgba(255, 255, 255, 0.88);
+  --ink-secondary: rgba(255, 255, 255, 0.68);
+  --ink-muted: rgba(255, 255, 255, 0.54);
 
   --font-masthead: "Antonio", "DIN Condensed", "Arial Narrow", sans-serif;
   --font-ui: "Archivo Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -46,9 +46,17 @@
 }
 
 html {
+  color-scheme: dark;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-size: 16px;
+  scrollbar-color: rgba(255, 255, 255, 0.24) var(--bg-canvas);
+  scrollbar-width: thin;
+}
+
+::selection {
+  background-color: var(--ink-primary);
+  color: var(--bg-canvas);
 }
 
 body {
@@ -86,10 +94,35 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: default;
+}
+
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+[tabindex="0"]:focus-visible {
   outline: 1px solid var(--ink-primary);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--gutter);
+  z-index: 200;
+  padding: 8px 14px;
+  background-color: var(--ink-primary);
+  color: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  letter-spacing: 0.04em;
+  transition: top var(--dur-fast) var(--ease-editorial);
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 1px solid var(--ink-primary);
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -132,6 +165,7 @@ a:focus-visible {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
   letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
 }
 
@@ -204,8 +238,8 @@ a:focus-visible {
   display: inline-block;
   will-change: transform, opacity;
   transition:
-    transform 760ms var(--ease-cinema) calc(var(--char-i, 0) * 26ms),
-    opacity 460ms ease calc(var(--char-i, 0) * 26ms);
+    transform 560ms var(--ease-cinema) calc(var(--char-i, 0) * 18ms),
+    opacity 360ms ease calc(var(--char-i, 0) * 18ms);
 }
 
 .hero__subbar {
@@ -215,7 +249,7 @@ a:focus-visible {
   align-items: center;
   gap: 16px;
   margin-top: clamp(18px, 2vw, 26px);
-  padding: 13px 0;
+  padding: 10px 0;
 }
 
 .hero__subbar::before,
@@ -232,12 +266,12 @@ a:focus-visible {
 
 .hero__subbar::before {
   top: 0;
-  transition: transform 780ms var(--ease-cinema) 140ms;
+  transition: transform 560ms var(--ease-cinema) 80ms;
 }
 
 .hero__subbar::after {
   bottom: 0;
-  transition: transform 780ms var(--ease-cinema) 220ms;
+  transition: transform 560ms var(--ease-cinema) 130ms;
 }
 
 .hero__descriptor,
@@ -251,8 +285,8 @@ a:focus-visible {
   letter-spacing: 0.015em;
   color: var(--ink-secondary);
   transition:
-    opacity 540ms ease 280ms,
-    transform 680ms var(--ease-cinema) 280ms;
+    opacity 420ms ease 140ms,
+    transform 520ms var(--ease-cinema) 140ms;
 }
 
 .hero__nav {
@@ -262,12 +296,13 @@ a:focus-visible {
   font-size: var(--ui-size);
   letter-spacing: 0.02em;
   transition:
-    opacity 540ms ease 340ms,
-    transform 680ms var(--ease-cinema) 340ms;
+    opacity 420ms ease 180ms,
+    transform 520ms var(--ease-cinema) 180ms;
 }
 
 .hero__nav a,
 .hero__nav button {
+  padding-block: 4px;
   color: var(--ink-reading);
   transition: color var(--dur-fast) var(--ease-editorial);
 }
@@ -282,10 +317,11 @@ a:focus-visible {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
   letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   transition:
-    opacity 540ms ease 400ms,
-    transform 680ms var(--ease-cinema) 400ms;
+    opacity 420ms ease 200ms,
+    transform 520ms var(--ease-cinema) 200ms;
 }
 
 .hero__plate {
@@ -305,8 +341,8 @@ a:focus-visible {
   clip-path: inset(0 0 0 0);
   will-change: clip-path, opacity;
   transition:
-    clip-path 920ms var(--ease-cinema) 240ms,
-    opacity 360ms ease 240ms;
+    clip-path 680ms var(--ease-cinema) 120ms,
+    opacity 280ms ease 120ms;
 }
 
 .hero__parallax {
@@ -325,8 +361,8 @@ a:focus-visible {
 
 html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
   transition:
-    transform 1080ms var(--ease-cinema) 260ms,
-    filter 980ms var(--ease-cinema) 340ms;
+    transform 760ms var(--ease-cinema) 140ms,
+    filter 700ms var(--ease-cinema) 180ms;
 }
 
 .hero__caption-bar {
@@ -352,11 +388,12 @@ html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
   font-size: clamp(1.85rem, 3.1vw, 2.85rem);
   line-height: 1.05;
   letter-spacing: -0.01em;
+  text-wrap: balance;
   color: var(--ink-primary);
   will-change: transform, opacity;
   transition:
-    opacity 560ms ease 460ms,
-    transform 760ms var(--ease-cinema) 460ms;
+    opacity 420ms ease 220ms,
+    transform 560ms var(--ease-cinema) 220ms;
 }
 
 .hero__title-group .text-link {
@@ -364,8 +401,8 @@ html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
   transition:
     color var(--dur-fast) var(--ease-editorial),
     border-color var(--dur-fast) var(--ease-editorial),
-    opacity 540ms ease 580ms,
-    transform 700ms var(--ease-cinema) 580ms;
+    opacity 400ms ease 280ms,
+    transform 520ms var(--ease-cinema) 280ms;
 }
 
 .text-link__arrow {
@@ -373,12 +410,14 @@ html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
   transition: transform 240ms var(--ease-editorial);
 }
 
-.hero__plate:hover .hero__title-group .text-link {
+.hero__plate:hover .hero__title-group .text-link,
+.hero__title-group .text-link:focus-visible {
   color: var(--ink-primary);
   border-bottom-color: var(--ink-primary);
 }
 
-.hero__plate:hover .text-link__arrow {
+.hero__plate:hover .text-link__arrow,
+.hero__title-group .text-link:focus-visible .text-link__arrow {
   transform: translate3d(4px, 0, 0);
 }
 
@@ -390,8 +429,8 @@ html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
   text-align: right;
   will-change: transform, opacity;
   transition:
-    opacity 540ms ease 540ms,
-    transform 720ms var(--ease-cinema) 540ms;
+    opacity 400ms ease 260ms,
+    transform 520ms var(--ease-cinema) 260ms;
 }
 
 .hero__credit-main {
@@ -403,6 +442,7 @@ html.hero-intro-ready:not(.hero-intro-settled) .hero__image {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
   letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -458,7 +498,10 @@ html.hero-intro-pending .hero__credit {
   top: 0;
   z-index: 40;
   width: 100%;
-  height: var(--topbar-height);
+  min-height: var(--topbar-height);
+  padding-block: 8px;
+  display: flex;
+  align-items: center;
   background-color: var(--bg-topbar);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -489,6 +532,7 @@ html.hero-intro-pending .hero__credit {
 
 .topbar__brand {
   justify-self: start;
+  padding-block: 4px;
   font-weight: 500;
   font-size: var(--ui-size);
   letter-spacing: 0.05em;
@@ -502,6 +546,7 @@ html.hero-intro-pending .hero__credit {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
   letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -515,6 +560,7 @@ html.hero-intro-pending .hero__credit {
 }
 
 .topbar__link {
+  padding-block: 4px;
   color: var(--ink-secondary);
   transition: color var(--dur-fast) var(--ease-editorial);
 }
@@ -615,6 +661,7 @@ html.hero-intro-pending .hero__credit {
 .artifact-card__media {
   width: 100%;
   aspect-ratio: 2 / 3;
+  border-radius: 4px;
   overflow: hidden;
   background-color: #111;
 }
@@ -635,6 +682,7 @@ html.hero-intro-pending .hero__credit {
 }
 
 .artifact-card__footer {
+  margin-top: auto;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -650,6 +698,7 @@ html.hero-intro-pending .hero__credit {
 .artifact-card__meta {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
   white-space: nowrap;
 }
@@ -663,7 +712,7 @@ html.hero-intro-pending .hero__credit {
 
 .currently__card--note {
   position: absolute;
-  top: 472px;
+  top: 484px;
   left: 4%;
   width: 264px;
   gap: 14px;
@@ -676,8 +725,8 @@ html.hero-intro-pending .hero__credit {
 }
 
 .artifact-card__plus {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
@@ -709,7 +758,7 @@ html.hero-intro-pending .hero__credit {
 .currently__card--listening {
   position: absolute;
   top: 274px;
-  left: 53%;
+  left: min(53%, calc(100% - 372px));
   width: 372px;
   padding: 15px 18px;
   gap: 10px;
@@ -725,8 +774,8 @@ html.hero-intro-pending .hero__credit {
 }
 
 .audio-row__play {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -789,6 +838,7 @@ html.hero-intro-pending .hero__credit {
 .audio-row__time {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
 }
 
@@ -969,7 +1019,7 @@ html.hero-intro-pending .hero__credit {
   font-size: var(--ui-size);
   letter-spacing: 0.02em;
   color: var(--ink-muted);
-  padding-bottom: 2px;
+  padding: 4px 0 3px;
   border-bottom: 1px solid transparent;
   transition: color var(--dur-fast) var(--ease-editorial), border-color var(--dur-fast) var(--ease-editorial);
 }
@@ -992,6 +1042,7 @@ html.hero-intro-pending .hero__credit {
 .archive__count {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -1004,6 +1055,7 @@ html.hero-intro-pending .hero__credit {
 }
 
 .view-switch__btn {
+  padding-block: 4px;
   color: var(--ink-muted);
   transition: color var(--dur-fast) var(--ease-editorial);
 }
@@ -1021,8 +1073,18 @@ html.hero-intro-pending .hero__credit {
 .contact-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
   gap: clamp(36px, 4.5vw, 56px) clamp(14px, 2vw, 24px);
   align-items: end;
+}
+
+.contact-grid__empty {
+  grid-column: 1 / -1;
+  padding: 56px 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  color: var(--ink-muted);
 }
 
 .sheet-card {
@@ -1090,6 +1152,12 @@ html.hero-intro-pending .hero__credit {
   gap: 10px;
 }
 
+.sheet-card--reading .sheet-card__meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
 .sheet-card__title {
   font-size: 16px;
   font-weight: 400;
@@ -1097,6 +1165,7 @@ html.hero-intro-pending .hero__credit {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
   transition: color var(--dur-fast) var(--ease-editorial);
 }
 
@@ -1107,6 +1176,7 @@ html.hero-intro-pending .hero__credit {
 .sheet-card__tag {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -1139,6 +1209,7 @@ html.hero-intro-pending .hero__credit {
 
 .footer__links a,
 .footer__links button {
+  padding-block: 4px;
   transition: color var(--dur-fast) var(--ease-editorial);
 }
 
@@ -1174,7 +1245,10 @@ html.hero-intro-pending .hero__credit {
 }
 
 .menu-overlay__top {
-  height: var(--topbar-height);
+  min-height: var(--topbar-height);
+  padding-block: 8px;
+  display: flex;
+  align-items: center;
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -1222,6 +1296,7 @@ html.hero-intro-pending .hero__credit {
 .menu-list__num {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -1235,6 +1310,7 @@ html.hero-intro-pending .hero__credit {
 .menu-list__count {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -1265,6 +1341,7 @@ html.hero-intro-pending .hero__credit {
 .menu-preview__caption {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -1312,6 +1389,7 @@ html.hero-intro-pending .hero__credit {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding-block: 4px;
   font-size: var(--ui-size);
   color: var(--ink-secondary);
   margin-bottom: 30px;
@@ -1328,6 +1406,7 @@ html.hero-intro-pending .hero__credit {
   font-size: clamp(2.2rem, 4.2vw, 3.5rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
+  text-wrap: balance;
   color: var(--ink-primary);
   max-width: 24ch;
 }
@@ -1518,6 +1597,8 @@ html.hero-intro-pending .hero__credit {
   inset: 0;
   z-index: 120;
   background-color: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1539,7 +1620,7 @@ html.hero-intro-pending .hero__credit {
   background-color: var(--bg-canvas);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 28px 0;
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1558,6 +1639,7 @@ html.hero-intro-pending .hero__credit {
 }
 
 .note-modal__head button {
+  padding-block: 4px;
   transition: color var(--dur-fast) var(--ease-editorial);
 }
 
@@ -1584,6 +1666,12 @@ html.hero-intro-pending .hero__credit {
   .sheet-card--oddities,
   .sheet-card--reading {
     grid-column: span 4;
+  }
+
+  .sheet-card--reading .sheet-card__meta {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
   }
 }
 
@@ -1642,9 +1730,20 @@ html.hero-intro-pending .hero__credit {
     min-height: 240px;
   }
 
+  .hero__caption-bar {
+    gap: 16px;
+    padding-top: 18px;
+  }
+
   .hero__credit {
     align-items: flex-start;
     text-align: left;
+  }
+
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .topbar__center {
@@ -1687,7 +1786,8 @@ html.hero-intro-pending .hero__credit {
     grid-column: span 1;
   }
 
-  .sheet-card__meta {
+  .sheet-card__meta,
+  .sheet-card--reading .sheet-card__meta {
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
@@ -1704,6 +1804,12 @@ html.hero-intro-pending .hero__credit {
 @media (max-width: 520px) {
   .topbar__link--hide-xs {
     display: none;
+  }
+
+  .artifact-card__footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 }
 
