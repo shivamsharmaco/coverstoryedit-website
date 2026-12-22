@@ -31,6 +31,8 @@
 
   var prologueImg = document.getElementById("prologue-eclipse");
   var prologueCue = document.getElementById("prologue-cue");
+  var enfeilSection = document.getElementById("enfeil");
+  var enfeilFlash = document.getElementById("enfeil-flash");
 
   var chapterItems = Array.prototype.slice.call(
     document.querySelectorAll(".chapter-rail__item")
@@ -183,6 +185,15 @@
     }
 
     if (prefersReduced) return;
+
+    if (enfeilSection && enfeilFlash) {
+      var er = enfeilSection.getBoundingClientRect();
+      var evh = window.innerHeight || 800;
+      // Single calm atmospheric luminance swell as the top seam crosses the screen
+      var enfeilProg = clamp((evh - er.top) / (evh * 1.15), 0, 1);
+      var flash = Math.sin(enfeilProg * Math.PI) * 0.65;
+      enfeilFlash.style.opacity = clamp(flash, 0, 0.72).toFixed(3);
+    }
 
     if (prologueImg) {
       var pRatio = clamp(scrollY / window.innerHeight, 0, 1.2);

@@ -189,8 +189,8 @@ button:focus-visible {
     rgba(7, 5, 4, 0.45) 0%,
     rgba(7, 5, 4, 0.06) 40%,
     rgba(7, 5, 4, 0.14) 68%,
-    rgba(70, 19, 3, 0.9) 95%,
-    var(--ember-deep) 100%
+    rgba(11, 12, 13, 0.92) 95%,
+    #0b0c0d 100%
   );
 }
 
@@ -326,6 +326,78 @@ button:focus-visible {
 @keyframes cue-settle {
   0%, 100% { opacity: 0.4; }
   50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   ENFEIL — VOLCANIC BLACK-SAND OPENING BATTLE BEAT
+   Soft atmospheric distant storm bloom on scroll, zero cartoon bolts/strobe
+   ========================================================================== */
+.act-enfeil {
+  position: relative;
+  background: linear-gradient(180deg, #0b0c0d 0%, #0e0f10 68%, var(--ember-deep) 100%);
+  color: #e9e7e2;
+  padding: clamp(80px, 11vw, 148px) var(--gutter) clamp(88px, 11vw, 152px);
+  overflow: hidden;
+}
+
+.enfeil__flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(220, 224, 230, 0.22) 0%,
+    rgba(205, 198, 186, 0.08) 42%,
+    rgba(11, 12, 13, 0) 78%
+  );
+  will-change: opacity;
+}
+
+.enfeil__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.act-enfeil .chapter-head__meta {
+  color: #c2bdb2;
+}
+
+.enfeil-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(36px, 5.5vw, 88px);
+  align-items: start;
+}
+
+.enfeil-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 56ch;
+}
+
+.prose--ash p {
+  color: rgba(235, 232, 225, 0.92);
+}
+
+.enfeil-visuals {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.enfeil-monolith {
+  aspect-ratio: 4 / 4.2;
+}
+
+.enfeil-drop {
+  aspect-ratio: 16 / 9;
+}
+
+.plate--storm img {
+  filter: grayscale(0.88) contrast(1.18) brightness(0.82);
 }
 
 /* ==========================================================================
@@ -1127,6 +1199,7 @@ button:focus-visible {
    RESPONSIVE
    ========================================================================== */
 @media (max-width: 980px) {
+  .enfeil-grid,
   .ember-hero-grid,
   .ember-panoramic,
   .obsidian-grid,
