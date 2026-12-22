@@ -12,11 +12,7 @@
 <body>
 
   <div class="film-grain" aria-hidden="true"></div>
-  <div class="read-progress" aria-hidden="true">
-    <div id="read-progress-fill" class="read-progress__fill"></div>
-  </div>
 
-  <!-- Minimal translucent return link -->
   <header class="story-nav">
     <a href="../../index.html">
       <svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true">
@@ -24,14 +20,12 @@
       </svg>
       <span>Cover Story Edit</span>
     </a>
-    <span class="story-nav__meta">Films · 2026 · 70mm IMAX</span>
+    <span class="story-nav__meta">Films · 2026</span>
   </header>
 
   <main>
 
-    <!-- ================================================================
-         PROLOGUE — FULL-BLEED SOLAR ECLIPSE & GEOMETRIC DUNE WORDMARK
-         ================================================================ -->
+    <!-- Prologue -->
     <section class="prologue" aria-label="Dune: Part Three">
       <div class="prologue__backdrop" aria-hidden="true">
         <img id="prologue-eclipse" class="prologue__eclipse" src="./images/frames/solar-eclipse-pure.jpg" alt="">
@@ -39,7 +33,6 @@
       <div class="prologue__vignette" aria-hidden="true"></div>
 
       <div class="prologue__content">
-        <!-- Precision rotated-arc DUNE wordmark echoing the film's exact geometry -->
         <svg class="dune-wordmark" viewBox="0 0 820 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DUNE">
           <defs>
             <radialGradient id="flareGlow" cx="50%" cy="50%" r="50%">
@@ -54,15 +47,10 @@
               <stop offset="100%" stop-color="#f5b856" stop-opacity="0"/>
             </linearGradient>
           </defs>
-          <!-- D -->
           <path d="M22 14 H58 A42 42 0 0 1 58 98 H22" stroke="#f2e5cf" stroke-width="5" stroke-linecap="butt"/>
-          <!-- U -->
           <path d="M254 14 V56 A42 42 0 0 0 338 56 V14" stroke="#f2e5cf" stroke-width="5" stroke-linecap="butt"/>
-          <!-- N -->
           <path d="M478 98 V56 A42 42 0 0 1 562 56 V98" stroke="#f2e5cf" stroke-width="5" stroke-linecap="butt"/>
-          <!-- E -->
           <path d="M788 14 H752 A42 42 0 0 0 752 98 H788" stroke="#f2e5cf" stroke-width="5" stroke-linecap="butt"/>
-          <!-- Signature horizon flare inside the E -->
           <rect x="650" y="54.5" width="168" height="3" fill="url(#flareLine)"/>
           <circle cx="728" cy="56" r="24" fill="url(#flareGlow)"/>
           <circle cx="728" cy="56" r="3.5" fill="#fffaf0"/>
@@ -71,16 +59,9 @@
         <h1 class="prologue__part">Part Three</h1>
         <p class="prologue__subtitle">[One-line deck in your voice, replace with your own take on the film.]</p>
       </div>
-
-      <div class="prologue__cue" aria-hidden="true">
-        <span>Scroll</span>
-        <span class="prologue__line"></span>
-      </div>
     </section>
 
-    <!-- ================================================================
-         ACT I — SCORCHED ARRAKIS EMBER (Opening Reflection & Duality)
-         ================================================================ -->
+    <!-- Act I -->
     <section id="open" class="act-ember">
       <div class="act-inner">
 
@@ -89,18 +70,18 @@
             <h2 class="ember-headline">The weight of knowing what comes next.</h2>
 
             <div class="ember-lead prose prose--ember">
-              <span class="slot-note">Opening reflection · Placeholder</span>
+              <span class="slot-note">Opening reflection (placeholder)</span>
               <p>[Write straight out of the theater here. What hit you hardest walking out of Dune: Part Three? How did the room feel, and how does this final chapter land compared to Part One and Part Two?]</p>
-              <p>[Second opening paragraph, pacing, atmosphere, performances, or whatever single image stayed stuck in your head on the way home.]</p>
+              <p>[Second opening paragraph: pacing, atmosphere, performances, or whatever single image stayed stuck in your head on the way home.]</p>
             </div>
           </div>
 
           <div class="ember-stack">
             <figure class="plate-wrap">
               <div class="plate ember-canyon">
-                <img src="./images/frames/canyon-slit-top.jpg" alt="Towering burnt-amber canyon slit with tiny descending silhouettes">
+                <img src="./images/frames/canyon-slit-top.jpg" alt="Towering burnt-amber canyon slit with descending silhouettes">
               </div>
-              <figcaption>Arrakis · 70mm Vertical Frame</figcaption>
+              <figcaption>Arrakis, 70mm frame</figcaption>
             </figure>
 
             <div class="ember-duality">
@@ -108,13 +89,13 @@
                 <div class="plate">
                   <img src="./images/frames/arrakis-leap-wide.jpg" alt="Soldiers leaping across a scorching orange dune ridge">
                 </div>
-                <figcaption>Daylight Heat</figcaption>
+                <figcaption>Daylight heat</figcaption>
               </figure>
               <figure class="plate-wrap">
                 <div class="plate plate--bw">
                   <img src="./images/frames/giedi-monoliths-bw.jpg" alt="Monochrome brutalist industrial structures on Giedi Prime">
                 </div>
-                <figcaption>Infrared Power</figcaption>
+                <figcaption>Infrared power</figcaption>
               </figure>
             </div>
           </div>
@@ -125,25 +106,22 @@
             <div class="plate ember-wide-plate">
               <img src="./images/frames/arrakis-drop-orange.jpg" alt="Massive dark transport descending through burning orange desert sky">
             </div>
-            <figcaption>Scale Contrast · Arrakis Desert</figcaption>
+            <figcaption>Arrakis desert</figcaption>
           </figure>
 
           <blockquote class="ember-quote">
-            “[Drop a single line from the film, or one sharp sentence of your own, that sums up how it felt.]”
+            “[Drop a single line from the film, or one sharp sentence of your own.]”
           </blockquote>
         </div>
 
       </div>
     </section>
 
-    <!-- ================================================================
-         TRANSITION I — TOTAL SOLAR ECLIPSE (Scroll-driven Act I -> Act II)
-         ================================================================ -->
+    <!-- Transition I: Solar Eclipse Totality -->
     <div id="eclipse-gate" class="eclipse-gate" aria-hidden="true">
       <div class="eclipse-gate__sticky">
         <img id="eclipse-gate-photo" class="eclipse-gate__photo" src="./images/frames/solar-eclipse-pure.jpg" alt="">
         <div id="eclipse-gate-moon" class="eclipse-gate__moon"></div>
-        <div id="eclipse-gate-flare" class="eclipse-gate__flare"></div>
         <div id="eclipse-gate-title" class="eclipse-gate__title">
           <h2>Who He Became</h2>
           <span class="eclipse-gate__years">2021 · 2024 · 2026</span>
@@ -151,20 +129,17 @@
       </div>
     </div>
 
-    <!-- ================================================================
-         ACT II — WHO HE BECAME (Obsidian Desert + Paul's Arc)
-         ================================================================ -->
+    <!-- Act II -->
     <section id="story" class="act-obsidian">
       <div class="act-inner">
 
         <div class="chapter-head">
           <h2>Who He Became</h2>
-          <span class="chapter-head__meta">Paul Atreides · The Trilogy Arc</span>
+          <span class="chapter-head__meta">Paul Atreides across the trilogy</span>
         </div>
 
-        <!-- Clean extracted 2021 -> 2024 -> 2026 portraits -->
         <div class="paul-triptych">
-          <figure class="paul-era paul-era--2021">
+          <figure class="paul-era">
             <div class="paul-era__frame">
               <img src="./images/frames/paul-2021.jpg" alt="Paul Atreides on Caladan in Dune (2021)">
             </div>
@@ -174,7 +149,7 @@
             </figcaption>
           </figure>
 
-          <figure class="paul-era paul-era--2024">
+          <figure class="paul-era">
             <div class="paul-era__frame">
               <img src="./images/frames/paul-2024.jpg" alt="Paul Atreides in the desert in Dune: Part Two (2024)">
             </div>
@@ -184,7 +159,7 @@
             </figcaption>
           </figure>
 
-          <figure class="paul-era paul-era--2026">
+          <figure class="paul-era">
             <div class="paul-era__frame">
               <img src="./images/frames/paul-2026.jpg" alt="Paul Atreides in Dune: Part Three (2026)">
             </div>
@@ -197,22 +172,18 @@
 
         <div class="obsidian-grid">
           <div class="essay-col prose prose--dark">
-            <span class="slot-note">Main essay · Paul's transformation · Placeholder</span>
-            <p>[Start with who Paul was in Part One, hesitant, just trying to survive and protect his family, and contrast that against who is sitting on the throne by the end of Part Three. This column breathes naturally whether you write two paragraphs or ten.]</p>
+            <span class="slot-note">Main essay (placeholder)</span>
+            <p>[Start with who Paul was in Part One, hesitant and trying to protect his family, and contrast that with who is sitting on the throne by the end of Part Three. This column expands naturally whether you write two paragraphs or ten.]</p>
 
-            <h3>[Optional subhead, the scene where he was gone]</h3>
+            <h3>[Optional subhead: the scene where he was gone]</h3>
             <p>[Anchor it with the specific Part Three moment, line, or framing choice that made you realize the boy from Caladan is completely gone.]</p>
             <p>[Write your own take on agency: by the end, did you feel like Paul was trapped by the future he saw, or did he still make the choices that got him there?]</p>
           </div>
 
-          <!-- Intentionally understated margin footnote for Anakin / Eren -->
           <aside>
             <div class="margin-tangent">
-              <div class="margin-tangent__head">
-                <span class="ibad-dot" aria-hidden="true"></span>
-                <span>A Quiet Parallel</span>
-              </div>
-              <p>[Just 2–3 passing lines comparing the same “slave to what you see coming” trap, kept small here so Dune stays front and center.]</p>
+              <div class="margin-tangent__head">Parallel</div>
+              <p>[Just 2 to 3 passing lines comparing the same “slave to what you see coming” trap, kept light so Dune stays front and center.]</p>
               <div class="margin-tangent__names">Anakin Skywalker · Eren Yeager</div>
             </div>
 
@@ -249,37 +220,29 @@
       </div>
     </section>
 
-    <!-- ================================================================
-         TRANSITION II — SHAI-HULUD DUST-WALL SWEEP (Left -> Right)
-         Procedural Canvas 2D Leviathan ridge & billowing storm revealing daylight
-         ================================================================ -->
+    <!-- Transition II: Photographic worm-rider pan + dust storm (Left -> Right) -->
     <div id="worm-gate" class="worm-gate" aria-hidden="true">
       <div class="worm-gate__sticky">
-
         <div id="worm-reveal" class="worm-gate__reveal">
           <div class="worm-gate__reveal-title">The Ending</div>
           <div class="worm-gate__reveal-sub">What remains when the sand settles</div>
         </div>
 
-        <div class="worm-gate__rider">
-          <img id="worm-rider" src="./images/frames/worm-rider-hooks.jpg" alt="">
+        <div class="worm-gate__pan">
+          <img id="worm-pan-img" src="./images/frames/worm-rider-hooks.jpg" alt="">
         </div>
 
         <canvas id="worm-canvas" class="worm-canvas"></canvas>
-
-        <div id="worm-hint" class="worm-gate__hint">Scroll to cross the storm</div>
       </div>
     </div>
 
-    <!-- ================================================================
-         ACT III — THE ENDING (Sun-Bleached Arrakeen Ivory Daylight)
-         ================================================================ -->
+    <!-- Act III -->
     <section id="ending" class="act-daylight">
       <div class="act-inner">
 
         <div class="chapter-head">
           <h2>The Final Act</h2>
-          <span class="chapter-head__meta">Arrakeen · Aftermath</span>
+          <span class="chapter-head__meta">Arrakeen aftermath</span>
         </div>
 
         <figure class="plate-wrap standoff-wrap">
@@ -303,7 +266,7 @@
                 <div class="plate">
                   <img src="./images/frames/dome-silk-clean.jpg" alt="White silk billowing beneath a monumental carved sandstone dome">
                 </div>
-                <figcaption>Architecture &amp; silence</figcaption>
+                <figcaption>Architecture and silence</figcaption>
               </figure>
               <figure class="plate-wrap">
                 <div class="plate">
@@ -317,9 +280,9 @@
           <div class="daylight-essay prose prose--light">
             <div class="daylight-pull">“[One sharp line on how the ending left you sitting in the dark.]”</div>
 
-            <span class="slot-note">Final act &amp; performances · Placeholder</span>
-            <p>[Talk about the scenes from the back half of Part Three that you keep replaying. What landed harder than expected, performances, Chani's arc, the silence between lines, or how Villeneuve decided to close the whole trilogy?]</p>
-            <p>[Anything that surprised you, challenged you, or didn't completely work for you. Honest notes read ten times better than hype.]</p>
+            <span class="slot-note">Final act and performances (placeholder)</span>
+            <p>[Talk about the scenes from the back half of Part Three that you keep replaying. What landed harder than expected: performances, Chani's arc, the silence between lines, or how Villeneuve closed the trilogy?]</p>
+            <p>[Anything that surprised you, challenged you, or didn't completely work for you.]</p>
 
             <figure class="plate-wrap">
               <div class="plate daylight-chamber">
@@ -333,12 +296,9 @@
       </div>
     </section>
 
-    <!-- ================================================================
-         ACT IV — 70MM IMAX (Interactive Gate) & HANS ZIMMER (Giedi Mono)
-         ================================================================ -->
+    <!-- Act IV -->
     <section id="craft" class="act-craft">
 
-      <!-- Left: 70mm IMAX Interactive Aspect-Ratio Comparator -->
       <div class="craft-imax">
         <h2>70mm IMAX</h2>
 
@@ -354,17 +314,16 @@
               <button id="btn-scope" type="button">2.39:1</button>
               <button id="btn-imax" type="button" class="is-active">1.43:1</button>
             </div>
-            <span id="imax-spec" class="imax-spec">Full 70mm IMAX · 1.43:1 (+67% Height)</span>
+            <span id="imax-spec" class="imax-spec">Full 70mm IMAX (1.43:1)</span>
           </div>
         </div>
 
         <div class="prose prose--ember" style="display:flex; flex-direction:column; gap:20px; max-width:56ch;">
-          <span class="slot-note">The theater experience · Placeholder</span>
-          <p>[Write about actually watching it in 70mm IMAX, the sheer height of the screen, the texture of celluloid grain, the low-end shaking the seats, and which shot loses the most the moment it shrinks to a laptop.]</p>
+          <span class="slot-note">The theater experience (placeholder)</span>
+          <p>[Write about actually watching it in 70mm IMAX: the height of the screen, celluloid grain, low-end shaking the seats, and which shot loses the most on a laptop.]</p>
         </div>
       </div>
 
-      <!-- Right: Infrared Giedi Prime Monochrome — Hans Zimmer -->
       <div class="craft-score">
         <div style="display:flex; flex-direction:column; gap:28px;">
           <h2>Hans Zimmer</h2>
@@ -379,8 +338,8 @@
           </div>
 
           <div class="prose prose--dark" style="display:flex; flex-direction:column; gap:18px; max-width:54ch;">
-            <span class="slot-note">Score &amp; silence · Placeholder</span>
-            <p>[Write about Hans Zimmer's score here, the standout cue, moments where total silence hit harder than percussion, and how familiar motifs from Part One and Part Two turned colder or heavier in Part Three.]</p>
+            <span class="slot-note">Score and silence (placeholder)</span>
+            <p>[Write about Hans Zimmer's score here: the standout cue, moments where silence hit harder than percussion, and how familiar motifs from Part One and Part Two turned colder in Part Three.]</p>
           </div>
 
           <div class="cue-list">
@@ -399,7 +358,6 @@
           </div>
         </div>
 
-        <!-- Optional ambient Web Audio drone (muted by default) -->
         <div class="drone-strip">
           <button id="drone-btn" class="drone-btn" type="button" aria-pressed="false" aria-label="Toggle ambient desert drone">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
@@ -407,7 +365,7 @@
             </svg>
           </button>
           <div class="drone-info">
-            <div id="drone-label" class="drone-title">Ambient Desert Drone · Play Synth</div>
+            <div id="drone-label" class="drone-title">Play ambient desert drone</div>
             <canvas id="drone-wave" class="drone-wave" width="360" height="22" aria-hidden="true"></canvas>
           </div>
         </div>
@@ -415,9 +373,7 @@
 
     </section>
 
-    <!-- ================================================================
-         EPILOGUE — QUIET OBSIDIAN RETURN
-         ================================================================ -->
+    <!-- Epilogue -->
     <section class="epilogue">
       <div class="epilogue__still">
         <img src="./images/frames/crescent-silhouette.jpg" alt="Lone figure kneeling beneath a crescent eclipse in deep orange haze">

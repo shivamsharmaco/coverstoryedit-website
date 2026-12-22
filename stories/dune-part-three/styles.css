@@ -1,25 +1,24 @@
 /* ==========================================================================
-   DUNE: PART THREE — Bespoke Cinema Monograph
-   Obsidian Sand · Scorched Ember · Sun-Bleached Ivory · Infrared Monochrome
-   Zero shared styles with Cover Story Edit
+   DUNE: PART THREE — Standalone Feature
+   Obsidian Void · Scorched Arrakis · Sun-Bleached Ivory · Infrared Monochrome
+   Zero decorative hairlines · Pure photography, contrast, and space
    ========================================================================== */
 
 :root {
   --void: #070504;
   --obsidian: #0d0a07;
-  --ember: #8f2b07;
-  --ember-bright: #c4430e;
-  --ember-deep: #4e1503;
+  --ember: #7e2505;
+  --ember-deep: #461303;
   --ivory: #efe6d2;
-  --ivory-warm: #e1d0ab;
+  --ivory-warm: #e4d5b4;
   --umber: #1d150e;
-  --umber-muted: #544132;
+  --umber-muted: #5a4635;
   --jade: #123c30;
   --bone: #f2e5cf;
   --sand: #d8c7a8;
   --ochre: #c99a5b;
-  --ibad: #3a8bff;
-  --giedi-bg: #060606;
+  --ibad: #5ca0ff;
+  --giedi-bg: #070707;
   --giedi-ink: #eae4d8;
 
   --font-display: "Syncopate", "Helvetica Neue", Arial, sans-serif;
@@ -27,8 +26,8 @@
   --font-body: "Jost", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --gutter: clamp(20px, 4.5vw, 72px);
-  --max-w: 1380px;
+  --gutter: clamp(22px, 4.8vw, 76px);
+  --max-w: 1360px;
   --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -46,12 +45,12 @@ html {
   color-scheme: dark;
   font-size: 16px;
   scroll-behavior: smooth;
-  scrollbar-color: rgba(201, 154, 91, 0.45) var(--void);
+  scrollbar-color: rgba(201, 154, 91, 0.4) var(--void);
   scrollbar-width: thin;
 }
 
 ::selection {
-  background: var(--ember-bright);
+  background: var(--ember);
   color: var(--bone);
 }
 
@@ -87,45 +86,24 @@ button {
 }
 
 a:focus-visible,
-button:focus-visible,
-input:focus-visible {
+button:focus-visible {
   outline: 1px solid var(--ochre);
   outline-offset: 4px;
 }
 
-/* Subtle 70mm celluloid grain — delicate, atmospheric, never muddy */
+/* Subtle 70mm grain across the whole experience */
 .film-grain {
   position: fixed;
   inset: 0;
   z-index: 900;
   pointer-events: none;
-  opacity: 0.055;
+  opacity: 0.05;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 240px 240px;
 }
 
-/* Hairline reading progress along top edge */
-.read-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 800;
-  pointer-events: none;
-}
-
-.read-progress__fill {
-  height: 100%;
-  width: 100%;
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, var(--ember-bright), var(--ochre), var(--ivory));
-  will-change: transform;
-}
-
-/* Minimal translucent return bar — recedes into the film */
+/* Minimal translucent return link */
 .story-nav {
   position: fixed;
   top: 0;
@@ -135,12 +113,12 @@ input:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px var(--gutter);
-  font-family: var(--font-display);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(242, 229, 207, 0.85);
+  padding: 22px var(--gutter);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(242, 229, 207, 0.88);
   mix-blend-mode: difference;
   pointer-events: none;
 }
@@ -151,23 +129,21 @@ input:focus-visible {
   align-items: center;
   gap: 10px;
   padding: 4px 0;
-  transition: opacity 260ms var(--ease-cinema), letter-spacing 360ms var(--ease-cinema);
+  transition: opacity 220ms var(--ease-cinema);
 }
 
 .story-nav a:hover {
-  opacity: 1;
-  letter-spacing: 0.28em;
+  opacity: 0.68;
 }
 
 .story-nav__meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  opacity: 0.8;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
 }
 
 /* ==========================================================================
-   PROLOGUE — FULL-BLEED SOLAR ECLIPSE OPENING
+   PROLOGUE — FULL-BLEED SOLAR ECLIPSE & DUNE WORDMARK
    ========================================================================== */
 .prologue {
   position: relative;
@@ -178,7 +154,7 @@ input:focus-visible {
   justify-content: center;
   background: var(--void);
   overflow: hidden;
-  padding: 96px var(--gutter) 56px;
+  padding: 88px var(--gutter) 64px;
 }
 
 .prologue__backdrop {
@@ -188,19 +164,19 @@ input:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 48%, rgba(196, 67, 14, 0.24) 0%, rgba(14, 7, 4, 0.88) 44%, var(--void) 76%);
+  background: var(--void);
 }
 
 .prologue__eclipse {
-  width: min(115vw, 1320px);
+  width: min(115vw, 1360px);
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.88;
-  filter: contrast(1.12) saturate(1.15);
-  mask-image: radial-gradient(ellipse 62% 68% at 50% 50%, #000 42%, transparent 88%);
-  -webkit-mask-image: radial-gradient(ellipse 62% 68% at 50% 50%, #000 42%, transparent 88%);
-  transform: scale(1.04);
+  opacity: 0.9;
+  filter: contrast(1.1) saturate(1.12);
+  mask-image: radial-gradient(ellipse 64% 70% at 50% 50%, #000 40%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 64% 70% at 50% 50%, #000 40%, transparent 88%);
+  transform: scale(1.03);
   will-change: transform, opacity;
 }
 
@@ -210,10 +186,10 @@ input:focus-visible {
   z-index: 1;
   background: linear-gradient(
     to bottom,
-    rgba(7, 5, 4, 0.52) 0%,
-    rgba(7, 5, 4, 0.08) 38%,
-    rgba(7, 5, 4, 0.16) 66%,
-    rgba(78, 21, 3, 0.92) 96%,
+    rgba(7, 5, 4, 0.45) 0%,
+    rgba(7, 5, 4, 0.06) 40%,
+    rgba(7, 5, 4, 0.14) 68%,
+    rgba(70, 19, 3, 0.9) 95%,
     var(--ember-deep) 100%
   );
 }
@@ -222,36 +198,35 @@ input:focus-visible {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1040px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 26px;
+  gap: 24px;
 }
 
 .dune-wordmark {
   width: min(82vw, 760px);
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 0 28px rgba(255, 190, 96, 0.22));
 }
 
 .prologue__part {
   font-family: var(--font-display);
-  font-size: clamp(13px, 1.9vw, 22px);
+  font-size: clamp(13px, 1.8vw, 20px);
   font-weight: 400;
-  letter-spacing: 0.62em;
-  text-indent: 0.62em;
+  letter-spacing: 0.56em;
+  text-indent: 0.56em;
   text-transform: uppercase;
   color: rgba(242, 229, 207, 0.92);
-  margin-top: -4px;
+  margin-top: -2px;
 }
 
 .prologue__subtitle {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(20px, 2.2vw, 27px);
+  font-size: clamp(20px, 2.2vw, 26px);
   font-weight: 400;
   line-height: 1.42;
   color: rgba(242, 229, 207, 0.84);
@@ -259,38 +234,14 @@ input:focus-visible {
   text-wrap: balance;
 }
 
-.prologue__cue {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(242, 229, 207, 0.76);
-}
-
-.prologue__line {
-  width: 1px;
-  height: 44px;
-  background: linear-gradient(to bottom, rgba(201, 154, 91, 0.85), transparent);
-}
-
 /* ==========================================================================
-   ACT I — SCORCHED ARRAKIS EMBER (Editorial Opening & Collage)
-   Rich theatrical vermilion-rust, razor flush imagery, zero boxes/shadows
+   ACT I — SCORCHED ARRAKIS EMBER
    ========================================================================== */
 .act-ember {
   position: relative;
-  background: linear-gradient(180deg, var(--ember-deep) 0%, #862706 16%, #742004 76%, #361003 100%);
+  background: linear-gradient(180deg, var(--ember-deep) 0%, var(--ember) 18%, #6d1e04 78%, #340f03 100%);
   color: var(--bone);
-  padding: clamp(72px, 10vw, 140px) var(--gutter) clamp(88px, 12vw, 160px);
+  padding: clamp(72px, 10vw, 136px) var(--gutter) clamp(88px, 11vw, 152px);
 }
 
 .act-inner {
@@ -300,27 +251,27 @@ input:focus-visible {
 
 .ember-hero-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(32px, 5vw, 72px);
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: clamp(36px, 5.5vw, 84px);
   align-items: start;
 }
 
 .ember-headline {
   font-family: var(--font-serif);
-  font-size: clamp(44px, 5.8vw, 84px);
+  font-size: clamp(44px, 5.8vw, 82px);
   font-weight: 400;
-  line-height: 1.02;
+  line-height: 1.03;
   letter-spacing: -0.02em;
   color: var(--bone);
   text-wrap: balance;
 }
 
 .ember-lead {
-  margin-top: clamp(28px, 3.6vw, 48px);
+  margin-top: clamp(32px, 4vw, 52px);
   display: flex;
   flex-direction: column;
   gap: 22px;
-  max-width: 60ch;
+  max-width: 58ch;
 }
 
 .prose p {
@@ -335,20 +286,16 @@ input:focus-visible {
   color: #f7ecda;
 }
 
-.prose--ember .slot-note {
-  color: #f6e2be;
-}
-
 .slot-note {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
   display: block;
   margin-bottom: -10px;
 }
 
-/* Flush architectural photo frames — zero rounded corners, zero drop shadows */
 .plate {
   position: relative;
   overflow: hidden;
@@ -366,20 +313,19 @@ input:focus-visible {
   filter: grayscale(1) contrast(1.22) brightness(0.94);
 }
 
-.plate figcaption,
 .plate-wrap figcaption {
   margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.86;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.76;
 }
 
 .ember-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 .ember-canyon {
@@ -389,20 +335,19 @@ input:focus-visible {
 .ember-duality {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 16px;
 }
 
 .ember-duality .plate {
   aspect-ratio: 16 / 10;
 }
 
-/* Lower horizontal Arrakis cinema strip */
 .ember-panoramic {
-  margin-top: clamp(56px, 8vw, 110px);
+  margin-top: clamp(64px, 9vw, 120px);
   display: grid;
-  grid-template-columns: 1.4fr 0.6fr;
-  gap: clamp(24px, 4vw, 56px);
-  align-items: end;
+  grid-template-columns: 1.38fr 0.62fr;
+  gap: clamp(28px, 4.5vw, 64px);
+  align-items: center;
 }
 
 .ember-wide-plate {
@@ -413,19 +358,17 @@ input:focus-visible {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(24px, 2.7vw, 36px);
-  line-height: 1.32;
+  line-height: 1.36;
   color: #fae3b8;
-  border-top: 1px solid rgba(242, 229, 207, 0.34);
-  padding-top: 22px;
 }
 
 /* ==========================================================================
-   TRANSITION I — TOTAL SOLAR ECLIPSE (Scroll-driven Act I -> Act II)
+   TRANSITION I — SOLAR ECLIPSE TOTALITY (Act I -> Act II)
    ========================================================================== */
 .eclipse-gate {
   position: relative;
-  height: 165vh;
-  background: linear-gradient(180deg, #3c1204 0%, #090604 38%, #0d0a07 100%);
+  height: 135vh;
+  background: linear-gradient(180deg, #340f03 0%, #090604 38%, #0d0a07 100%);
 }
 
 .eclipse-gate__sticky {
@@ -440,40 +383,29 @@ input:focus-visible {
 
 .eclipse-gate__photo {
   position: absolute;
-  width: min(92vw, 980px);
+  width: min(92vw, 1020px);
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  opacity: 0.92;
-  mask-image: radial-gradient(ellipse 56% 62% at 50% 50%, #000 45%, transparent 86%);
-  -webkit-mask-image: radial-gradient(ellipse 56% 62% at 50% 50%, #000 45%, transparent 86%);
+  opacity: 0.9;
+  mask-image: radial-gradient(ellipse 56% 62% at 50% 50%, #000 44%, transparent 86%);
+  -webkit-mask-image: radial-gradient(ellipse 56% 62% at 50% 50%, #000 44%, transparent 86%);
   will-change: transform, opacity;
 }
 
 .eclipse-gate__moon {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(5, 3, 2, 0.98) 0%, rgba(5, 3, 2, 0.88) 28%, rgba(5, 3, 2, 0.35) 56%, transparent 78%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(6, 4, 3, 0.98) 0%,
+    rgba(6, 4, 3, 0.88) 30%,
+    rgba(6, 4, 3, 0.34) 58%,
+    transparent 80%
+  );
   opacity: 0;
-  transform: scale(0.72);
+  transform: scale(0.75);
   will-change: transform, opacity;
   pointer-events: none;
-}
-
-.eclipse-gate__flare {
-  position: absolute;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(242, 185, 96, 0.08) 25%,
-    rgba(255, 226, 168, 0.95) 50%,
-    rgba(242, 185, 96, 0.08) 75%,
-    transparent 100%
-  );
-  transform: scaleX(0);
-  opacity: 0;
-  will-change: transform, opacity;
 }
 
 .eclipse-gate__title {
@@ -482,16 +414,16 @@ input:focus-visible {
   text-align: center;
   padding: 0 var(--gutter);
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 14px, 0);
   will-change: opacity, transform;
 }
 
 .eclipse-gate__title h2 {
   font-family: var(--font-display);
-  font-size: clamp(24px, 4.4vw, 56px);
+  font-size: clamp(24px, 4.2vw, 54px);
   font-weight: 400;
-  letter-spacing: 0.34em;
-  text-indent: 0.34em;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
   text-transform: uppercase;
   color: var(--bone);
   text-wrap: balance;
@@ -499,23 +431,21 @@ input:focus-visible {
 
 .eclipse-gate__years {
   display: block;
-  margin-top: 16px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.28em;
-  color: var(--ochre);
+  margin-top: 14px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--sand);
 }
 
 /* ==========================================================================
-   ACT II — WHO HE BECAME (Deep Obsidian Desert + Ibad Blue pinprick)
+   ACT II — WHO HE BECAME (Deep Obsidian Desert)
    ========================================================================== */
 .act-obsidian {
   position: relative;
-  background:
-    radial-gradient(80% 50% at 50% 0%, rgba(201, 154, 91, 0.08) 0%, transparent 70%),
-    var(--obsidian);
+  background: var(--obsidian);
   color: var(--bone);
-  padding: clamp(72px, 10vw, 136px) var(--gutter) clamp(96px, 12vw, 164px);
+  padding: clamp(64px, 9vw, 128px) var(--gutter) clamp(88px, 11vw, 152px);
 }
 
 .chapter-head {
@@ -523,35 +453,31 @@ input:focus-visible {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 16px 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(201, 154, 91, 0.22);
-  margin-bottom: clamp(40px, 5vw, 68px);
+  gap: 12px 32px;
+  margin-bottom: clamp(40px, 5.5vw, 72px);
 }
 
 .chapter-head h2 {
   font-family: var(--font-display);
-  font-size: clamp(22px, 3.2vw, 40px);
+  font-size: clamp(22px, 3vw, 38px);
   font-weight: 400;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--bone);
 }
 
 .chapter-head__meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ochre);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--sand);
 }
 
-/* 2021 -> 2024 -> 2026 Portrait Triptych (clean extracted faces!) */
 .paul-triptych {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(12px, 2vw, 24px);
-  margin-bottom: clamp(48px, 6vw, 84px);
+  gap: clamp(14px, 2.2vw, 28px);
+  margin-bottom: clamp(56px, 7vw, 96px);
 }
 
 .paul-era {
@@ -571,23 +497,11 @@ input:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: 50% 18%;
-  transition: transform 780ms var(--ease-cinema), filter 620ms var(--ease-cinema);
+  transition: transform 780ms var(--ease-cinema);
 }
 
 .paul-era:hover .paul-era__frame img {
-  transform: scale(1.03);
-}
-
-.paul-era--2021 .paul-era__frame img {
-  filter: saturate(0.88) contrast(1.04);
-}
-
-.paul-era--2024 .paul-era__frame img {
-  filter: saturate(1.06) contrast(1.08);
-}
-
-.paul-era--2026 .paul-era__frame img {
-  filter: contrast(1.14) brightness(0.96);
+  transform: scale(1.025);
 }
 
 .paul-era__caption {
@@ -595,111 +509,89 @@ input:focus-visible {
   justify-content: space-between;
   align-items: baseline;
   margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(201, 154, 91, 0.24);
 }
 
 .paul-era__year {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   color: var(--ochre);
+  font-variant-numeric: tabular-nums;
 }
 
 .paul-era__role {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 18px;
+  font-size: 19px;
   color: var(--bone);
 }
 
-/* Long-form Paul essay + quiet minimal Anakin/Eren marginalia */
 .obsidian-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.55fr);
-  gap: clamp(36px, 6vw, 96px);
+  grid-template-columns: minmax(0, 1.42fr) minmax(240px, 0.58fr);
+  gap: clamp(40px, 6.5vw, 104px);
   align-items: start;
 }
 
 .essay-col {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  max-width: 64ch;
+  gap: 26px;
+  max-width: 62ch;
 }
 
 .essay-col h3 {
   font-family: var(--font-serif);
   font-size: clamp(28px, 3vw, 38px);
   font-weight: 400;
-  line-height: 1.18;
+  line-height: 1.2;
   color: var(--bone);
   margin-top: 14px;
 }
 
 .prose--dark p {
-  color: rgba(242, 229, 207, 0.88);
+  color: rgba(242, 229, 207, 0.9);
 }
 
-.prose--dark .slot-note {
-  color: var(--ochre);
-  opacity: 0.88;
-}
-
-/* Quiet architectural margin tangent for Anakin & Eren */
 .margin-tangent {
-  padding-top: 22px;
-  border-top: 1px solid rgba(58, 139, 255, 0.48);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  padding-top: 6px;
 }
 
 .margin-tangent__head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 11px;
-  letter-spacing: 0.2em;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--sand);
-}
-
-.ibad-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ibad);
-  flex-shrink: 0;
+  color: var(--ibad);
 }
 
 .margin-tangent p {
   font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.56;
+  font-size: 19px;
+  line-height: 1.54;
   color: rgba(216, 199, 168, 0.88);
 }
 
 .margin-tangent__names {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #63a4ff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(242, 229, 207, 0.62);
 }
 
 .margin-eyes {
-  margin-top: 24px;
+  margin-top: 28px;
   aspect-ratio: 16 / 10;
 }
 
-/* Full-width 3-frame Fremen / Water of Life cinema strip */
 .cinema-strip {
-  margin-top: clamp(64px, 8vw, 112px);
+  margin-top: clamp(64px, 9vw, 120px);
   display: grid;
   grid-template-columns: 1.25fr 0.85fr 0.9fr;
-  gap: clamp(12px, 1.8vw, 20px);
+  gap: clamp(14px, 2vw, 24px);
 }
 
 .cinema-strip .plate {
@@ -707,12 +599,13 @@ input:focus-visible {
 }
 
 /* ==========================================================================
-   TRANSITION II — SHAI-HULUD DUST-WALL SWEEP (Left -> Right, Canvas 2D)
-   Unveils Act III Sun-Bleached Daylight right behind the colossal storm
+   TRANSITION II — PHOTOGRAPHIC SHAI-HULUD DUST WALL (Left -> Right)
+   NO drawn cartoon worm — real worm-rider photography riding inside
+   volumetric windblown sandstorm haze, parting night into daylight
    ========================================================================== */
 .worm-gate {
   position: relative;
-  height: 185vh;
+  height: 150vh;
   background: var(--obsidian);
 }
 
@@ -724,27 +617,26 @@ input:focus-visible {
   background: var(--obsidian);
 }
 
-/* Blinding Arrakeen daylight layer revealed left -> right behind the storm */
+/* Arrakeen ivory daylight revealed left -> right right behind the storm wall */
 .worm-gate__reveal {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(90% 80% at 50% 42%, #faf3e1 0%, var(--ivory) 52%, var(--ivory-warm) 100%);
+  background: var(--ivory);
   clip-path: inset(0 100% 0 0);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 16px;
   will-change: clip-path;
 }
 
 .worm-gate__reveal-title {
   font-family: var(--font-display);
-  font-size: clamp(28px, 6vw, 84px);
+  font-size: clamp(28px, 5.6vw, 76px);
   font-weight: 400;
-  letter-spacing: 0.28em;
-  text-indent: 0.28em;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
   text-transform: uppercase;
   color: var(--jade);
   text-align: center;
@@ -754,37 +646,47 @@ input:focus-visible {
 .worm-gate__reveal-sub {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(19px, 2vw, 26px);
+  font-size: clamp(19px, 2.1vw, 26px);
   color: var(--umber-muted);
 }
 
-/* Subtle backlit worm-rider silhouette sweeping through the dust haze */
-.worm-gate__rider {
+/* Real photographic worm-rider pan sweeping L -> R through the storm */
+.worm-gate__pan {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
   overflow: hidden;
 }
 
-.worm-gate__rider img {
-  width: min(72vw, 900px);
+.worm-gate__pan img {
+  width: min(110vw, 1480px);
   height: 100%;
   object-fit: cover;
-  object-position: 45% 55%;
+  object-position: 50% 52%;
   opacity: 0;
-  mix-blend-mode: multiply;
-  filter: sepia(0.65) contrast(1.18) brightness(0.92);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 68%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 68%, transparent 100%);
-  transform: translate3d(-65%, 0, 0);
+  filter: sepia(0.32) contrast(1.16) brightness(0.88);
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.92) 20%,
+    rgba(0, 0, 0, 0.96) 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.92) 20%,
+    rgba(0, 0, 0, 0.96) 72%,
+    transparent 100%
+  );
+  transform: translate3d(-92%, 0, 0) scale(1.06);
   will-change: transform, opacity;
 }
 
-/* Procedural atmospheric sandstorm + colossal ribbed Leviathan canvas */
+/* Atmospheric windblown dust & amber haze curtain (Canvas 2D — zero cartoon shapes) */
 .worm-canvas {
   position: absolute;
   inset: 0;
@@ -794,34 +696,14 @@ input:focus-visible {
   pointer-events: none;
 }
 
-.worm-gate__hint {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 6;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(242, 229, 207, 0.72);
-  white-space: nowrap;
-}
-
 /* ==========================================================================
-   ACT III — THE EMPEROR / ENDING (Sun-Bleached Arrakeen Ivory Daylight)
-   Direct nod to the blinding Dune: Part Three daylight posters
+   ACT III — THE FINAL ACT (Sun-Bleached Arrakeen Ivory Daylight)
    ========================================================================== */
 .act-daylight {
   position: relative;
-  background:
-    radial-gradient(95% 60% at 50% 0%, #faf3e1 0%, var(--ivory) 55%, var(--ivory-warm) 100%);
+  background: linear-gradient(180deg, var(--ivory) 0%, var(--ivory-warm) 100%);
   color: var(--umber);
-  padding: clamp(80px, 11vw, 152px) var(--gutter) clamp(96px, 12vw, 168px);
-}
-
-.act-daylight .chapter-head {
-  border-bottom-color: rgba(29, 21, 14, 0.18);
+  padding: clamp(76px, 10vw, 144px) var(--gutter) clamp(92px, 11vw, 156px);
 }
 
 .act-daylight .chapter-head h2 {
@@ -832,9 +714,8 @@ input:focus-visible {
   color: var(--umber-muted);
 }
 
-/* Monumental Paul vs Chani horizon standoff */
 .standoff-wrap {
-  margin-bottom: clamp(56px, 7.5vw, 108px);
+  margin-bottom: clamp(56px, 7.5vw, 104px);
 }
 
 .standoff-plate {
@@ -849,7 +730,7 @@ input:focus-visible {
 .daylight-spread {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
-  gap: clamp(32px, 5vw, 80px);
+  gap: clamp(36px, 5.5vw, 84px);
   align-items: start;
 }
 
@@ -876,8 +757,8 @@ input:focus-visible {
 .daylight-essay {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  max-width: 60ch;
+  gap: 26px;
+  max-width: 58ch;
 }
 
 .daylight-pull {
@@ -894,17 +775,13 @@ input:focus-visible {
   color: var(--umber);
 }
 
-.prose--light .slot-note {
-  color: var(--umber-muted);
-}
-
 .daylight-chamber {
   margin-top: 12px;
   aspect-ratio: 16 / 9;
 }
 
 /* ==========================================================================
-   ACT IV — 70MM IMAX (Interactive Gate) & HANS ZIMMER (Giedi Prime Monochrome)
+   ACT IV — 70MM IMAX & HANS ZIMMER
    ========================================================================== */
 .act-craft {
   display: grid;
@@ -913,11 +790,8 @@ input:focus-visible {
   color: var(--bone);
 }
 
-/* Left: 70mm IMAX interactive aspect ratio panel */
 .craft-imax {
-  background:
-    radial-gradient(90% 80% at 30% 20%, rgba(196, 67, 14, 0.28) 0%, transparent 65%),
-    #120805;
+  background: #140906;
   padding: clamp(64px, 8vw, 112px) var(--gutter);
   display: flex;
   flex-direction: column;
@@ -927,7 +801,7 @@ input:focus-visible {
 .craft-imax h2,
 .craft-score h2 {
   font-family: var(--font-display);
-  font-size: clamp(24px, 3.2vw, 44px);
+  font-size: clamp(24px, 3vw, 42px);
   font-weight: 400;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -955,12 +829,11 @@ input:focus-visible {
   object-position: 50% 35%;
 }
 
-/* Letterbox matte shutters that animate between 2.39:1 and 1.43:1 */
 .imax-matte {
   position: absolute;
   left: 0;
   right: 0;
-  background: rgba(5, 3, 2, 0.96);
+  background: #050302;
   z-index: 3;
   transition: height 480ms var(--ease-cinema);
   pointer-events: none;
@@ -968,12 +841,10 @@ input:focus-visible {
 
 .imax-matte--top {
   top: 0;
-  border-bottom: 1px solid rgba(201, 154, 91, 0.52);
 }
 
 .imax-matte--bottom {
   bottom: 0;
-  border-top: 1px solid rgba(201, 154, 91, 0.52);
 }
 
 .imax-controls {
@@ -982,20 +853,20 @@ input:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding-top: 4px;
 }
 
 .imax-toggle {
   display: inline-flex;
-  border: 1px solid rgba(201, 154, 91, 0.36);
+  gap: 4px;
 }
 
 .imax-toggle button {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  padding: 8px 16px;
-  color: rgba(242, 229, 207, 0.68);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 7px 14px;
+  color: rgba(242, 229, 207, 0.65);
+  background: rgba(242, 229, 207, 0.06);
   transition: background 220ms var(--ease-cinema), color 220ms var(--ease-cinema);
 }
 
@@ -1005,14 +876,11 @@ input:focus-visible {
 }
 
 .imax-spec {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ochre);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--sand);
 }
 
-/* Right: Infrared Giedi Prime Monochrome — Hans Zimmer */
 .craft-score {
   background: var(--giedi-bg);
   color: var(--giedi-ink);
@@ -1021,27 +889,46 @@ input:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   gap: 36px;
-  border-left: 1px solid rgba(234, 228, 216, 0.14);
 }
 
 .score-mono-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 .score-mono-grid .plate {
   aspect-ratio: 16 / 10;
 }
 
-/* Minimal ambient drone control (muted by default, user-initiated) */
+.cue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cue-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: rgba(234, 228, 216, 0.88);
+}
+
+.cue-row span:last-child {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(234, 228, 216, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
 .drone-strip {
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 18px 0;
-  border-top: 1px solid rgba(234, 228, 216, 0.22);
-  border-bottom: 1px solid rgba(234, 228, 216, 0.22);
+  padding-top: 12px;
 }
 
 .drone-btn {
@@ -1051,17 +938,16 @@ input:focus-visible {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgba(234, 228, 216, 0.56);
+  background: rgba(234, 228, 216, 0.1);
   color: var(--giedi-ink);
   flex-shrink: 0;
-  transition: background 240ms var(--ease-cinema), color 240ms var(--ease-cinema), border-color 240ms var(--ease-cinema);
+  transition: background 240ms var(--ease-cinema), color 240ms var(--ease-cinema);
 }
 
 .drone-btn:hover,
 .drone-btn.is-playing {
   background: var(--giedi-ink);
   color: var(--giedi-bg);
-  border-color: var(--giedi-ink);
 }
 
 .drone-info {
@@ -1070,50 +956,25 @@ input:focus-visible {
 }
 
 .drone-title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(234, 228, 216, 0.84);
 }
 
 .drone-wave {
   width: 100%;
   height: 22px;
   display: block;
-  margin-top: 6px;
-}
-
-.cue-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.cue-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba(234, 228, 216, 0.16);
-  font-family: var(--font-body);
-  font-size: 14px;
-  letter-spacing: 0.01em;
-}
-
-.cue-row span:last-child {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: rgba(234, 228, 216, 0.65);
-  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
 }
 
 /* ==========================================================================
-   EPILOGUE — QUIET ARRIVAL (Absolute Obsidian Horizon)
+   EPILOGUE — QUIET ARRIVAL
    ========================================================================== */
 .epilogue {
   background: var(--void);
   color: var(--bone);
-  padding: clamp(88px, 14vw, 180px) var(--gutter) clamp(64px, 9vw, 112px);
+  padding: clamp(88px, 13vw, 168px) var(--gutter) clamp(72px, 10vw, 120px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1122,7 +983,7 @@ input:focus-visible {
 }
 
 .epilogue__still {
-  width: min(680px, 100%);
+  width: min(720px, 100%);
   aspect-ratio: 16 / 9;
   position: relative;
   overflow: hidden;
@@ -1134,11 +995,11 @@ input:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: contrast(1.08) brightness(0.92);
+  filter: contrast(1.06) brightness(0.92);
 }
 
 .epilogue__close {
-  max-width: 52ch;
+  max-width: 50ch;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(22px, 2.5vw, 32px);
@@ -1151,20 +1012,20 @@ input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--font-display);
-  font-size: 11px;
-  letter-spacing: 0.24em;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 16px 32px;
-  border: 1px solid rgba(201, 154, 91, 0.48);
+  padding: 14px 28px;
+  background: rgba(242, 229, 207, 0.08);
   color: var(--bone);
-  transition: background 280ms var(--ease-cinema), color 280ms var(--ease-cinema), border-color 280ms var(--ease-cinema);
+  transition: background 240ms var(--ease-cinema), color 240ms var(--ease-cinema);
 }
 
 .epilogue__return:hover {
   background: var(--bone);
   color: var(--void);
-  border-color: var(--bone);
 }
 
 /* ==========================================================================
@@ -1175,15 +1036,7 @@ input:focus-visible {
   .ember-panoramic,
   .obsidian-grid,
   .daylight-spread,
-  .act-craft {
-    grid-template-columns: 1fr;
-  }
-
-  .craft-score {
-    border-left: none;
-    border-top: 1px solid rgba(234, 228, 216, 0.14);
-  }
-
+  .act-craft,
   .cinema-strip {
     grid-template-columns: 1fr;
   }
@@ -1215,11 +1068,10 @@ input:focus-visible {
 
   .eclipse-gate,
   .worm-gate {
-    height: 135vh;
+    height: 125vh;
   }
 }
 
-/* Reduced motion — calm, complete, legible */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1233,12 +1085,7 @@ input:focus-visible {
   .eclipse-gate__sticky,
   .worm-gate__sticky {
     position: relative;
-    height: 360px;
-  }
-
-  .eclipse-gate__moon {
-    opacity: 0.7;
-    transform: none;
+    height: 320px;
   }
 
   .eclipse-gate__title {
@@ -1251,8 +1098,7 @@ input:focus-visible {
   }
 
   .worm-canvas,
-  .worm-gate__rider,
-  .worm-gate__hint {
+  .worm-gate__pan {
     display: none;
   }
 }
