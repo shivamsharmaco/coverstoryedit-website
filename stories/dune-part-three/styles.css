@@ -699,8 +699,8 @@ button:focus-visible {
    ========================================================================== */
 .worm-gate {
   position: relative;
-  height: 115vh;
-  background: var(--obsidian);
+  height: 135vh;
+  background: var(--ivory-warm);
 }
 
 .worm-gate__sticky {
@@ -708,15 +708,15 @@ button:focus-visible {
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: var(--obsidian);
+  background: var(--ivory-warm);
 }
 
-/* Deep scorched dusk unveiled left -> right right behind the storm wall */
+/* Dark 70mm craft room unveiled left -> right right behind the storm wall */
 .worm-gate__reveal {
   position: absolute;
   inset: 0;
   padding: 0 var(--gutter);
-  background: #060504;
+  background: var(--void);
   clip-path: inset(0 100% 0 0);
   display: flex;
   flex-direction: column;
@@ -726,20 +726,25 @@ button:focus-visible {
 }
 
 .worm-gate__reveal-sub {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(20px, 2.2vw, 28px);
-  color: rgba(216, 199, 168, 0.74);
-  letter-spacing: 0.04em;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 3vw, 40px);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: rgba(242, 229, 207, 0.88);
+  text-align: center;
 }
 
 /* ==========================================================================
-   TRANSITION III — STONEBURNER (J-Ray Optics: Pinhole -> Burn -> Afterimage)
+   TRANSITION II — STONEBURNER (Movie-Accurate Dune: Part Three Sequence)
+   Pitch black -> narrow vertical white column -> full white wash ->
+   Linus Sandgren's extreme high-contrast B&W sound-film sight -> daylight
    ========================================================================== */
 .sb-gate {
   position: relative;
-  height: 155vh;
-  background: #060504;
+  height: 165vh;
+  background: #030202;
 }
 
 .sb-gate__sticky {
@@ -747,70 +752,66 @@ button:focus-visible {
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: #060504;
+  background: #030202;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Tiny razor-hot blue-white ignition pinhole */
-.sb-pinhole {
+/* Narrow blinding vertical pillar of white light (expands horizontally on scroll) */
+.sb-column {
   position: absolute;
-  width: 34vmax;
-  height: 34vmax;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    #f6faff 0%,
-    rgba(220, 236, 255, 0.92) 7%,
-    rgba(196, 218, 255, 0.34) 22%,
-    rgba(244, 224, 184, 0.1) 48%,
-    transparent 72%
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 24px;
+  transform: translateX(-50%) scaleX(0.15);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 253, 246, 0.85) 28%,
+    #ffffff 50%,
+    rgba(255, 253, 246, 0.85) 72%,
+    rgba(255, 255, 255, 0) 100%
   );
   opacity: 0;
-  transform: scale(0.08);
+  z-index: 3;
   will-change: transform, opacity;
   pointer-events: none;
 }
 
-/* Fading retinal afterimage ring (warm amber inner burn, faint cool violet outer) */
-.sb-afterimage {
-  position: absolute;
-  width: min(74vw, 680px);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(28, 22, 42, 0.85) 0%,
-    rgba(64, 46, 86, 0.42) 28%,
-    rgba(166, 98, 44, 0.32) 48%,
-    rgba(92, 54, 98, 0.18) 64%,
-    transparent 78%
-  );
-  filter: blur(18px);
-  opacity: 0;
-  transform: scale(0.82);
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-
-/* Soft cream-white J-ray overexposure (capped at 0.88 opacity so it never hurts at night) */
+/* Full-frame blinding white exposure wash (capped softly at 0.94) */
 .sb-whiteout {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at 50% 50%,
-    #fffdf4 0%,
-    #faf2dc 62%,
-    #efe3c4 100%
-  );
+  background: #faf9f5;
   opacity: 0;
+  z-index: 4;
   will-change: opacity;
   pointer-events: none;
-  z-index: 4;
 }
 
-/* Act III Arrakeen daylight refocusing softly as eyesight adjusts */
+/* Extreme high-contrast B&W sound-film blindness echo */
+.sb-blind {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  overflow: hidden;
+  will-change: opacity, transform;
+  pointer-events: none;
+  background: #050505;
+}
+
+.sb-blind img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  filter: grayscale(1) contrast(2.45) brightness(1.06);
+}
+
+/* Arrakeen ivory daylight arriving out of the extreme B&W contrast */
 .sb-daylight {
   position: absolute;
   inset: 0;
@@ -1317,9 +1318,9 @@ button:focus-visible {
 
   .worm-canvas,
   .worm-gate__pan,
-  .sb-pinhole,
+  .sb-column,
   .sb-whiteout,
-  .sb-afterimage {
+  .sb-blind {
     display: none;
   }
 }

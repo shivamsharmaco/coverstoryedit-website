@@ -256,30 +256,24 @@
       </div>
     </section>
 
-    <!-- Transition II: Photographic worm-rider pan + dust storm (Left -> Right) -->
-    <div id="worm-gate" class="worm-gate" aria-hidden="true">
-      <div class="worm-gate__sticky">
-        <div id="worm-reveal" class="worm-gate__reveal">
-          <div class="worm-gate__reveal-sub">Before the flash</div>
-        </div>
-
-        <div class="worm-gate__pan">
-          <img id="worm-pan-img" src="./images/frames/worm-rider-hooks.jpg" alt="">
-        </div>
-
-        <canvas id="worm-canvas" class="worm-canvas"></canvas>
-      </div>
-    </div>
-
-    <!-- Transition III: Stoneburner (J-ray pinhole -> white-out -> retinal afterimage -> daylight refocus) -->
+    <!-- Transition II: Stoneburner (movie-accurate: dark -> narrow vertical white column -> full white wash -> extreme B&W sound-film sight -> daylight) -->
     <div id="stoneburner-gate" class="sb-gate" aria-hidden="true">
       <div class="sb-gate__sticky">
-        <div id="sb-pinhole" class="sb-pinhole"></div>
-        <div id="sb-afterimage" class="sb-afterimage"></div>
+        <!-- Stark extreme high-contrast B&W echo of Linus Sandgren's sound-film blindness stock -->
+        <div id="sb-blind" class="sb-blind">
+          <img src="./images/frames/sun-standoff-clean.jpg" alt="">
+        </div>
+
+        <!-- Narrow vertical column of blinding white light that widens across the frame -->
+        <div id="sb-column" class="sb-column"></div>
+
+        <!-- Searing white-out wash -->
         <div id="sb-whiteout" class="sb-whiteout"></div>
+
+        <!-- Soft return into Arrakeen daylight -->
         <div id="sb-daylight" class="sb-daylight">
           <div class="sb-daylight__title">Arrakeen</div>
-          <div class="sb-daylight__sub">What remains when the light dies</div>
+          <div class="sb-daylight__sub">What remains after the light</div>
         </div>
       </div>
     </div>
@@ -343,6 +337,21 @@
 
       </div>
     </section>
+
+    <!-- Transition III: Photographic worm-rider pan + dust storm (Left -> Right) out of Arrakeen daylight into Act IV -->
+    <div id="worm-gate" class="worm-gate" aria-hidden="true">
+      <div class="worm-gate__sticky">
+        <div id="worm-reveal" class="worm-gate__reveal">
+          <div class="worm-gate__reveal-sub">Sight and sound</div>
+        </div>
+
+        <div class="worm-gate__pan">
+          <img id="worm-pan-img" src="./images/frames/worm-rider-hooks.jpg" alt="">
+        </div>
+
+        <canvas id="worm-canvas" class="worm-canvas"></canvas>
+      </div>
+    </div>
 
     <!-- Act IV -->
     <section id="craft" class="act-craft">

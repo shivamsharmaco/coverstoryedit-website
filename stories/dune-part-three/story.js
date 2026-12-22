@@ -69,8 +69,8 @@
   var wormCanvas = document.getElementById("worm-canvas");
 
   var sbGate = document.getElementById("stoneburner-gate");
-  var sbPinhole = document.getElementById("sb-pinhole");
-  var sbAfterimage = document.getElementById("sb-afterimage");
+  var sbColumn = document.getElementById("sb-column");
+  var sbBlind = document.getElementById("sb-blind");
   var sbWhiteout = document.getElementById("sb-whiteout");
   var sbDaylight = document.getElementById("sb-daylight");
   var wCtx = wormCanvas ? wormCanvas.getContext("2d") : null;
@@ -232,33 +232,35 @@
       drawDustWall(wp);
     }
 
-    /* Transition III: Stoneburner optical sequence */
-    if (sbGate && sbPinhole && sbAfterimage && sbWhiteout && sbDaylight) {
+    /* Transition II: Movie-accurate Stoneburner sequence */
+    if (sbGate && sbColumn && sbBlind && sbWhiteout && sbDaylight) {
       var sp = getProgress(sbGate);
 
-      // Phase 1 (0.00 - 0.28): Razor-hot blue-white ignition pinhole swells
-      var pinOp =
-        smoothstep(0.02, 0.2, sp) * (1 - smoothstep(0.28, 0.42, sp));
-      var pinScale = 0.08 + Math.pow(clamp(sp / 0.34, 0, 1), 1.6) * 2.4;
-      sbPinhole.style.opacity = pinOp.toFixed(3);
-      sbPinhole.style.transform = "scale(" + pinScale.toFixed(3) + ")";
+      // Phase 1 (0.08 - 0.42): Narrow vertical pillar of pure white light ignites in pitch black, then widens across viewport
+      var colOp = smoothstep(0.06, 0.14, sp) * (1 - smoothstep(0.46, 0.56, sp));
+      var colProgress = clamp((sp - 0.12) / 0.30, 0, 1);
+      // Starts razor-thin (0.15x = ~3.6px), accelerates exponentially into full-width wall (~95x)
+      var colScaleX = 0.15 + Math.pow(colProgress, 2.7) * 95;
+      sbColumn.style.opacity = colOp.toFixed(3);
+      sbColumn.style.transform =
+        "translateX(-50%) scaleX(" + colScaleX.toFixed(2) + ")";
 
-      // Phase 2 (0.24 - 0.54): Soft cream-white J-ray overexposure (capped at 0.88)
-      var burnUp = smoothstep(0.22, 0.39, sp);
-      var burnDown = 1 - smoothstep(0.45, 0.62, sp);
-      var whiteOp = burnUp * burnDown * 0.88;
+      // Phase 2 (0.30 - 0.58): Full-frame blinding white wash (capped gently at 0.94)
+      var burnUp = smoothstep(0.28, 0.40, sp);
+      var burnDown = 1 - smoothstep(0.48, 0.62, sp);
+      var whiteOp = burnUp * burnDown * 0.94;
       sbWhiteout.style.opacity = whiteOp.toFixed(3);
 
-      // Phase 3 (0.50 - 0.84): Scorched dark retinal afterimage ring lingers
-      var afterOp =
-        smoothstep(0.48, 0.62, sp) * (1 - smoothstep(0.76, 0.9, sp)) * 0.9;
-      var afterScale = 0.84 + clamp((sp - 0.48) / 0.4, 0, 1) * 0.26;
-      sbAfterimage.style.opacity = afterOp.toFixed(3);
-      sbAfterimage.style.transform = "scale(" + afterScale.toFixed(3) + ")";
+      // Phase 3 (0.50 - 0.84): Extreme high-contrast B&W sound-film blinded vision
+      var blindOp =
+        smoothstep(0.46, 0.56, sp) * (1 - smoothstep(0.76, 0.90, sp));
+      var blindScale = 1.04 - clamp((sp - 0.48) / 0.42, 0, 1) * 0.04;
+      sbBlind.style.opacity = blindOp.toFixed(3);
+      sbBlind.style.transform = "scale(" + blindScale.toFixed(3) + ")";
 
-      // Phase 4 (0.76 - 1.00): Arrakeen daylight returns from soft defocus to sharp
-      var dayOp = smoothstep(0.74, 0.96, sp);
-      var dayBlur = (1 - smoothstep(0.78, 0.98, sp)) * 8;
+      // Phase 4 (0.78 - 1.00): Arrakeen ivory daylight eases cleanly back in
+      var dayOp = smoothstep(0.76, 0.96, sp);
+      var dayBlur = (1 - smoothstep(0.80, 0.98, sp)) * 5;
       sbDaylight.style.opacity = dayOp.toFixed(3);
       sbDaylight.style.filter =
         dayBlur > 0.1 ? "blur(" + dayBlur.toFixed(2) + "px)" : "none";
