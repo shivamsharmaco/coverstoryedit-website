@@ -53,6 +53,25 @@ window.COVER_STORY_DATA = {
   "entries": [
     {
       "id": "01",
+      "slug": "dune-part-three",
+      "title": "Dune: Part Three.",
+      "shortTitle": "Dune: Part Three",
+      "subtitle": "Placeholder subtitle — bespoke Vermilion Arrakis Zine feature.",
+      "category": "Films",
+      "creator": "Denis Villeneuve",
+      "year": "2026",
+      "date": "2026-12-22",
+      "logged": "Dec 2026",
+      "cover": "assets/media/dune-part-three-cover-1000.webp",
+      "orbitCover": "assets/media/dune-part-three-cover-640.webp",
+      "heroImage": "assets/media/dune-part-three-cover-1600.webp",
+      "storyUrl": "stories/dune-part-three/",
+      "body": [
+        "This entry opens a standalone bespoke story page at `stories/dune-part-three/`."
+      ]
+    },
+    {
+      "id": "02",
       "slug": "fallen-angels-1995",
       "title": "Fallen Angels and the neon loneliness of 1995.",
       "shortTitle": "Fallen Angels",
@@ -92,7 +111,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "02",
+      "id": "03",
       "slug": "untrue-burial",
       "title": "Untrue and the sound of 3 a.m. rain on bus glass.",
       "shortTitle": "Untrue",
@@ -121,7 +140,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "03",
+      "id": "04",
       "slug": "ways-of-seeing",
       "title": "Ways of Seeing still explains half the internet.",
       "shortTitle": "Ways of Seeing",
@@ -154,7 +173,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "04",
+      "id": "05",
       "slug": "paris-texas",
       "title": "Paris, Texas: color saturation as memory.",
       "shortTitle": "Paris, Texas",
@@ -177,7 +196,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "05",
+      "id": "06",
       "slug": "in-rainbows-basement",
       "title": "From the Basement sessions and studio intimacy.",
       "shortTitle": "From the Basement",
@@ -200,7 +219,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "06",
+      "id": "07",
       "slug": "in-praise-of-shadows",
       "title": "In Praise of Shadows: darkness as texture.",
       "shortTitle": "In Praise of Shadows",
@@ -223,7 +242,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "07",
+      "id": "08",
       "slug": "late-night-notes-01",
       "title": "Field note: why tall type feels quieter than wide type.",
       "shortTitle": "Field Note 01",
@@ -246,7 +265,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "08",
+      "id": "09",
       "slug": "chungking-express",
       "title": "Chungking Express and step-printed motion.",
       "shortTitle": "Chungking Express",
@@ -269,7 +288,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "09",
+      "id": "10",
       "slug": "ambient-1-airports",
       "title": "Ambient 1: Music for Airports as spatial architecture.",
       "shortTitle": "Music for Airports",
@@ -292,7 +311,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "10",
+      "id": "11",
       "slug": "camera-lucida-notes",
       "title": "Camera Lucida and the accidental detail.",
       "shortTitle": "Camera Lucida",
@@ -315,7 +334,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "11",
+      "id": "12",
       "slug": "forum-signatures-era",
       "title": "Remembering early-2000s forum visual culture.",
       "shortTitle": "Forum Culture",
@@ -338,7 +357,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "12",
+      "id": "13",
       "slug": "la-haine-monochrome",
       "title": "La Haine and the voltage of crisp black-and-white.",
       "shortTitle": "La Haine",
@@ -361,7 +380,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "13",
+      "id": "14",
       "slug": "selected-ambient-works",
       "title": "Selected Ambient Works 85-92 on late flights.",
       "shortTitle": "SAW 85–92",
@@ -384,7 +403,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "14",
+      "id": "15",
       "slug": "bootleg-concert-tapes",
       "title": "The charm of imperfect bootleg live recordings.",
       "shortTitle": "Bootleg Tapes",
@@ -407,7 +426,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "15",
+      "id": "16",
       "slug": "stalker-zone-sound",
       "title": "Stalker and the patience of long takes.",
       "shortTitle": "Stalker",
@@ -430,7 +449,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "16",
+      "id": "17",
       "slug": "blonde-visual-pacing",
       "title": "Blonde and minimal beatless songwriting.",
       "shortTitle": "Blonde",
@@ -453,7 +472,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "17",
+      "id": "18",
       "slug": "field-note-02",
       "title": "Field note: building a personal taste index.",
       "shortTitle": "Field Note 02",
@@ -476,7 +495,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "18",
+      "id": "19",
       "slug": "aftersun-mini-dv",
       "title": "Aftersun and the ache of MiniDV grain.",
       "shortTitle": "Aftersun",
@@ -499,7 +518,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "19",
+      "id": "20",
       "slug": "print-zines-tokyo",
       "title": "Independent print zines and tactile permanence.",
       "shortTitle": "Print Zines",
@@ -522,7 +541,7 @@ window.COVER_STORY_DATA = {
       ]
     },
     {
-      "id": "20",
+      "id": "21",
       "slug": "small-web-archives",
       "title": "Why weird personal archives outlive social feeds.",
       "shortTitle": "Small Web Archives",

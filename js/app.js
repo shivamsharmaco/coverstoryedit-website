@@ -1078,6 +1078,12 @@
   }
 
   function openEntry(slug) {
+    var targetEntry = findEntry(slug);
+    if (targetEntry && targetEntry.storyUrl) {
+      window.location.href = targetEntry.storyUrl;
+      return;
+    }
+
     if (state.activeView === "home") {
       savedHomeScrollY = window.scrollY;
     }

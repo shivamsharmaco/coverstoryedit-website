@@ -35,11 +35,22 @@
 
 ## Part 2: Technical & Craft *(focusing here now)*
 
+### Per-Story Identity & Architecture
+- **Approach:** Total freedom — full bespoke design system / micro-page for each feature story (no forced reuse of Cover Story Edit's main `#000000` reader design system).
+- **Proposed repo pattern:** `stories/<slug>/index.html` (with its own scoped CSS, JS, fonts, and assets), linked from the entry metadata in `content/entries/*.md` so the main archive/orbit/hero still works cleanly. Minimal back-link to Cover Story Edit styled to fit the story.
+- **Locked Visual Direction:** **Vermilion Arrakis Zine** — full-bleed scorching vermilion-orange (`#D64609`) with heavy 70mm/risograph grain, ultra-bold condensed pitch-black display type, sharp-edged + slightly tilted overlapping collage cutouts (Arrakis orange mixed with stark B&W infrared Giedi Prime). Zero dark-mode corporate chrome, zero rounded corners, zero cards, un-bylined.
+- **Planned Scroll Spreads:**
+  1. **Opening (Vermilion):** Eclipse slice + B&W crowd + tall 70mm canyon slit + tilted leaping dune silhouettes + giant black `DUNE / PART THREE` type.
+  2. **Who He Became (Vermilion + B&W Strip):** Vertical halftone triptych of Paul (`2021 → 2024 → 2026`), black-bar stamped labels (`ANAKIN SKYWALKER`, `EREN YEAGER`), single piercing spice-blue (`#2D8CFF`) slash behind Paul's eyes.
+  3. **The Emperor (Color Whiplash → Saffron-Gold `#E69F19`):** Hard cut to blazing gold field, emerald-jade throne dominating the spread, raw B&W portrait fragments pinned around edges.
+  4. **70mm IMAX & Hans Zimmer (60/40 Split):** Left vermilion with full-height `1.43:1` canyon frame breaking the margin; right raw B&W halftone styled like a back-cover vinyl tracklist (no sleek audio player widget).
+  5. **Back Cover / Return (Bone-Cream Paper):** Single quiet silhouette + chunky stamped `← BACK TO COVER STORY EDIT` link.
+
 ### Hans Zimmer's Score (& Sound Design)
 - *Cue / motif notes:* (TBD)
 - *Moments where silence or bass hit hardest:* (TBD)
 - *Evolution from Part One & Part Two:* (TBD)
-- *Optional site extra:* Dark-mode Spotify embed of a standout track from the score.
+- *Optional extra:* Embedded score player styled to match the story's design system.
 
 ### 70mm IMAX Experience
 - *Scale, framing, and aspect-ratio moments:* (TBD)

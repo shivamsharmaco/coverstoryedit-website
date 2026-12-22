@@ -404,6 +404,10 @@ async function main() {
       entry.heroImage = await optimizeImage(data.heroImage, 1600);
     }
 
+    if (data.storyUrl) {
+      entry.storyUrl = String(data.storyUrl).trim();
+    }
+
     const spotify = parseSpotifyEmbed(data.spotifyUrl);
     if (spotify) {
       entry.spotifyEmbed = spotify;
