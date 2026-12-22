@@ -23,12 +23,40 @@
     <span class="story-nav__meta">Films · 2026</span>
   </header>
 
+  <!-- Discreet right-margin chapter indicator (mix-blend-mode: difference) -->
+  <nav class="chapter-rail" aria-label="Story chapters">
+    <a href="#prologue" class="chapter-rail__item is-active" data-target="prologue">
+      <span class="chapter-rail__label">Prologue</span>
+      <span class="chapter-rail__tick" aria-hidden="true"></span>
+    </a>
+    <a href="#open" class="chapter-rail__item" data-target="open">
+      <span class="chapter-rail__label">Arrakis</span>
+      <span class="chapter-rail__tick" aria-hidden="true"></span>
+    </a>
+    <a href="#story" class="chapter-rail__item" data-target="story">
+      <span class="chapter-rail__label">Who He Became</span>
+      <span class="chapter-rail__tick" aria-hidden="true"></span>
+    </a>
+    <a href="#ending" class="chapter-rail__item" data-target="ending">
+      <span class="chapter-rail__label">The Final Act</span>
+      <span class="chapter-rail__tick" aria-hidden="true"></span>
+    </a>
+    <a href="#craft" class="chapter-rail__item" data-target="craft">
+      <span class="chapter-rail__label">IMAX &amp; Score</span>
+      <span class="chapter-rail__tick" aria-hidden="true"></span>
+    </a>
+    <a href="#close" class="chapter-rail__item" data-target="close">
+      <span class="chapter-rail__label">Aftermath</span>
+      <span class="chapter-rail__tick" aria-hidden="true"></span>
+    </a>
+  </nav>
+
   <main>
 
     <!-- Prologue -->
-    <section class="prologue" aria-label="Dune: Part Three">
+    <section id="prologue" class="prologue" aria-label="Dune: Part Three">
       <div class="prologue__backdrop" aria-hidden="true">
-        <img id="prologue-eclipse" class="prologue__eclipse" src="./images/frames/solar-eclipse-pure.jpg" alt="">
+        <img id="prologue-eclipse" class="prologue__eclipse" src="./images/frames/solar-eclipse-pure.jpg" alt="" fetchpriority="high" decoding="async">
       </div>
       <div class="prologue__vignette" aria-hidden="true"></div>
 
@@ -59,6 +87,14 @@
         <h1 class="prologue__part">Part Three</h1>
         <p class="prologue__subtitle">[One-line deck in your voice, replace with your own take on the film.]</p>
       </div>
+
+      <!-- Quiet geometric U-arc scroll cue echoing the DUNE wordmark (zero text) -->
+      <a id="prologue-cue" class="prologue__arc-cue" href="#open" aria-label="Jump to opening reflection">
+        <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2 3 A10 10 0 0 0 22 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="12" cy="6.5" r="1.4" fill="currentColor"/>
+        </svg>
+      </a>
     </section>
 
     <!-- Act I -->
@@ -79,7 +115,7 @@
           <div class="ember-stack">
             <figure class="plate-wrap">
               <div class="plate ember-canyon">
-                <img src="./images/frames/canyon-slit-top.jpg" alt="Towering burnt-amber canyon slit with descending silhouettes">
+                <img src="./images/frames/canyon-slit-top.jpg" alt="Towering burnt-amber canyon slit with descending silhouettes" loading="lazy" decoding="async">
               </div>
               <figcaption>Arrakis, 70mm frame</figcaption>
             </figure>
@@ -87,13 +123,13 @@
             <div class="ember-duality">
               <figure class="plate-wrap">
                 <div class="plate">
-                  <img src="./images/frames/arrakis-leap-wide.jpg" alt="Soldiers leaping across a scorching orange dune ridge">
+                  <img src="./images/frames/arrakis-leap-wide.jpg" alt="Soldiers leaping across a scorching orange dune ridge" loading="lazy" decoding="async">
                 </div>
                 <figcaption>Daylight heat</figcaption>
               </figure>
               <figure class="plate-wrap">
                 <div class="plate plate--bw">
-                  <img src="./images/frames/giedi-monoliths-bw.jpg" alt="Monochrome brutalist industrial structures on Giedi Prime">
+                  <img src="./images/frames/giedi-monoliths-bw.jpg" alt="Monochrome brutalist industrial structures on Giedi Prime" loading="lazy" decoding="async">
                 </div>
                 <figcaption>Infrared power</figcaption>
               </figure>
@@ -104,7 +140,7 @@
         <div class="ember-panoramic">
           <figure class="plate-wrap">
             <div class="plate ember-wide-plate">
-              <img src="./images/frames/arrakis-drop-orange.jpg" alt="Massive dark transport descending through burning orange desert sky">
+              <img src="./images/frames/arrakis-drop-orange.jpg" alt="Massive dark transport descending through burning orange desert sky" loading="lazy" decoding="async">
             </div>
             <figcaption>Arrakis desert</figcaption>
           </figure>
@@ -123,7 +159,7 @@
         <img id="eclipse-gate-photo" class="eclipse-gate__photo" src="./images/frames/solar-eclipse-pure.jpg" alt="">
         <div id="eclipse-gate-moon" class="eclipse-gate__moon"></div>
         <div id="eclipse-gate-title" class="eclipse-gate__title">
-          <h2>Who He Became</h2>
+          <h2>From Heir to Emperor</h2>
           <span class="eclipse-gate__years">2021 · 2024 · 2026</span>
         </div>
       </div>
@@ -141,7 +177,7 @@
         <div class="paul-triptych">
           <figure class="paul-era">
             <div class="paul-era__frame">
-              <img src="./images/frames/paul-2021.jpg" alt="Paul Atreides on Caladan in Dune (2021)">
+              <img src="./images/frames/paul-2021.jpg" alt="Paul Atreides on Caladan in Dune (2021)" loading="lazy" decoding="async">
             </div>
             <figcaption class="paul-era__caption">
               <span class="paul-era__year">2021</span>
@@ -151,7 +187,7 @@
 
           <figure class="paul-era">
             <div class="paul-era__frame">
-              <img src="./images/frames/paul-2024.jpg" alt="Paul Atreides in the desert in Dune: Part Two (2024)">
+              <img src="./images/frames/paul-2024.jpg" alt="Paul Atreides in the desert in Dune: Part Two (2024)" loading="lazy" decoding="async">
             </div>
             <figcaption class="paul-era__caption">
               <span class="paul-era__year">2024</span>
@@ -161,7 +197,7 @@
 
           <figure class="paul-era">
             <div class="paul-era__frame">
-              <img src="./images/frames/paul-2026.jpg" alt="Paul Atreides in Dune: Part Three (2026)">
+              <img src="./images/frames/paul-2026.jpg" alt="Paul Atreides in Dune: Part Three (2026)" loading="lazy" decoding="async">
             </div>
             <figcaption class="paul-era__caption">
               <span class="paul-era__year">2026</span>
@@ -189,7 +225,7 @@
 
             <figure class="plate-wrap">
               <div class="plate margin-eyes">
-                <img src="./images/frames/paul-eyes-scarf.jpg" alt="Close-up of Paul's eyes wrapped in desert scarf">
+                <img src="./images/frames/paul-eyes-scarf.jpg" alt="Close-up of Paul's eyes wrapped in desert scarf" loading="lazy" decoding="async">
               </div>
               <figcaption>The burden of foresight</figcaption>
             </figure>
@@ -199,19 +235,19 @@
         <div class="cinema-strip">
           <figure class="plate-wrap">
             <div class="plate">
-              <img src="./images/frames/paul-fremen-army.jpg" alt="Paul standing before a massive sea of Fremen">
+              <img src="./images/frames/paul-fremen-army.jpg" alt="Paul standing before a massive sea of Fremen" loading="lazy" decoding="async">
             </div>
             <figcaption>The myth outgrows the man</figcaption>
           </figure>
           <figure class="plate-wrap">
             <div class="plate">
-              <img src="./images/frames/paul-chani-dunes.jpg" alt="Paul and Chani sitting together across golden dunes">
+              <img src="./images/frames/paul-chani-dunes.jpg" alt="Paul and Chani sitting together across golden dunes" loading="lazy" decoding="async">
             </div>
             <figcaption>Before the divide</figcaption>
           </figure>
           <figure class="plate-wrap">
             <div class="plate">
-              <img src="./images/frames/paul-crysknife.jpg" alt="Paul raising his blade against the cliff">
+              <img src="./images/frames/paul-crysknife.jpg" alt="Paul raising his blade against the cliff" loading="lazy" decoding="async">
             </div>
             <figcaption>The myth claimed</figcaption>
           </figure>
@@ -224,7 +260,7 @@
     <div id="worm-gate" class="worm-gate" aria-hidden="true">
       <div class="worm-gate__sticky">
         <div id="worm-reveal" class="worm-gate__reveal">
-          <div class="worm-gate__reveal-title">The Ending</div>
+          <div class="worm-gate__reveal-title">Arrakeen</div>
           <div class="worm-gate__reveal-sub">What remains when the sand settles</div>
         </div>
 
@@ -247,7 +283,7 @@
 
         <figure class="plate-wrap standoff-wrap">
           <div class="plate standoff-plate">
-            <img src="./images/frames/sun-standoff-clean.jpg" alt="Paul and Chani facing each other across the blinding white desert sun">
+            <img src="./images/frames/sun-standoff-clean.jpg" alt="Paul and Chani facing each other across the blinding white desert sun" loading="lazy" decoding="async">
           </div>
           <figcaption>Two silhouettes against a bleached horizon</figcaption>
         </figure>
@@ -256,7 +292,7 @@
           <div class="daylight-visuals">
             <figure class="plate-wrap">
               <div class="plate throne-plate">
-                <img src="./images/frames/jade-throne-clean.jpg" alt="Paul seated upon the monumental emerald-jade imperial throne">
+                <img src="./images/frames/jade-throne-clean.jpg" alt="Paul seated upon the monumental emerald-jade imperial throne" loading="lazy" decoding="async">
               </div>
               <figcaption>The imperial throne</figcaption>
             </figure>
@@ -264,13 +300,13 @@
             <div class="daylight-pair">
               <figure class="plate-wrap">
                 <div class="plate">
-                  <img src="./images/frames/dome-silk-clean.jpg" alt="White silk billowing beneath a monumental carved sandstone dome">
+                  <img src="./images/frames/dome-silk-clean.jpg" alt="White silk billowing beneath a monumental carved sandstone dome" loading="lazy" decoding="async">
                 </div>
                 <figcaption>Architecture and silence</figcaption>
               </figure>
               <figure class="plate-wrap">
                 <div class="plate">
-                  <img src="./images/frames/arrakis-sunset-eclipse.jpg" alt="Tiny silhouetted figure under a burning eclipse sun">
+                  <img src="./images/frames/arrakis-sunset-eclipse.jpg" alt="Tiny silhouetted figure under a burning eclipse sun" loading="lazy" decoding="async">
                 </div>
                 <figcaption>Twin suns fading</figcaption>
               </figure>
@@ -286,7 +322,7 @@
 
             <figure class="plate-wrap">
               <div class="plate daylight-chamber">
-                <img src="./images/frames/chamber-clean.jpg" alt="Paul seated inside the vaulted stone chamber">
+                <img src="./images/frames/chamber-clean.jpg" alt="Paul seated inside the vaulted stone chamber" loading="lazy" decoding="async">
               </div>
               <figcaption>Quiet before the close</figcaption>
             </figure>
@@ -304,7 +340,7 @@
 
         <div class="imax-stage">
           <div class="imax-viewport">
-            <img src="./images/frames/canyon-slit-top.jpg" alt="Arrakis canyon frame demonstrating 2.39:1 vs 1.43:1 vertical height">
+            <img src="./images/frames/canyon-slit-top.jpg" alt="Arrakis canyon frame demonstrating 2.39:1 vs 1.43:1 vertical height" loading="lazy" decoding="async">
             <div id="imax-matte-top" class="imax-matte imax-matte--top"></div>
             <div id="imax-matte-bottom" class="imax-matte imax-matte--bottom"></div>
           </div>
@@ -330,10 +366,10 @@
 
           <div class="score-mono-grid">
             <div class="plate plate--bw">
-              <img src="./images/frames/giedi-stadium-bw.jpg" alt="Stark monochrome triangular arena geometry">
+              <img src="./images/frames/giedi-stadium-bw.jpg" alt="Stark monochrome triangular arena geometry" loading="lazy" decoding="async">
             </div>
             <div class="plate plate--bw">
-              <img src="./images/frames/feyd-arena-bw.jpg" alt="Stark monochrome arena salute">
+              <img src="./images/frames/feyd-arena-bw.jpg" alt="Stark monochrome arena salute" loading="lazy" decoding="async">
             </div>
           </div>
 
@@ -359,7 +395,7 @@
         </div>
 
         <div class="drone-strip">
-          <button id="drone-btn" class="drone-btn" type="button" aria-pressed="false" aria-label="Toggle ambient desert drone">
+          <button id="drone-btn" class="drone-btn" type="button" aria-pressed="false" aria-label="Toggle ambient desert drone" title="Play or pause ambient desert drone">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
               <polygon points="2,1 11,6 2,11"/>
             </svg>
@@ -374,9 +410,9 @@
     </section>
 
     <!-- Epilogue -->
-    <section class="epilogue">
+    <section id="close" class="epilogue">
       <div class="epilogue__still">
-        <img src="./images/frames/crescent-silhouette.jpg" alt="Lone figure kneeling beneath a crescent eclipse in deep orange haze">
+        <img src="./images/frames/crescent-silhouette.jpg" alt="Lone figure kneeling beneath a crescent eclipse in deep orange haze" loading="lazy" decoding="async">
       </div>
 
       <p class="epilogue__close">[One final paragraph or single sentence to leave the reader sitting in the dark after the credits roll.]</p>

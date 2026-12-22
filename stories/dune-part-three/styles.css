@@ -234,6 +234,100 @@ button:focus-visible {
   text-wrap: balance;
 }
 
+/* Discreet right-edge chapter indicator (zero box chrome, adapts to every act) */
+.chapter-rail {
+  position: fixed;
+  right: clamp(14px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 650;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  mix-blend-mode: difference;
+  color: #f2e5cf;
+  pointer-events: none;
+}
+
+.chapter-rail__item {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 4px 12px;
+  opacity: 0.55;
+  transition: opacity 240ms var(--ease-cinema);
+}
+
+.chapter-rail__item:hover,
+.chapter-rail__item:focus-visible,
+.chapter-rail__item.is-active {
+  opacity: 1;
+}
+
+.chapter-rail__label {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 220ms var(--ease-cinema), transform 260ms var(--ease-cinema);
+  pointer-events: none;
+}
+
+.chapter-rail__item:hover .chapter-rail__label,
+.chapter-rail__item:focus-visible .chapter-rail__label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.chapter-rail__tick {
+  display: block;
+  width: 8px;
+  height: 1.5px;
+  background: currentColor;
+  transition: width 320ms var(--ease-cinema);
+}
+
+.chapter-rail__item.is-active .chapter-rail__tick {
+  width: 22px;
+}
+
+/* Quiet U-arc scroll cue echoing the DUNE wordmark (zero text) */
+.prologue__arc-cue {
+  position: absolute;
+  bottom: clamp(22px, 4vh, 36px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: rgba(242, 229, 207, 0.72);
+  transition: opacity 320ms var(--ease-cinema), color 220ms var(--ease-cinema), transform 320ms var(--ease-cinema);
+  will-change: opacity, transform;
+}
+
+.prologue__arc-cue:hover,
+.prologue__arc-cue:focus-visible {
+  color: var(--bone);
+  transform: translate(-50%, 3px);
+}
+
+.prologue__arc-cue circle {
+  animation: cue-settle 3.2s ease-in-out infinite;
+}
+
+@keyframes cue-settle {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
 /* ==========================================================================
    ACT I — SCORCHED ARRAKIS EMBER
    ========================================================================== */
@@ -621,6 +715,7 @@ button:focus-visible {
 .worm-gate__reveal {
   position: absolute;
   inset: 0;
+  padding: 0 var(--gutter);
   background: var(--ivory);
   clip-path: inset(0 100% 0 0);
   display: flex;
@@ -765,7 +860,7 @@ button:focus-visible {
   font-family: var(--font-serif);
   font-size: clamp(32px, 4vw, 52px);
   font-weight: 400;
-  line-height: 1.24;
+  line-height: 1.32;
   color: var(--jade);
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -1055,6 +1150,12 @@ button:focus-visible {
   }
 }
 
+@media (max-width: 760px) {
+  .chapter-rail {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .story-nav__meta {
     display: none;
@@ -1075,6 +1176,11 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .prologue__arc-cue circle {
+    animation: none;
+    opacity: 0.9;
   }
 
   .eclipse-gate,
