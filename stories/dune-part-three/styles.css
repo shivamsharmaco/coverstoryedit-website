@@ -1,63 +1,75 @@
 /* ==========================================================================
-   DUNE: PART THREE — VERMILION ARRAKIS ZINE
-   Standalone per-story design system (completely isolated from Cover Story Edit)
+   DUNE: PART THREE — Bespoke Cinema Monograph
+   Obsidian Sand · Scorched Ember · Sun-Bleached Ivory · Infrared Monochrome
+   Zero shared styles with Cover Story Edit
    ========================================================================== */
 
 :root {
-  --vermilion: #d64609;
-  --vermilion-deep: #b53604;
-  --saffron: #e69f19;
-  --bone: #f4ebd0;
-  --ink: #0e0a08;
-  --ink-soft: rgba(14, 10, 8, 0.84);
-  --mono-bg: #101010;
-  --mono-ink: #f0eae0;
-  --spice-blue: #2d8cff;
+  --void: #070504;
+  --obsidian: #0d0a07;
+  --ember: #8f2b07;
+  --ember-bright: #c4430e;
+  --ember-deep: #4e1503;
+  --ivory: #efe6d2;
+  --ivory-warm: #e1d0ab;
+  --umber: #1d150e;
+  --umber-muted: #544132;
+  --jade: #123c30;
+  --bone: #f2e5cf;
+  --sand: #d8c7a8;
+  --ochre: #c99a5b;
+  --ibad: #3a8bff;
+  --giedi-bg: #060606;
+  --giedi-ink: #eae4d8;
 
-  --font-display: "Anton", Impact, "Arial Narrow", "Helvetica Neue", sans-serif;
-  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: "Syncopate", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Jost", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --gutter: clamp(18px, 3.2vw, 48px);
+  --gutter: clamp(20px, 4.5vw, 72px);
+  --max-w: 1380px;
+  --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 html {
-  scroll-behavior: smooth;
-  background: var(--vermilion);
-  color: var(--ink);
+  background: var(--void);
+  color: var(--bone);
+  color-scheme: dark;
   font-size: 16px;
+  scroll-behavior: smooth;
+  scrollbar-color: rgba(201, 154, 91, 0.45) var(--void);
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: var(--ember-bright);
+  color: var(--bone);
 }
 
 body {
-  background: var(--vermilion);
-  color: var(--ink);
+  background: var(--void);
+  color: var(--bone);
   font-family: var(--font-body);
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.72;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Tactile risograph / 70mm grain overlay across entire zine */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  pointer-events: none;
-  opacity: 0.14;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.95'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 img {
   display: block;
-  max-width: 100%;
+  width: 100%;
+  height: auto;
   border-radius: 0;
 }
 
@@ -66,714 +78,1181 @@ a {
   text-decoration: none;
 }
 
-/* Minimal top utility bar styled as zine masthead stamp */
-.zine-bar {
-  position: relative;
-  z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 14px var(--gutter);
-  border-bottom: 2px solid var(--ink);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
-.zine-bar__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1.5px solid var(--ink);
-  background: transparent;
-  transition: background 180ms ease, color 180ms ease;
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--ochre);
+  outline-offset: 4px;
 }
 
-.zine-bar__back:hover,
-.zine-bar__back:focus-visible {
-  background: var(--ink);
-  color: var(--bone);
-  outline: none;
+/* Subtle 70mm celluloid grain — delicate, atmospheric, never muddy */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
 }
 
-.zine-bar__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+/* Hairline reading progress along top edge */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 800;
+  pointer-events: none;
 }
 
-/* Display typography */
-.display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 0.87;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.display--xl {
-  font-size: clamp(68px, 12vw, 168px);
-}
-
-.display--lg {
-  font-size: clamp(46px, 7.6vw, 108px);
-}
-
-.display--md {
-  font-size: clamp(28px, 3.6vw, 48px);
-  line-height: 0.94;
-}
-
-/* Shared spread container */
-.spread {
-  position: relative;
-  padding: clamp(36px, 5vw, 68px) var(--gutter);
-  overflow-x: clip;
-}
-
-.spread--vermilion {
-  background: var(--vermilion);
-  color: var(--ink);
-}
-
-.spread--gold {
-  background: var(--saffron);
-  color: var(--ink);
-}
-
-.spread--cream {
-  background: var(--bone);
-  color: #14110f;
-}
-
-.spread__inner {
-  max-width: 1360px;
-  margin: 0 auto;
-}
-
-/* Collage image frames */
-.frame {
-  position: relative;
-  overflow: hidden;
-  background: #0e0a08;
+.read-progress__fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--ember-bright), var(--ochre), var(--ivory));
   will-change: transform;
 }
 
-.frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.frame--bw img {
-  filter: grayscale(1) contrast(1.28) brightness(0.95);
-}
-
-.frame--hard {
-  box-shadow: 8px 8px 0 rgba(14, 10, 8, 0.92);
-}
-
-.frame__stamp {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  background: var(--ink);
-  color: var(--bone);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 4px 8px;
-}
-
-/* Spacious, readable placeholder text zones */
-.copy-slot {
-  border-top: 2px solid currentColor;
-  padding-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.copy-slot__label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.72;
-}
-
-.copy-slot p {
-  font-family: var(--font-body);
-  font-size: clamp(16px, 1.35vw, 19px);
-  line-height: 1.62;
-  color: inherit;
-}
-
-.copy-slot--boxed {
-  border: 1.5px solid currentColor;
-  padding: 18px 20px;
-  background: rgba(244, 235, 208, 0.16);
-}
-
-/* ==========================================================================
-   SPREAD 01 — OPENING COLLAGE (Exact v1 composition + real text areas)
-   ========================================================================== */
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(110px, 190px) 1.05fr 1.05fr;
-  gap: clamp(16px, 2.2vw, 32px);
-  align-items: start;
-}
-
-.hero-eclipse {
-  aspect-ratio: 3 / 5.4;
-  margin-top: 10px;
-}
-
-.hero-eclipse img {
-  object-position: 50% 50%;
-  transform: scale(1.25);
-}
-
-.hero-center {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.hero-subtitle {
-  margin-top: 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  max-width: 44ch;
-}
-
-.hero-subcols {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 18px;
-  align-items: start;
-}
-
-.hero-bw-cutout {
-  aspect-ratio: 16 / 9.2;
-  transform: rotate(-1.8deg);
-  margin-left: -24px;
-  z-index: 3;
-}
-
-.hero-bw-cutout img {
-  object-position: 20% 28%;
-}
-
-.hero-right {
-  position: relative;
-}
-
-.hero-canyon {
-  aspect-ratio: 3 / 4.2;
-}
-
-.hero-canyon img {
-  object-position: 50% 35%;
-}
-
-.hero-dune-tilt {
-  position: absolute;
-  width: 72%;
-  aspect-ratio: 16 / 8.5;
-  right: -18px;
-  bottom: 24px;
-  transform: rotate(-3.5deg);
-  z-index: 4;
-}
-
-.hero-dune-tilt img {
-  object-position: 50% 10%;
-}
-
-.hero-lead-write {
-  margin-top: clamp(32px, 4vw, 56px);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(20px, 3vw, 44px);
-}
-
-/* ==========================================================================
-   TRANSITION 01 -> 02: SOLAR ECLIPSE SWEEP (Scroll-driven)
-   ========================================================================== */
-.eclipse-transition {
-  position: relative;
-  height: 150vh;
-  background: var(--vermilion);
-}
-
-.eclipse-transition__sticky {
-  position: sticky;
+/* Minimal translucent return bar — recedes into the film */
+.story-nav {
+  position: fixed;
   top: 0;
-  height: 100vh;
-  overflow: hidden;
+  left: 0;
+  right: 0;
+  z-index: 700;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  background: var(--vermilion);
-}
-
-.eclipse-disc {
-  position: relative;
-  width: 18vmax;
-  height: 18vmax;
-  border-radius: 50%;
-  background: #060403;
-  box-shadow:
-    0 0 0 2px #f2a83b,
-    0 0 42px 12px rgba(242, 168, 59, 0.72),
-    0 0 110px 30px rgba(214, 70, 9, 0.45);
-  transform: scale(0.35);
-  will-change: transform, opacity;
-}
-
-.eclipse-transition__caption {
-  position: absolute;
-  z-index: 4;
-  text-align: center;
-  color: var(--bone);
+  padding: 20px var(--gutter);
   font-family: var(--font-display);
-  font-size: clamp(34px, 6vw, 84px);
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  line-height: 0.92;
-  opacity: 0;
-  transform: translateY(18px);
-  will-change: opacity, transform;
+  color: rgba(242, 229, 207, 0.85);
+  mix-blend-mode: difference;
   pointer-events: none;
-  padding: 0 var(--gutter);
 }
 
-.eclipse-transition__sub {
-  display: block;
-  margin-top: 12px;
+.story-nav a {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  transition: opacity 260ms var(--ease-cinema), letter-spacing 360ms var(--ease-cinema);
+}
+
+.story-nav a:hover {
+  opacity: 1;
+  letter-spacing: 0.28em;
+}
+
+.story-nav__meta {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: rgba(244, 235, 208, 0.8);
+  opacity: 0.8;
 }
 
 /* ==========================================================================
-   SPREAD 02 — WHO HE BECAME (Paul's Arc + Minimal Anakin/Eren Side-Note)
+   PROLOGUE — FULL-BLEED SOLAR ECLIPSE OPENING
    ========================================================================== */
-.spread-kicker {
+.prologue {
+  position: relative;
+  min-height: 100svh;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 24px;
-  border-bottom: 2px solid var(--ink);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.spice-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  background: var(--spice-blue);
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-.arc-grid {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: 1.35fr 0.65fr;
-  gap: clamp(24px, 3.6vw, 56px);
-  align-items: start;
-}
-
-.triptych-wrap {
-  position: relative;
-  margin-bottom: 28px;
-}
-
-.triptych-frame {
-  aspect-ratio: 16 / 10;
-  border: 2px solid var(--ink);
-}
-
-.triptych-frame img {
-  object-fit: cover;
-  filter: contrast(1.08);
-}
-
-.triptych-labels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border: 2px solid var(--ink);
-  border-top: none;
-  background: var(--ink);
-  color: var(--bone);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.triptych-labels span {
-  padding: 6px 10px;
-  text-align: center;
-  border-right: 1px solid rgba(244, 235, 208, 0.25);
-}
-
-.triptych-labels span:last-child {
-  border-right: none;
-}
-
-.arc-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(18px, 2.5vw, 32px);
-}
-
-.side-note {
-  background: var(--bone);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  padding: 22px 22px 24px;
-  transform: rotate(1deg);
-  box-shadow: 10px 10px 0 rgba(14, 10, 8, 0.9);
-  margin-top: 8px;
-}
-
-.side-note__kicker {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-  opacity: 0.72;
-}
-
-.stamp-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0 14px;
-}
-
-.stamp {
-  background: var(--ink);
-  color: var(--bone);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-}
-
-.stamp--tilt-l { transform: rotate(-2deg); }
-.stamp--tilt-r { transform: rotate(1.6deg); }
-
-.side-note p {
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.56;
-}
-
-.arc-extra-img {
-  margin-top: 26px;
-  aspect-ratio: 16 / 9;
-  transform: rotate(-1.2deg);
-}
-
-/* ==========================================================================
-   TRANSITION 02 -> 03: SANDWORM SWEEP (Left -> Right, Vermilion -> Saffron)
-   ========================================================================== */
-.worm-transition {
-  position: relative;
-  height: 165vh;
-  background: var(--vermilion);
-}
-
-.worm-transition__sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  justify-content: center;
+  background: var(--void);
   overflow: hidden;
-  background: var(--vermilion);
+  padding: 96px var(--gutter) 56px;
 }
 
-/* Saffron gold band revealed left -> right right behind the sandworm */
-.worm-reveal {
+.prologue__backdrop {
   position: absolute;
   inset: 0;
-  background: var(--saffron);
-  clip-path: inset(0 100% 0 0);
+  z-index: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: radial-gradient(circle at 50% 48%, rgba(196, 67, 14, 0.24) 0%, rgba(14, 7, 4, 0.88) 44%, var(--void) 76%);
+}
+
+.prologue__eclipse {
+  width: min(115vw, 1320px);
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.88;
+  filter: contrast(1.12) saturate(1.15);
+  mask-image: radial-gradient(ellipse 62% 68% at 50% 50%, #000 42%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 62% 68% at 50% 50%, #000 42%, transparent 88%);
+  transform: scale(1.04);
+  will-change: transform, opacity;
+}
+
+.prologue__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 5, 4, 0.52) 0%,
+    rgba(7, 5, 4, 0.08) 38%,
+    rgba(7, 5, 4, 0.16) 66%,
+    rgba(78, 21, 3, 0.92) 96%,
+    var(--ember-deep) 100%
+  );
+}
+
+.prologue__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1080px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+
+.dune-wordmark {
+  width: min(82vw, 760px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 28px rgba(255, 190, 96, 0.22));
+}
+
+.prologue__part {
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.9vw, 22px);
+  font-weight: 400;
+  letter-spacing: 0.62em;
+  text-indent: 0.62em;
+  text-transform: uppercase;
+  color: rgba(242, 229, 207, 0.92);
+  margin-top: -4px;
+}
+
+.prologue__subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(20px, 2.2vw, 27px);
+  font-weight: 400;
+  line-height: 1.42;
+  color: rgba(242, 229, 207, 0.84);
+  max-width: 44ch;
+  text-wrap: balance;
+}
+
+.prologue__cue {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(242, 229, 207, 0.76);
+}
+
+.prologue__line {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(to bottom, rgba(201, 154, 91, 0.85), transparent);
+}
+
+/* ==========================================================================
+   ACT I — SCORCHED ARRAKIS EMBER (Editorial Opening & Collage)
+   Rich theatrical vermilion-rust, razor flush imagery, zero boxes/shadows
+   ========================================================================== */
+.act-ember {
+  position: relative;
+  background: linear-gradient(180deg, var(--ember-deep) 0%, #862706 16%, #742004 76%, #361003 100%);
+  color: var(--bone);
+  padding: clamp(72px, 10vw, 140px) var(--gutter) clamp(88px, 12vw, 160px);
+}
+
+.act-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.ember-hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.ember-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 5.8vw, 84px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--bone);
+  text-wrap: balance;
+}
+
+.ember-lead {
+  margin-top: clamp(28px, 3.6vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 60ch;
+}
+
+.prose p {
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 400;
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+
+.prose--ember p {
+  color: #f7ecda;
+}
+
+.prose--ember .slot-note {
+  color: #f6e2be;
+}
+
+.slot-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: -10px;
+}
+
+/* Flush architectural photo frames — zero rounded corners, zero drop shadows */
+.plate {
+  position: relative;
+  overflow: hidden;
+  background: #0b0806;
+}
+
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.plate--bw img {
+  filter: grayscale(1) contrast(1.22) brightness(0.94);
+}
+
+.plate figcaption,
+.plate-wrap figcaption {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.86;
+}
+
+.ember-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ember-canyon {
+  aspect-ratio: 3 / 2.6;
+}
+
+.ember-duality {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.ember-duality .plate {
+  aspect-ratio: 16 / 10;
+}
+
+/* Lower horizontal Arrakis cinema strip */
+.ember-panoramic {
+  margin-top: clamp(56px, 8vw, 110px);
+  display: grid;
+  grid-template-columns: 1.4fr 0.6fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: end;
+}
+
+.ember-wide-plate {
+  aspect-ratio: 21 / 9;
+}
+
+.ember-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(24px, 2.7vw, 36px);
+  line-height: 1.32;
+  color: #fae3b8;
+  border-top: 1px solid rgba(242, 229, 207, 0.34);
+  padding-top: 22px;
+}
+
+/* ==========================================================================
+   TRANSITION I — TOTAL SOLAR ECLIPSE (Scroll-driven Act I -> Act II)
+   ========================================================================== */
+.eclipse-gate {
+  position: relative;
+  height: 165vh;
+  background: linear-gradient(180deg, #3c1204 0%, #090604 38%, #0d0a07 100%);
+}
+
+.eclipse-gate__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eclipse-gate__photo {
+  position: absolute;
+  width: min(92vw, 980px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  opacity: 0.92;
+  mask-image: radial-gradient(ellipse 56% 62% at 50% 50%, #000 45%, transparent 86%);
+  -webkit-mask-image: radial-gradient(ellipse 56% 62% at 50% 50%, #000 45%, transparent 86%);
+  will-change: transform, opacity;
+}
+
+.eclipse-gate__moon {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(5, 3, 2, 0.98) 0%, rgba(5, 3, 2, 0.88) 28%, rgba(5, 3, 2, 0.35) 56%, transparent 78%);
+  opacity: 0;
+  transform: scale(0.72);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.eclipse-gate__flare {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(242, 185, 96, 0.08) 25%,
+    rgba(255, 226, 168, 0.95) 50%,
+    rgba(242, 185, 96, 0.08) 75%,
+    transparent 100%
+  );
+  transform: scaleX(0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.eclipse-gate__title {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  padding: 0 var(--gutter);
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  will-change: opacity, transform;
+}
+
+.eclipse-gate__title h2 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 4.4vw, 56px);
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-wrap: balance;
+}
+
+.eclipse-gate__years {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--ochre);
+}
+
+/* ==========================================================================
+   ACT II — WHO HE BECAME (Deep Obsidian Desert + Ibad Blue pinprick)
+   ========================================================================== */
+.act-obsidian {
+  position: relative;
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(201, 154, 91, 0.08) 0%, transparent 70%),
+    var(--obsidian);
+  color: var(--bone);
+  padding: clamp(72px, 10vw, 136px) var(--gutter) clamp(96px, 12vw, 164px);
+}
+
+.chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(201, 154, 91, 0.22);
+  margin-bottom: clamp(40px, 5vw, 68px);
+}
+
+.chapter-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3.2vw, 40px);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+.chapter-head__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ochre);
+}
+
+/* 2021 -> 2024 -> 2026 Portrait Triptych (clean extracted faces!) */
+.paul-triptych {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(12px, 2vw, 24px);
+  margin-bottom: clamp(48px, 6vw, 84px);
+}
+
+.paul-era {
+  display: flex;
+  flex-direction: column;
+}
+
+.paul-era__frame {
+  aspect-ratio: 4 / 4.8;
+  position: relative;
+  overflow: hidden;
+  background: #050403;
+}
+
+.paul-era__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  transition: transform 780ms var(--ease-cinema), filter 620ms var(--ease-cinema);
+}
+
+.paul-era:hover .paul-era__frame img {
+  transform: scale(1.03);
+}
+
+.paul-era--2021 .paul-era__frame img {
+  filter: saturate(0.88) contrast(1.04);
+}
+
+.paul-era--2024 .paul-era__frame img {
+  filter: saturate(1.06) contrast(1.08);
+}
+
+.paul-era--2026 .paul-era__frame img {
+  filter: contrast(1.14) brightness(0.96);
+}
+
+.paul-era__caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(201, 154, 91, 0.24);
+}
+
+.paul-era__year {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--ochre);
+}
+
+.paul-era__role {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--bone);
+}
+
+/* Long-form Paul essay + quiet minimal Anakin/Eren marginalia */
+.obsidian-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.55fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: start;
+}
+
+.essay-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 64ch;
+}
+
+.essay-col h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--bone);
+  margin-top: 14px;
+}
+
+.prose--dark p {
+  color: rgba(242, 229, 207, 0.88);
+}
+
+.prose--dark .slot-note {
+  color: var(--ochre);
+  opacity: 0.88;
+}
+
+/* Quiet architectural margin tangent for Anakin & Eren */
+.margin-tangent {
+  padding-top: 22px;
+  border-top: 1px solid rgba(58, 139, 255, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.margin-tangent__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.ibad-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ibad);
+  flex-shrink: 0;
+}
+
+.margin-tangent p {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.56;
+  color: rgba(216, 199, 168, 0.88);
+}
+
+.margin-tangent__names {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #63a4ff;
+}
+
+.margin-eyes {
+  margin-top: 24px;
+  aspect-ratio: 16 / 10;
+}
+
+/* Full-width 3-frame Fremen / Water of Life cinema strip */
+.cinema-strip {
+  margin-top: clamp(64px, 8vw, 112px);
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr 0.9fr;
+  gap: clamp(12px, 1.8vw, 20px);
+}
+
+.cinema-strip .plate {
+  aspect-ratio: 16 / 10;
+}
+
+/* ==========================================================================
+   TRANSITION II — SHAI-HULUD DUST-WALL SWEEP (Left -> Right, Canvas 2D)
+   Unveils Act III Sun-Bleached Daylight right behind the colossal storm
+   ========================================================================== */
+.worm-gate {
+  position: relative;
+  height: 185vh;
+  background: var(--obsidian);
+}
+
+.worm-gate__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--obsidian);
+}
+
+/* Blinding Arrakeen daylight layer revealed left -> right behind the storm */
+.worm-gate__reveal {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 80% at 50% 42%, #faf3e1 0%, var(--ivory) 52%, var(--ivory-warm) 100%);
+  clip-path: inset(0 100% 0 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
   will-change: clip-path;
 }
 
-.worm-reveal__title {
+.worm-gate__reveal-title {
   font-family: var(--font-display);
-  font-size: clamp(56px, 11vw, 154px);
-  line-height: 0.88;
+  font-size: clamp(28px, 6vw, 84px);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--jade);
   text-align: center;
   padding: 0 var(--gutter);
 }
 
-/* Raw pitch-black ribbed Shai-Hulud silhouette sweeping L -> R */
-.worm-runner {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: min(115vw, 1500px);
-  height: auto;
-  transform: translate3d(-110%, -50%, 0);
-  will-change: transform;
-  z-index: 6;
-  pointer-events: none;
-  filter: drop-shadow(18px 24px 0 rgba(14, 10, 8, 0.28));
+.worm-gate__reveal-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(19px, 2vw, 26px);
+  color: var(--umber-muted);
 }
 
-.worm-hint {
+/* Subtle backlit worm-rider silhouette sweeping through the dust haze */
+.worm-gate__rider {
   position: absolute;
-  bottom: 24px;
-  left: var(--gutter);
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.worm-gate__rider img {
+  width: min(72vw, 900px);
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 55%;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  filter: sepia(0.65) contrast(1.18) brightness(0.92);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 68%, transparent 100%);
+  transform: translate3d(-65%, 0, 0);
+  will-change: transform, opacity;
+}
+
+/* Procedural atmospheric sandstorm + colossal ribbed Leviathan canvas */
+.worm-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.worm-gate__hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--ink);
-  z-index: 8;
-  opacity: 0.72;
+  color: rgba(242, 229, 207, 0.72);
+  white-space: nowrap;
 }
 
 /* ==========================================================================
-   SPREAD 03 — THE EMPEROR / ENDING (Saffron Gold #E69F19)
+   ACT III — THE EMPEROR / ENDING (Sun-Bleached Arrakeen Ivory Daylight)
+   Direct nod to the blinding Dune: Part Three daylight posters
    ========================================================================== */
-.emperor-title {
-  text-align: center;
-  margin-bottom: 28px;
+.act-daylight {
+  position: relative;
+  background:
+    radial-gradient(95% 60% at 50% 0%, #faf3e1 0%, var(--ivory) 55%, var(--ivory-warm) 100%);
+  color: var(--umber);
+  padding: clamp(80px, 11vw, 152px) var(--gutter) clamp(96px, 12vw, 168px);
 }
 
-.emperor-layout {
+.act-daylight .chapter-head {
+  border-bottom-color: rgba(29, 21, 14, 0.18);
+}
+
+.act-daylight .chapter-head h2 {
+  color: var(--jade);
+}
+
+.act-daylight .chapter-head__meta {
+  color: var(--umber-muted);
+}
+
+/* Monumental Paul vs Chani horizon standoff */
+.standoff-wrap {
+  margin-bottom: clamp(56px, 7.5vw, 108px);
+}
+
+.standoff-plate {
+  aspect-ratio: 2.7 / 1;
+  background: #e6d7b4;
+}
+
+.standoff-plate img {
+  object-position: 50% 50%;
+}
+
+.daylight-spread {
   display: grid;
-  grid-template-columns: 0.8fr 1.35fr 0.9fr;
-  gap: clamp(18px, 2.5vw, 34px);
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(32px, 5vw, 80px);
   align-items: start;
 }
 
-.pin-left {
-  aspect-ratio: 4 / 5;
-  transform: rotate(-2.4deg);
-  margin-bottom: 18px;
+.daylight-visuals {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
 }
 
-.throne-center {
-  aspect-ratio: 4 / 4.8;
-  border: 2px solid var(--ink);
+.throne-plate {
+  aspect-ratio: 4 / 3.9;
 }
 
-.pin-right {
-  aspect-ratio: 1 / 0.95;
-  transform: rotate(2.1deg);
-  margin-top: 20px;
+.daylight-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
-.emperor-bottom-write {
-  margin-top: 32px;
-  max-width: 78ch;
+.daylight-pair .plate {
+  aspect-ratio: 4 / 3.4;
+}
+
+.daylight-essay {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 60ch;
+}
+
+.daylight-pull {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 400;
+  line-height: 1.24;
+  color: var(--jade);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.prose--light p {
+  color: var(--umber);
+}
+
+.prose--light .slot-note {
+  color: var(--umber-muted);
+}
+
+.daylight-chamber {
+  margin-top: 12px;
+  aspect-ratio: 16 / 9;
 }
 
 /* ==========================================================================
-   SPREAD 04 — 60/40 SPLIT: 70MM IMAX & HANS ZIMMER
+   ACT IV — 70MM IMAX (Interactive Gate) & HANS ZIMMER (Giedi Prime Monochrome)
    ========================================================================== */
-.split-band {
+.act-craft {
   display: grid;
-  grid-template-columns: 1.38fr 1fr;
-  border-top: 3px solid var(--ink);
-  border-bottom: 3px solid var(--ink);
+  grid-template-columns: 1.08fr 0.92fr;
+  background: var(--void);
+  color: var(--bone);
 }
 
-.split-left {
-  background: var(--vermilion);
-  color: var(--ink);
-  padding: clamp(36px, 5vw, 68px) var(--gutter);
-  border-right: 3px solid var(--ink);
+/* Left: 70mm IMAX interactive aspect ratio panel */
+.craft-imax {
+  background:
+    radial-gradient(90% 80% at 30% 20%, rgba(196, 67, 14, 0.28) 0%, transparent 65%),
+    #120805;
+  padding: clamp(64px, 8vw, 112px) var(--gutter);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 32px;
 }
 
-.imax-showcase {
+.craft-imax h2,
+.craft-score h2 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.08;
+}
+
+.imax-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.imax-viewport {
+  position: relative;
+  width: 100%;
   aspect-ratio: 1.43 / 1;
-  border: 2px solid var(--ink);
+  background: #000;
+  overflow: hidden;
 }
 
-.split-right {
-  background: var(--mono-bg);
-  color: var(--mono-ink);
-  padding: clamp(36px, 5vw, 68px) var(--gutter);
+.imax-viewport img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+/* Letterbox matte shutters that animate between 2.39:1 and 1.43:1 */
+.imax-matte {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(5, 3, 2, 0.96);
+  z-index: 3;
+  transition: height 480ms var(--ease-cinema);
+  pointer-events: none;
+}
+
+.imax-matte--top {
+  top: 0;
+  border-bottom: 1px solid rgba(201, 154, 91, 0.52);
+}
+
+.imax-matte--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(201, 154, 91, 0.52);
+}
+
+.imax-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.imax-toggle {
+  display: inline-flex;
+  border: 1px solid rgba(201, 154, 91, 0.36);
+}
+
+.imax-toggle button {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  padding: 8px 16px;
+  color: rgba(242, 229, 207, 0.68);
+  transition: background 220ms var(--ease-cinema), color 220ms var(--ease-cinema);
+}
+
+.imax-toggle button.is-active {
+  background: var(--ochre);
+  color: var(--void);
+}
+
+.imax-spec {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ochre);
+}
+
+/* Right: Infrared Giedi Prime Monochrome — Hans Zimmer */
+.craft-score {
+  background: var(--giedi-bg);
+  color: var(--giedi-ink);
+  padding: clamp(64px, 8vw, 112px) var(--gutter);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
+  gap: 36px;
+  border-left: 1px solid rgba(234, 228, 216, 0.14);
 }
 
-.split-right .spread-kicker {
-  border-bottom-color: rgba(240, 234, 224, 0.35);
+.score-mono-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
-.split-right .display {
-  color: var(--mono-ink);
+.score-mono-grid .plate {
+  aspect-ratio: 16 / 10;
 }
 
-.tracklist {
-  border-top: 2px solid var(--mono-ink);
-  margin-top: 8px;
+/* Minimal ambient drone control (muted by default, user-initiated) */
+.drone-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(234, 228, 216, 0.22);
+  border-bottom: 1px solid rgba(234, 228, 216, 0.22);
 }
 
-.track-row {
+.drone-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(234, 228, 216, 0.56);
+  color: var(--giedi-ink);
+  flex-shrink: 0;
+  transition: background 240ms var(--ease-cinema), color 240ms var(--ease-cinema), border-color 240ms var(--ease-cinema);
+}
+
+.drone-btn:hover,
+.drone-btn.is-playing {
+  background: var(--giedi-ink);
+  color: var(--giedi-bg);
+  border-color: var(--giedi-ink);
+}
+
+.drone-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.drone-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.drone-wave {
+  width: 100%;
+  height: 22px;
+  display: block;
+  margin-top: 6px;
+}
+
+.cue-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cue-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 14px;
-  padding: 13px 0;
-  border-bottom: 1px solid rgba(240, 234, 224, 0.25);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(234, 228, 216, 0.16);
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.cue-row span:last-child {
   font-family: var(--font-mono);
   font-size: 12px;
-}
-
-.track-row strong {
-  color: var(--saffron);
-  margin-right: 8px;
-}
-
-.vinyl-note {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.65;
-  border-top: 1px dashed rgba(240, 234, 224, 0.3);
-  padding-top: 12px;
+  color: rgba(234, 228, 216, 0.65);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
-   SPREAD 05 — BACK COVER (Bone Cream #F4EBD0)
+   EPILOGUE — QUIET ARRIVAL (Absolute Obsidian Horizon)
    ========================================================================== */
-.back-cover {
-  max-width: 760px;
-  margin: 0 auto;
+.epilogue {
+  background: var(--void);
+  color: var(--bone);
+  padding: clamp(88px, 14vw, 180px) var(--gutter) clamp(64px, 9vw, 112px);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 26px;
-  padding: 24px 0 32px;
+  gap: 44px;
 }
 
-.back-still {
-  width: min(460px, 100%);
-  aspect-ratio: 16 / 10;
-  border: 2px solid #14110f;
+.epilogue__still {
+  width: min(680px, 100%);
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 
-.back-btn {
-  display: inline-block;
-  border: 2px solid #14110f;
-  background: #14110f;
-  color: var(--bone);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+.epilogue__still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.08) brightness(0.92);
+}
+
+.epilogue__close {
+  max-width: 52ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(22px, 2.5vw, 32px);
+  line-height: 1.48;
+  color: rgba(242, 229, 207, 0.9);
+  text-wrap: balance;
+}
+
+.epilogue__return {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  padding: 14px 28px;
-  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+  padding: 16px 32px;
+  border: 1px solid rgba(201, 154, 91, 0.48);
+  color: var(--bone);
+  transition: background 280ms var(--ease-cinema), color 280ms var(--ease-cinema), border-color 280ms var(--ease-cinema);
 }
 
-.back-btn:hover,
-.back-btn:focus-visible {
-  background: var(--vermilion);
-  border-color: var(--vermilion);
-  color: var(--ink);
-  transform: translate(-2px, -2px);
-  outline: none;
+.epilogue__return:hover {
+  background: var(--bone);
+  color: var(--void);
+  border-color: var(--bone);
 }
 
-/* Responsive */
-@media (max-width: 960px) {
-  .hero-grid,
-  .hero-lead-write,
-  .arc-grid,
-  .arc-columns,
-  .emperor-layout,
-  .split-band {
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 980px) {
+  .ember-hero-grid,
+  .ember-panoramic,
+  .obsidian-grid,
+  .daylight-spread,
+  .act-craft {
     grid-template-columns: 1fr;
   }
 
-  .hero-eclipse {
+  .craft-score {
+    border-left: none;
+    border-top: 1px solid rgba(234, 228, 216, 0.14);
+  }
+
+  .cinema-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .paul-triptych {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .paul-era__frame {
+    aspect-ratio: 4 / 3.4;
+  }
+
+  .standoff-plate {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 640px) {
+  .story-nav__meta {
     display: none;
   }
 
-  .hero-bw-cutout,
-  .hero-dune-tilt,
-  .side-note,
-  .pin-left,
-  .pin-right,
-  .arc-extra-img {
-    transform: none;
-    margin-left: 0;
-    position: static;
-    width: 100%;
-  }
-
-  .hero-subcols {
+  .ember-duality,
+  .daylight-pair,
+  .score-mono-grid {
     grid-template-columns: 1fr;
   }
 
-  .split-left {
-    border-right: none;
-    border-bottom: 3px solid var(--ink);
-  }
-
-  .eclipse-transition,
-  .worm-transition {
-    height: 120vh;
+  .eclipse-gate,
+  .worm-gate {
+    height: 135vh;
   }
 }
 
-/* Respect reduced motion */
+/* Reduced motion — calm, complete, legible */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .eclipse-transition,
-  .worm-transition { height: auto; }
-  .eclipse-transition__sticky,
-  .worm-transition__sticky { position: relative; height: 220px; }
-  .eclipse-disc { transform: scale(1); }
-  .eclipse-transition__caption { opacity: 1; transform: none; }
-  .worm-reveal { clip-path: inset(0 0 0 0); }
-  .worm-runner { display: none; }
+  html {
+    scroll-behavior: auto;
+  }
+
+  .eclipse-gate,
+  .worm-gate {
+    height: auto;
+  }
+
+  .eclipse-gate__sticky,
+  .worm-gate__sticky {
+    position: relative;
+    height: 360px;
+  }
+
+  .eclipse-gate__moon {
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .eclipse-gate__title {
+    opacity: 1;
+    transform: none;
+  }
+
+  .worm-gate__reveal {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .worm-canvas,
+  .worm-gate__rider,
+  .worm-gate__hint {
+    display: none;
+  }
 }
