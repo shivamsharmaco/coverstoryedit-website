@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261223c">
+  <link rel="stylesheet" href="./styles.css?v=20261223d">
 </head>
 <body>
 
@@ -34,10 +34,6 @@
         <img id="prologue-mist" src="./images/folklore-mist.jpg" alt="" fetchpriority="high" decoding="async">
       </div>
       <div class="prologue__scrim" aria-hidden="true"></div>
-
-      <!-- Parting mist curtains that separate sideways as you scroll into folklore -->
-      <div id="fog-left" class="fog-curtain fog-curtain--left" aria-hidden="true"></div>
-      <div id="fog-right" class="fog-curtain fog-curtain--right" aria-hidden="true"></div>
 
       <div class="prologue__content">
         <p class="prologue__kicker">July 24 &amp; December 11, 2020</p>
@@ -74,7 +70,7 @@
         <!-- Asymmetric editorial opening spread -->
         <div class="folk-spread">
           <figure class="plate-wrap plate-wrap--film">
-            <div id="develop-plate" class="plate plate--film plate--develop">
+            <div class="plate plate--film">
               <img src="./images/folklore-woods.jpg" alt="Lone figure in a plaid coat looking up among tall misty trees" decoding="async">
             </div>
             <figcaption>Photograph by Beth Garrabrant · in the trees</figcaption>
@@ -152,36 +148,18 @@
     </section>
 
     <!-- ================================================================
-         SCROLL TRANSITION I — INVISIBLE STRING · PIANO PORTAL · PLAID BLOOM
+         SCROLL TRANSITION I — B&W TO COLOR (PHOTOGRAPHIC DISSOLVE)
          ================================================================ -->
     <div id="season-gate" class="season-gate" aria-hidden="true">
       <div class="season-gate__sticky">
-        <div id="season-bg-fog" class="season-gate__layer season-gate__fog"></div>
-        <div id="season-bg-plaid" class="season-gate__layer season-gate__plaid"></div>
-        <div id="season-bg-autumn" class="season-gate__layer season-gate__autumn"></div>
-
-        <!-- cardigan -> willow piano bench portal opening into the woods -->
-        <div id="piano-portal" class="piano-portal"></div>
-
-        <!-- Unspooling golden invisible string thread -->
-        <svg class="invisible-string" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path id="invisible-string-path" d="M50,0 C46,16 58,28 49,44 C41,58 57,72 50,86 C47,92 50,97 50,100" fill="none" stroke="url(#goldThread)" stroke-width="0.45" vector-effect="non-scaling-stroke"/>
-          <defs>
-            <linearGradient id="goldThread" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#e5e1d8" stop-opacity="0.35"/>
-              <stop offset="35%" stop-color="#d89d4e" stop-opacity="0.95"/>
-              <stop offset="78%" stop-color="#f0be6a" stop-opacity="1"/>
-              <stop offset="100%" stop-color="#b05626" stop-opacity="0.85"/>
-            </linearGradient>
-          </defs>
-        </svg>
-
-        <canvas id="season-canvas" class="season-canvas"></canvas>
+        <img id="season-img-folk" class="season-photo season-photo--folk" src="./images/folklore-woods.jpg" alt="" decoding="async">
+        <img id="season-img-ever" class="season-photo season-photo--ever" src="./images/evermore-trunk.jpg" alt="" decoding="async">
+        <div class="season-gate__scrim"></div>
+        <div id="season-thread" class="season-thread"></div>
 
         <div id="season-text" class="season-gate__text">
           <span class="season-gate__date">five months later</span>
           <h2>then the color came back.</h2>
-          <p class="season-gate__whisper">one single thread of gold</p>
         </div>
       </div>
     </div>
@@ -265,12 +243,11 @@
     </section>
 
     <!-- ================================================================
-         SCROLL TRANSITION II — WILLOW ORBS TO SNOW · FROSTED WINDOW THAW
+         SCROLL TRANSITION II — SNOW IN THE WILLOW WOODS
          ================================================================ -->
     <div id="winter-gate" class="winter-gate" aria-hidden="true">
       <div class="winter-gate__sticky">
         <img id="winter-photo" src="./images/evermore-willow-snow.jpg" alt="" decoding="async">
-        <div id="winter-frost" class="winter-frost"></div>
         <div class="winter-gate__scrim"></div>
         <canvas id="snow-canvas" class="snow-canvas"></canvas>
         <div id="winter-title" class="winter-gate__title">
@@ -308,9 +285,7 @@
               <h3>folklore</h3>
               <span>jul 24, 2020 · 63:29</span>
             </div>
-            <div class="track-list-wrap">
-              <svg id="folk-thread-svg" class="track-thread-svg" aria-hidden="true"></svg>
-              <ol class="track-list">
+            <ol class="track-list">
               <li class="track-row" data-tags="favorites"><span class="t-num">01</span><span class="t-title">the 1</span><span class="t-dur">3:30</span></li>
               <li class="track-row" data-tags="triangle favorites"><span class="t-num">02</span><span class="t-title">cardigan</span><span class="t-dur">3:59</span></li>
               <li class="track-row" data-tags=""><span class="t-num">03</span><span class="t-title">the last great american dynasty</span><span class="t-dur">3:50</span></li>
@@ -329,7 +304,6 @@
               <li class="track-row" data-tags=""><span class="t-num">16</span><span class="t-title">hoax</span><span class="t-dur">3:40</span></li>
               <li class="track-row track-row--bonus" data-tags="bonus favorites"><span class="t-num">17</span><span class="t-title">the lakes <em>(bonus)</em></span><span class="t-dur">3:31</span></li>
             </ol>
-            </div>
           </div>
 
           <!-- evermore column -->
@@ -389,13 +363,6 @@
     </section>
 
     <!-- ================================================================
-         LONG POND / PAPERBACK CLOSE — SEPIA TO DARKROOM FADE
-         ================================================================ -->
-    <div id="close-gate" class="close-gate" aria-hidden="true">
-      <div id="close-gate-veil" class="close-gate__veil"></div>
-    </div>
-
-    <!-- ================================================================
          EPILOGUE — QUIET RETURN
          ================================================================ -->
     <section id="close" class="epilogue">
@@ -415,6 +382,6 @@
 
   </main>
 
-  <script src="./story.js?v=20261223c"></script>
+  <script src="./story.js?v=20261223d"></script>
 </body>
 </html>
