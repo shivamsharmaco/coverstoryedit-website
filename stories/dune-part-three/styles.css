@@ -288,17 +288,31 @@ button:focus-visible {
   background: #030202;
 }
 
-.heighliner-img {
+.hl-planet {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 48% 50%;
-  transform: scale(1.0);
-  transform-origin: 48% 48%;
+  width: max(124vw, 1380px);
+  max-width: none;
+  height: auto;
+  right: -18vw;
+  bottom: -14vh;
+  transform-origin: 60% 55%;
   will-change: transform, filter, opacity;
   z-index: 1;
+  pointer-events: none;
+}
+
+.hl-hull {
+  position: absolute;
+  width: min(74vw, 1120px);
+  max-width: none;
+  height: auto;
+  left: -14vw;
+  top: 26%;
+  transform-origin: 83% 44%;
+  filter: drop-shadow(0 28px 64px rgba(0, 0, 0, 0.72));
+  will-change: transform, opacity;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .heighliner-canvas {
@@ -306,20 +320,20 @@ button:focus-visible {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
 .heighliner-vignette {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   background: linear-gradient(
     180deg,
     #030202 0%,
-    rgba(3, 2, 2, 0.36) 14%,
-    rgba(3, 2, 2, 0) 32%,
+    rgba(3, 2, 2, 0.34) 14%,
+    rgba(3, 2, 2, 0) 30%,
     rgba(3, 2, 2, 0) 76%,
     rgba(16, 6, 3, 0.65) 100%
   );
@@ -328,7 +342,7 @@ button:focus-visible {
 .heighliner-ember {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 5;
   pointer-events: none;
   background: linear-gradient(
     180deg,
@@ -340,10 +354,11 @@ button:focus-visible {
 }
 
 .heighliner-gate__title {
-  position: relative;
-  z-index: 5;
-  text-align: center;
-  padding: 0 var(--gutter);
+  position: absolute;
+  top: clamp(72px, 16vh, 148px);
+  right: clamp(24px, 7vw, 112px);
+  z-index: 6;
+  text-align: right;
   opacity: 0;
   transform: translate3d(0, 12px, 0);
   will-change: opacity, transform;
@@ -363,7 +378,7 @@ button:focus-visible {
 
 .heighliner-gate__sub {
   display: block;
-  margin-top: 10px;
+  margin-top: 8px;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(16px, 1.4vw, 20px);
@@ -1302,6 +1317,18 @@ button:focus-visible {
 
   .heighliner-gate {
     height: 150vh;
+  }
+
+  .hl-planet {
+    width: max(265vw, 1040px);
+    right: -56vw;
+    bottom: -2vh;
+  }
+
+  .hl-hull {
+    width: 114vw;
+    left: -40vw;
+    top: 39%;
   }
 
   .eclipse-gate,

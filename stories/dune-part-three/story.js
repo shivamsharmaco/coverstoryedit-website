@@ -33,7 +33,8 @@
   var prologueCue = document.getElementById("prologue-cue");
 
   var hlGate = document.getElementById("heighliner-gate");
-  var hlImg = document.getElementById("heighliner-img");
+  var hlPlanet = document.getElementById("hl-planet");
+  var hlHull = document.getElementById("hl-hull");
   var hlEmber = document.getElementById("heighliner-ember");
   var hlCanvas = document.getElementById("heighliner-canvas");
   var hCtx = hlCanvas ? hlCanvas.getContext("2d") : null;
@@ -504,27 +505,27 @@
   }
 
   /* ==========================================================================
-     TRANSITION 0 — GUILD HEIGHLINER (Real Film Still + Live Emerging Fleet)
-     2000x828 photograph with exact object-fit:cover coordinate mapping so
-     tiny pinpoint ships stream cleanly out of the dark mouth (0.49, 0.43)
-     rightward across Arrakis as the camera drifts in toward Act I ember.
+     TRANSITION 0 — GUILD HEIGHLINER (Multi-Layer Cutout Parallax + Fleet)
+     Separate RGBA WebP layers (arrakis-planet.webp + heighliner-hull.webp)
+     move at different orbital depths while 22 tiny pinpoint ships emerge
+     directly out of the hull mouth transform-origin (83%, 44%) across Arrakis.
      ========================================================================== */
-  var hlImgAspect = 2000 / 828;
+  var hlHullAspect = 1900 / 828;
   var hlSeed = 4099;
   function hlRand() {
     hlSeed = (hlSeed * 16807) % 2147483647;
     return (hlSeed - 1) / 2147483646;
   }
 
-  // 22 ultra-tiny deterministic ships matching the real fleet scale in the photo
+  // 22 ultra-tiny deterministic ships matching the real fleet scale
   var hlShips = [];
   for (var hi = 0; hi < 22; hi++) {
     hlShips.push({
       delay: -0.35 + (hi / 22) * 0.92,
       speed: 0.72 + hlRand() * 0.56,
-      spreadY: (hlRand() - 0.5) * 0.14,
-      arcDrop: 0.08 + hlRand() * 0.11,
-      size: 0.8 + hlRand() * 1.45,
+      spreadY: (hlRand() - 0.5) * 0.085,
+      arcDrop: 0.06 + hlRand() * 0.11,
+      size: 0.85 + hlRand() * 1.45,
       glint: hlRand() > 0.62 ? 0.45 + hlRand() * 0.4 : 0
     });
   }
@@ -538,44 +539,36 @@
     hlCanvas.height = Math.round(hh * hdpr);
   }
 
-  function mapPhotoToScreen(nx, ny, zoom) {
-    var drawW;
-    var drawH;
-    var offX;
-    var offY;
-    if (hw / hh < hlImgAspect) {
-      drawH = hh;
-      drawW = hh * hlImgAspect;
-      offX = (hw - drawW) * 0.48; // matches object-position: 48% 50%
-      offY = 0;
-    } else {
-      drawW = hw;
-      drawH = hw / hlImgAspect;
-      offX = 0;
-      offY = (hh - drawH) * 0.5;
-    }
-    var baseX = offX + nx * drawW;
-    var baseY = offY + ny * drawH;
-    var ox = hw * 0.48;
-    var oy = hh * 0.48;
-    return {
-      x: ox + (baseX - ox) * zoom,
-      y: oy + (baseY - oy) * zoom
-    };
-  }
-
   function drawHeighliner(progress, enterFade) {
     var alpha = typeof enterFade === "number" ? enterFade : 1;
-    var zoom = 1.0 + smoothstep(0.0, 0.6, progress) * 0.15 + Math.pow(smoothstep(0.55, 1.0, progress), 1.9) * 0.46;
-    var ember = smoothstep(0.68, 0.98, progress);
+    var pSlow = smoothstep(0.0, 1.0, progress);
+    var pZoom = Math.pow(smoothstep(0.52, 1.0, progress), 1.75);
+    var ember = smoothstep(0.66, 0.94, progress);
 
-    if (hlImg) {
-      hlImg.style.opacity = alpha.toFixed(3);
-      hlImg.style.transform = "scale(" + zoom.toFixed(4) + ")";
-      var warmSepia = smoothstep(0.42, 0.92, progress) * 0.28;
-      var bright = 0.96 - smoothstep(0.72, 1.0, progress) * 0.28;
-      hlImg.style.filter =
+    // 1. Distant Arrakis planet (slow background parallax + subtle ember warm-up on exit)
+    var pScale = 1.0 + pSlow * 0.14 + pZoom * 0.28;
+    var pX = -pSlow * 3.8;
+    var pY = -pSlow * 2.6;
+    if (hlPlanet) {
+      hlPlanet.style.opacity = alpha.toFixed(3);
+      hlPlanet.style.transform =
+        "translate3d(" + pX.toFixed(2) + "vw, " + pY.toFixed(2) + "vh, 0) scale(" + pScale.toFixed(4) + ")";
+      var warmSepia = smoothstep(0.45, 0.95, progress) * 0.3;
+      var bright = 0.94 - smoothstep(0.7, 1.0, progress) * 0.28;
+      hlPlanet.style.filter =
         "sepia(" + warmSepia.toFixed(3) + ") brightness(" + bright.toFixed(3) + ")";
+    }
+
+    // 2. Foreground Guild Heighliner hull (faster closer parallax, subtle pitch drift)
+    var hScale = 1.0 + pSlow * 0.1 + pZoom * 0.34;
+    var hTX = pSlow * 4.2 + pZoom * 5.0; // vw
+    var hTY = -pSlow * 1.4 - pZoom * 2.2; // vh
+    var hRot = -11.0 + pSlow * 3.5; // deg
+    if (hlHull) {
+      var hullFade = alpha * (1 - smoothstep(0.68, 0.88, progress));
+      hlHull.style.opacity = hullFade.toFixed(3);
+      hlHull.style.transform =
+        "translate3d(" + hTX.toFixed(2) + "vw, " + hTY.toFixed(2) + "vh, 0) rotate(" + hRot.toFixed(2) + "deg) scale(" + hScale.toFixed(4) + ")";
     }
 
     if (hlEmber) {
@@ -586,51 +579,60 @@
     hCtx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
     hCtx.clearRect(0, 0, hw, hh);
 
-    var fleetFade = alpha * (1 - smoothstep(0.68, 0.92, progress));
+    var fleetFade = alpha * (1 - smoothstep(0.66, 0.86, progress));
     if (fleetFade <= 0.01) return;
+
+    // Exact mouth center on screen (mirrors .hl-hull CSS on desktop & <=640px mobile)
+    var isMobile = hw <= 640;
+    var hullW = isMobile ? hw * 1.14 : Math.min(hw * 0.74, 1120);
+    var hullLeft = isMobile ? hw * -0.4 : hw * -0.14;
+    var hullTop = isMobile ? hh * 0.39 : hh * 0.26;
+    var hullH = hullW / hlHullAspect;
+    var mouthX = hullLeft + 0.83 * hullW + (hTX / 100) * hw;
+    var mouthY = hullTop + 0.44 * hullH + (hTY / 100) * hh;
+    var rad = (hRot * Math.PI) / 180;
+    var lipShift = hullW * 0.08 * hScale; // offset from dark mouth center to bright sunlit right lip
 
     for (var i = 0; i < hlShips.length; i++) {
       var sh = hlShips[i];
       var t = clamp((progress - sh.delay) / 0.85, 0, 1);
       if (t <= 0 || t >= 1) continue;
 
-      // Stream emerges from dark Heighliner mouth (0.48, 0.42..0.46) rightward across Arrakis limb
       var eased = Math.pow(t, 1.08);
-      var nx = 0.47 + eased * (0.48 * sh.speed);
-      var ny = 0.415 + sh.spreadY * (0.25 + eased * 0.95) + eased * eased * sh.arcDrop;
+      // Stream emerges from inside the dark mouth rightward across Arrakis's sunlit face
+      var travelX = eased * hw * (isMobile ? 0.5 : 0.48) * sh.speed;
+      var travelY = sh.spreadY * hh * (0.28 + eased * 1.0) + eased * eased * sh.arcDrop * hh;
+      var sx = mouthX + Math.cos(rad) * (lipShift * 0.25) + travelX;
+      var sy = mouthY + Math.sin(rad) * (lipShift * 0.25) + travelY;
 
-      var pt = mapPhotoToScreen(nx, ny, zoom);
-      var r = sh.size * (0.72 + eased * 0.58) * Math.min(zoom, 1.45);
+      var r = sh.size * (0.76 + eased * 0.6) * Math.min(hScale, 1.38);
       var op = smoothstep(0.0, 0.14, t) * (1 - smoothstep(0.78, 1.0, t)) * fleetFade;
       if (op <= 0.01) continue;
 
-      // Subtle atmospheric soft speck + slender dark horizontal silhouette matching photo dots
       hCtx.save();
       hCtx.globalAlpha = op;
 
-      // Inside dark mouth: faintly backlit rim speck; over sunlit Arrakis: crisp dark pinpoint silhouette
-      var overPlanet = smoothstep(0.54, 0.62, nx);
+      var overPlanet = smoothstep(mouthX + lipShift * 0.6, mouthX + lipShift * 1.45, sx);
       if (overPlanet > 0.05) {
-        hCtx.fillStyle = "rgba(18, 12, 10, " + (0.72 + overPlanet * 0.24).toFixed(3) + ")";
+        hCtx.fillStyle = "rgba(18, 12, 10, " + (0.74 + overPlanet * 0.22).toFixed(3) + ")";
         hCtx.beginPath();
-        hCtx.ellipse(pt.x, pt.y, r * 1.45, r * 0.65, 0.12, 0, Math.PI * 2);
+        hCtx.ellipse(sx, sy, r * 1.5, r * 0.66, 0.08, 0, Math.PI * 2);
         hCtx.fill();
       } else {
-        hCtx.fillStyle = "rgba(244, 222, 192, 0.52)";
+        hCtx.fillStyle = "rgba(244, 222, 192, 0.56)";
         hCtx.beginPath();
-        hCtx.arc(pt.x, pt.y, r * 0.72, 0, Math.PI * 2);
+        hCtx.arc(sx, sy, r * 0.72, 0, Math.PI * 2);
         hCtx.fill();
       }
 
-      // Microscopic warm sun-glint on a few emerging hulls
       if (sh.glint > 0) {
-        var gr = r * 2.6;
-        var gg = hCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, gr);
-        gg.addColorStop(0, "rgba(255, 232, 188, " + (sh.glint * 0.42).toFixed(3) + ")");
+        var gr = r * 2.5;
+        var gg = hCtx.createRadialGradient(sx, sy, 0, sx, sy, gr);
+        gg.addColorStop(0, "rgba(255, 232, 188, " + (sh.glint * 0.4).toFixed(3) + ")");
         gg.addColorStop(1, "rgba(255, 210, 140, 0)");
         hCtx.fillStyle = gg;
         hCtx.beginPath();
-        hCtx.arc(pt.x, pt.y, gr, 0, Math.PI * 2);
+        hCtx.arc(sx, sy, gr, 0, Math.PI * 2);
         hCtx.fill();
       }
 

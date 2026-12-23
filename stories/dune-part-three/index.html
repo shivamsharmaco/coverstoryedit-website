@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261223e">
+  <link rel="stylesheet" href="./styles.css?v=20261223f">
 </head>
 <body>
 
@@ -69,10 +69,11 @@
       </a>
     </section>
 
-    <!-- Transition 0: Guild Heighliner Orbital Arrival (real film still + live emerging fleet) -->
+    <!-- Transition 0: Guild Heighliner Orbital Arrival (multi-layer cutout parallax + live emerging fleet) -->
     <div id="heighliner-gate" class="heighliner-gate" aria-hidden="true">
       <div class="heighliner-gate__sticky">
-        <img id="heighliner-img" class="heighliner-img" src="./images/frames/heighliner-arrakis.jpg" alt="" loading="lazy" decoding="async">
+        <img id="hl-planet" class="hl-planet" src="./images/frames/arrakis-planet.webp" alt="" loading="lazy" decoding="async">
+        <img id="hl-hull" class="hl-hull" src="./images/frames/heighliner-hull.webp" alt="" loading="lazy" decoding="async">
         <canvas id="heighliner-canvas" class="heighliner-canvas"></canvas>
         <div class="heighliner-vignette"></div>
         <div id="heighliner-ember" class="heighliner-ember"></div>
@@ -436,6 +437,6 @@
 
   </main>
 
-  <script src="./story.js?v=20261223e"></script>
+  <script src="./story.js?v=20261223f"></script>
 </body>
 </html>
