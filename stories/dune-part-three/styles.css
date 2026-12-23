@@ -295,7 +295,7 @@ button:focus-visible {
   height: auto;
   right: -18vw;
   bottom: -14vh;
-  transform-origin: 60% 55%;
+  transform-origin: 62% 70%;
   will-change: transform, filter, opacity;
   z-index: 1;
   pointer-events: none;
@@ -339,27 +339,24 @@ button:focus-visible {
   );
 }
 
+/* Soft bottom-only seam blending the descended desert floor into Act I (#461303) */
 .heighliner-ember {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  height: 380%;
+  bottom: 0;
+  height: 44%;
   z-index: 5;
   pointer-events: none;
   background: linear-gradient(
     180deg,
     rgba(70, 19, 3, 0) 0%,
-    rgba(36, 9, 2, 0.24) 26%,
-    rgba(64, 17, 3, 0.58) 44%,
-    rgba(82, 23, 4, 0.84) 58%,
-    rgba(70, 19, 3, 0.97) 67%,
-    var(--ember-deep) 72%,
+    rgba(70, 19, 3, 0.35) 48%,
+    rgba(70, 19, 3, 0.85) 82%,
     var(--ember-deep) 100%
   );
-  transform: translate3d(0, 29%, 0);
   opacity: 0;
-  will-change: transform, opacity;
+  will-change: opacity;
 }
 
 .heighliner-gate__title {

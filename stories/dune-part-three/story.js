@@ -548,56 +548,71 @@
     var pAlpha = typeof planetFade === "number" ? planetFade : 1;
     var hAlpha = typeof hullFadeIn === "number" ? hullFadeIn : pAlpha;
     var fAlpha = typeof fleetFadeIn === "number" ? fleetFadeIn : hAlpha;
-    var pSlow = smootherstep(0.0, 1.0, progress);
-    var exitDip = smootherstep(0.64, 0.99, progress);
-    var emberRise = smootherstep(0.66, 0.99, progress);
+    var vw = hw || window.innerWidth;
+    var vh = hh || window.innerHeight;
+    var isMobile = vw <= 640;
 
-    // 1. Distant Arrakis planet (barely perceptible orbital drift + warm dusk settle)
-    var pScale = 1.0 + pSlow * 0.06;
-    var pX = -pSlow * 0.9;
-    var pY = -pSlow * 0.6;
+    // Two calm phases: monumental hold (0 -> 0.44), then orbital descent into Arrakis's surface (0.44 -> 1.0)
+    var hold = smootherstep(0.0, 0.46, progress);
+    var dive = smootherstep(0.42, 0.99, progress);
+    var diveDeep = Math.pow(dive, 1.32);
+
+    // 1. Arrakis planet: expands smoothly from its sunlit copper-orange desert patch (62%, 70%) to fill the viewport
+    var pTargetScale = isMobile ? 3.55 : 2.95;
+    var pScale = 1.0 + hold * 0.03 + diveDeep * (pTargetScale - 1.03);
+    var pX = isMobile
+      ? -hold * 0.3 - dive * 4.6
+      : -hold * 0.4 - dive * 21.0; // vw: centers sunlit desert crater patch
+    var pY = isMobile
+      ? -hold * 0.2 - dive * 36.6
+      : -hold * 0.25 - dive * 39.2; // vh
     if (hlPlanet) {
       hlPlanet.style.opacity = pAlpha.toFixed(3);
       hlPlanet.style.transform =
         "translate3d(" + pX.toFixed(2) + "vw, " + pY.toFixed(2) + "vh, 0) scale(" + pScale.toFixed(4) + ")";
-      var warmSepia = smootherstep(0.54, 0.98, progress) * 0.28;
-      var pBright = (0.18 + 0.78 * pAlpha) * (1 - exitDip * 0.34);
+      // Warm naturally from high-orbit dust into scorched burnt-ember Arrakis daylight
+      var sepia = dive * 0.36;
+      var sat = 1.0 + dive * 0.46;
+      var contrast = 1.0 + dive * 0.08;
+      var pBright = (0.18 + 0.78 * pAlpha) * (1 - dive * 0.44);
       hlPlanet.style.filter =
-        "sepia(" + warmSepia.toFixed(3) + ") brightness(" + pBright.toFixed(3) + ")";
+        "sepia(" + sepia.toFixed(3) + ") saturate(" + sat.toFixed(3) + ") contrast(" + contrast.toFixed(3) + ") brightness(" + pBright.toFixed(3) + ")";
     }
 
-    // 2. Foreground Guild Heighliner hull (monumental stillness, always solid opaque — revealed by light, never X-ray alpha)
-    var hScale = 1.0 + pSlow * 0.08;
-    var hTX = pSlow * 1.3; // vw (subtle orbital drift)
-    var hTY = -pSlow * 0.45; // vh
-    var hRot = -10.2 + pSlow * 0.7; // deg
+    // 2. Guild Heighliner hull: dead-calm during hold, then left quietly behind above the upper-left horizon as we drop
+    var hScale = 1.0 + hold * 0.02 - dive * 0.14;
+    var hTX = hold * 0.35 - dive * (isMobile ? 10 : 12); // vw
+    var hTY = -hold * 0.18 - dive * (isMobile ? 68 : 76); // vh (scrolls cleanly past top edge, stays 100% solid)
+    var hRot = -10.2 + hold * 0.25 - dive * 1.4; // deg
     if (hlHull) {
       var hLit = Math.pow(hAlpha, 1.45);
-      var hBright = hLit * (1 - smootherstep(0.68, 0.96, progress) * 0.48);
       hlHull.style.opacity = smootherstep(0.0, 0.14, pAlpha).toFixed(3);
       hlHull.style.filter =
-        "brightness(" + hBright.toFixed(3) + ") drop-shadow(0 28px 64px rgba(0, 0, 0, 0.72))";
+        "brightness(" + hLit.toFixed(3) + ") drop-shadow(0 28px 64px rgba(0, 0, 0, 0.72))";
       hlHull.style.transform =
         "translate3d(" + hTX.toFixed(2) + "vw, " + hTY.toFixed(2) + "vh, 0) rotate(" + hRot.toFixed(2) + "deg) scale(" + hScale.toFixed(4) + ")";
     }
 
-    // 3. Rising Arrakis dust/ember horizon veil swallows the solid frame cleanly into #461303
+    // 3. Soft bottom-only atmospheric seam so the descended desert surface joins Act I (#461303) cleanly
     if (hlEmber) {
-      var emberOp = smootherstep(0.0, 0.22, emberRise);
-      var emberY = 29 - emberRise * 102; // +29% (below screen) -> -73% (solid #461303 edge-to-edge)
-      hlEmber.style.opacity = emberOp.toFixed(3);
-      hlEmber.style.transform = "translate3d(0, " + emberY.toFixed(2) + "%, 0)";
+      var seamOp = smootherstep(0.68, 0.98, progress);
+      hlEmber.style.opacity = seamOp.toFixed(3);
+    }
+
+    // 4. Lift dark space top vignette once we drop inside the atmosphere
+    var hlVignette = hlGate && hlGate.querySelector(".heighliner-vignette");
+    if (hlVignette) {
+      hlVignette.style.opacity = (1 - smootherstep(0.58, 0.92, progress)).toFixed(3);
     }
 
     if (!hCtx || hw === 0 || hh === 0) return;
     hCtx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
     hCtx.clearRect(0, 0, hw, hh);
 
-    var fleetFade = fAlpha * (1 - smootherstep(0.64, 0.84, progress));
+    var fleetFade = fAlpha * (1 - smootherstep(0.54, 0.74, progress));
     if (fleetFade <= 0.01) return;
 
     // Exact mouth center on screen (mirrors .hl-hull CSS on desktop & <=640px mobile)
-    var isMobile = hw <= 640;
     var hullW = isMobile ? hw * 1.14 : Math.min(hw * 0.74, 1120);
     var hullLeft = isMobile ? hw * -0.4 : hw * -0.14;
     var hullTop = isMobile ? hh * 0.39 : hh * 0.26;
@@ -605,7 +620,7 @@
     var mouthX = hullLeft + 0.83 * hullW + (hTX / 100) * hw;
     var mouthY = hullTop + 0.44 * hullH + (hTY / 100) * hh;
     var rad = (hRot * Math.PI) / 180;
-    var lipShift = hullW * 0.08 * hScale; // offset from dark mouth center to bright sunlit right lip
+    var lipShift = hullW * 0.08 * hScale;
 
     for (var i = 0; i < hlShips.length; i++) {
       var sh = hlShips[i];
@@ -613,7 +628,6 @@
       if (t <= 0 || t >= 1) continue;
 
       var eased = Math.pow(t, 1.08);
-      // Stream emerges from inside the dark mouth rightward across Arrakis's sunlit face
       var travelX = eased * hw * (isMobile ? 0.5 : 0.48) * sh.speed;
       var travelY = sh.spreadY * hh * (0.28 + eased * 1.0) + eased * eased * sh.arcDrop * hh;
       var sx = mouthX + Math.cos(rad) * (lipShift * 0.25) + travelX;
@@ -684,7 +698,7 @@
       var fEnter = smootherstep(vh * 0.42, vh * -0.05, hRect.top);
       drawHeighliner(hp, pEnter, hEnter, fEnter);
 
-      var hlOp = smootherstep(0.2, 0.36, hp) * (1 - smootherstep(0.56, 0.7, hp)) * hEnter;
+      var hlOp = smootherstep(0.14, 0.28, hp) * (1 - smootherstep(0.42, 0.54, hp)) * hEnter;
       hlTitle.style.opacity = hlOp.toFixed(3);
       hlTitle.style.transform =
         "translate3d(0," + ((1 - hlOp) * 6).toFixed(1) + "px,0)";
