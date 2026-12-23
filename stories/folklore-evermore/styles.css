@@ -1,40 +1,43 @@
 /* ==========================================================================
-   folklore & evermore — Standalone Sister-Record Feature
-   Side I: Silver-Halide Mist & Graphite (folklore, Jul 2020)
-   Side II: Pine Shadow, Burnt Wool Plaid & Parchment (evermore, Dec 2020)
-   Type: IM Fell DW Pica Italic · Cormorant Garamond · IBM Plex Mono
+   folklore & evermore — Clothbound Field Journal & Vinyl Insert
+   Zero tech chrome · Zero digital black · Zero glowing gradients
+   Type: IM Fell DW Pica (display/titles) · Cormorant Garamond (prose/notes)
    ========================================================================== */
 
 :root {
-  /* folklore palette — B&W silver gelatin & fog */
-  --mist-paper: #e9e7e2;
-  --mist-soft: #dedbd4;
-  --mist-ink: #1b1b19;
-  --mist-muted: #595853;
-  --mist-rule: rgba(27, 27, 25, 0.16);
-  --darkroom: #10100f;
+  /* Unbleached cotton & lichen — folklore */
+  --cotton: #ece8df;
+  --cotton-mat: #f5f2eb;
+  --graphite: #262623;
+  --slate: #5c5b55;
+  --cotton-rule: rgba(38, 38, 35, 0.16);
 
-  /* evermore palette — autumn plaid, pine shadow & winter cloak */
-  --pine-deep: #18201b;
-  --pine: #222d26;
-  --moss: #334337;
-  --rust: #b05626;
-  --rust-deep: #8b3f19;
-  --amber: #d48c46;
-  --parchment: #f0e8d8;
-  --parchment-soft: #e6dcc7;
-  --espresso: #211a14;
-  --espresso-muted: #66584a;
-  --ever-rule: rgba(240, 232, 216, 0.15);
-  --sleeve-rule: rgba(33, 26, 20, 0.15);
+  /* Matte pine, peat, wool rust & tea-stained rag — evermore */
+  --pine: #212720;
+  --pine-mat: #2a3129;
+  --rag: #e9decb;
+  --rag-deep: #dfd2bc;
+  --walnut: #2b2118;
+  --bark: #645546;
+  --rust: #8f4927;
+  --ochre: #b58d52;
+  --pine-ink: #e8dfd0;
+  --pine-muted: rgba(232, 223, 208, 0.68);
+  --pine-rule: rgba(232, 223, 208, 0.16);
+  --rag-rule: rgba(43, 33, 24, 0.16);
+
+  /* Quiet ash closing leaf */
+  --ash: #1f221e;
+
+  /* Transition wash */
+  --linen: #dcd5c8;
 
   --font-display: "IM Fell DW Pica", Georgia, serif;
-  --font-body: "Cormorant Garamond", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-book: "Cormorant Garamond", Georgia, serif;
 
-  --gutter: clamp(22px, 5vw, 80px);
-  --max-w: 1320px;
-  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: clamp(24px, 6vw, 88px);
+  --max-w: 1180px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -46,24 +49,25 @@
 }
 
 html {
-  background: var(--darkroom);
-  color: var(--mist-ink);
+  background: var(--ash);
+  color: var(--graphite);
   font-size: 16px;
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: rgba(176, 86, 38, 0.45) var(--darkroom);
+  scrollbar-color: rgba(143, 73, 39, 0.38) var(--ash);
 }
 
 ::selection {
   background: var(--rust);
-  color: var(--parchment);
+  color: var(--cotton-mat);
 }
 
 body {
-  background: var(--darkroom);
-  font-family: var(--font-body);
+  background: var(--ash);
+  font-family: var(--font-book);
   font-size: 19px;
-  line-height: 1.68;
+  line-height: 1.7;
+  font-variant-numeric: oldstyle-nums;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -80,1052 +84,756 @@ a {
   text-decoration: none;
 }
 
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-a:focus-visible,
-button:focus-visible {
+a:focus-visible {
   outline: 1px solid var(--rust);
   outline-offset: 4px;
 }
 
-/* Subtle cold-press paper / film grain overlay */
-.paper-grain {
+/* Soft uncoated paper fiber overlay across the entire booklet */
+.paper-fiber {
   position: fixed;
   inset: 0;
   z-index: 900;
   pointer-events: none;
-  opacity: 0.045;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 260px 260px;
 }
 
-/* Minimal translucent return bar (uses difference blend so it reads over B&W, pine, and parchment) */
-.story-nav {
+/* Quiet matte linen/graphite -> antique gold thread (no glow, no sparks) */
+.twine-canvas {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 700;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 22px var(--gutter);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(242, 238, 230, 0.88);
-  mix-blend-mode: difference;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 500;
   pointer-events: none;
 }
 
-.story-nav a {
-  pointer-events: auto;
-  display: inline-flex;
+/* Static printed title-leaf running head — never floats over faces */
+.running-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 4px 0;
-  transition: opacity 220ms var(--ease-soft);
+  padding: 24px var(--gutter);
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: rgba(242, 238, 229, 0.86);
 }
 
-.story-nav a:hover {
+.running-head a {
+  transition: opacity 240ms var(--ease);
+}
+
+.running-head a:hover {
   opacity: 0.65;
 }
 
-.story-nav__meta {
-  opacity: 0.72;
-}
-
-/* Shared container */
-.act-inner {
+/* Shared page container */
+.sheet {
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: clamp(88px, 12vw, 152px) var(--gutter);
+  padding: clamp(76px, 11vw, 136px) var(--gutter);
 }
 
 /* ==========================================================================
-   PROLOGUE — MISTY NEGATIVE SPACE & IM FELL DW PICA ITALIC
+   TITLE LEAF — MISTY FIELD
    ========================================================================== */
-.prologue {
+.title-leaf {
   position: relative;
-  min-height: 100svh;
+  min-height: 96svh;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 96px var(--gutter) 72px;
-  background: var(--darkroom);
-  color: #f3f1ec;
+  padding: 104px var(--gutter) 84px;
+  background: #2b2d2a;
+  color: #f4f1ea;
   overflow: hidden;
 }
 
-.prologue__backdrop {
+.title-leaf__photo {
   position: absolute;
-  inset: -4%;
+  inset: -3%;
   z-index: 0;
 }
 
-.prologue__backdrop img {
+.title-leaf__photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 62%;
-  filter: grayscale(1) contrast(1.04) brightness(0.76);
-  transform: scale(1.08);
+  filter: grayscale(1) contrast(1.02) brightness(0.76);
+  transform: scale(1.05);
   will-change: transform;
 }
 
-.prologue__scrim {
+.title-leaf__veil {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(16, 16, 15, 0.08) 0%, rgba(16, 16, 15, 0.62) 100%),
-    linear-gradient(to bottom, rgba(16, 16, 15, 0.35) 0%, rgba(16, 16, 15, 0.14) 48%, rgba(16, 16, 15, 0.72) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(28, 30, 27, 0.36) 0%,
+    rgba(28, 30, 27, 0.12) 48%,
+    rgba(28, 30, 27, 0.56) 100%
+  );
 }
 
-.prologue__content {
+.title-leaf__copy {
   position: relative;
   z-index: 2;
   text-align: center;
-  max-width: 820px;
+  max-width: 780px;
 }
 
-.prologue__kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(243, 241, 236, 0.78);
-  margin-bottom: 24px;
+.title-leaf__date {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 16px;
+  color: rgba(244, 241, 234, 0.8);
+  margin-bottom: 16px;
 }
 
-.prologue__title {
+.title-leaf__title {
   font-family: var(--font-display);
   font-weight: 400;
   font-style: italic;
-  font-size: clamp(3.2rem, 8.6vw, 7.2rem);
-  line-height: 0.96;
-  letter-spacing: -0.015em;
-  color: #f7f5f0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0.14em 0.24em;
-  text-shadow: 0 12px 42px rgba(0, 0, 0, 0.38);
+  font-size: clamp(3rem, 8.2vw, 6.4rem);
+  line-height: 0.98;
+  color: #f6f3ec;
 }
 
-.prologue__amp {
-  font-family: var(--font-body);
+.title-leaf__title em {
+  font-family: var(--font-book);
   font-style: italic;
-  font-size: 0.56em;
-  opacity: 0.72;
+  font-size: 0.62em;
+  opacity: 0.78;
+  padding: 0 0.08em;
 }
 
-.prologue__subtitle {
-  margin: 28px auto 0;
-  max-width: 46ch;
-  font-family: var(--font-body);
+.title-leaf__deck {
+  margin: 26px auto 0;
+  max-width: 44ch;
+  font-family: var(--font-book);
   font-style: italic;
-  font-size: clamp(1.08rem, 1.55vw, 1.32rem);
-  line-height: 1.55;
-  color: rgba(243, 241, 236, 0.86);
-}
-
-.prologue__cue {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  width: 24px;
-  height: 44px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  opacity: 0.72;
-  transition: opacity 220ms var(--ease-soft);
-}
-
-.prologue__cue:hover {
-  opacity: 1;
-}
-
-.prologue__cue span {
-  display: block;
-  width: 1px;
-  height: 36px;
-  background: linear-gradient(to bottom, rgba(247, 245, 240, 0), rgba(247, 245, 240, 0.85));
+  font-size: clamp(1.1rem, 1.55vw, 1.32rem);
+  line-height: 1.52;
+  color: rgba(244, 241, 234, 0.88);
 }
 
 /* ==========================================================================
-   SHARED EDITORIAL TYPOGRAPHY & PLATES
+   CHAPTER HEADINGS & MANUSCRIPT PROSE
    ========================================================================== */
-.era-head {
+.chapter-rule {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  padding-bottom: 28px;
-  margin-bottom: clamp(44px, 6vw, 76px);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: clamp(44px, 6vw, 72px);
+  border-bottom: 1px solid var(--cotton-rule);
 }
 
-.era-head--light {
-  border-bottom: 1px solid var(--mist-rule);
+.chapter-rule--warm {
+  border-bottom-color: var(--pine-rule);
 }
 
-.era-head--warm {
-  border-bottom: 1px solid var(--ever-rule);
+.chapter-rule__left {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
 }
 
-.era-head__num {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.65;
-  margin-bottom: 8px;
-}
-
-.era-head h2 {
+.chapter-numeral {
   font-family: var(--font-display);
   font-style: italic;
-  font-weight: 400;
-  font-size: clamp(2.8rem, 6.2vw, 5.2rem);
-  line-height: 0.94;
-  letter-spacing: -0.015em;
-}
-
-.era-head__meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.72;
-}
-
-/* Plate framing */
-.plate-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.plate-wrap figcaption {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 1.25rem;
   opacity: 0.62;
 }
 
-.plate {
-  position: relative;
-  overflow: hidden;
-  background: var(--darkroom);
-}
-
-/* Trims tiny rounded white screenshot corners cleanly */
-.plate--film img,
-.plate--inset img {
-  transform: scale(1.04);
-  transition: transform 900ms var(--ease-soft);
-}
-
-.plate--film:hover img,
-.plate--inset:hover img {
-  transform: scale(1.065);
-}
-
-/* Preserves authentic medium-format rounded black borders */
-.plate--darkroom {
-  background: #0d0d0c;
-  padding: 0;
-}
-
-.plate--darkroom-warm {
-  background: #101411;
-  padding: 0;
-}
-
-.plate--wide-crop img {
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: center 42%;
-}
-
-/* Prose slots */
-.prose {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 58ch;
-}
-
-.prose p {
-  font-size: clamp(1.12rem, 1.35vw, 1.24rem);
-  line-height: 1.72;
-}
-
-.prose h3 {
+.chapter-rule h2 {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.65rem, 2.5vw, 2.2rem);
-  line-height: 1.15;
-  margin-top: 12px;
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  line-height: 0.96;
 }
 
-.prose--paper {
-  color: var(--mist-ink);
+.chapter-meta {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 1rem;
+  opacity: 0.68;
 }
 
-.prose--parchment {
-  color: var(--parchment);
+.manuscript {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 54ch;
 }
 
-.slot-note {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.manuscript p {
+  font-size: clamp(1.14rem, 1.38vw, 1.28rem);
+  line-height: 1.74;
+}
+
+.manuscript h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.55rem, 2.3vw, 2rem);
+  line-height: 1.2;
+}
+
+.manuscript--warm {
+  color: var(--pine-ink);
+}
+
+.placeholder-tag {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.94rem;
   opacity: 0.56;
 }
 
-.pull-quote {
-  margin-top: 14px;
-  padding: 20px 0 6px 24px;
+.excerpt {
+  margin-top: 12px;
+  padding: 6px 0 6px 22px;
+  border-left: 1px solid rgba(38, 38, 35, 0.28);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.38rem, 2.1vw, 1.78rem);
-  line-height: 1.38;
+  font-size: clamp(1.34rem, 2vw, 1.72rem);
+  line-height: 1.42;
 }
 
-.pull-quote--paper {
-  border-left: 1.5px solid rgba(27, 27, 25, 0.32);
-  color: #171715;
-}
-
-.pull-quote--warm {
-  border-left: 1.5px solid var(--amber);
-  color: #f6efe2;
+.excerpt--warm {
+  border-left-color: var(--ochre);
+  color: #f0e8d9;
 }
 
 /* ==========================================================================
-   ACT I — folklore (SILVER-GELATIN MONOCHROME)
+   TIPPED-IN DARKROOM PRINTS (matte paper borders, still contact tilts)
    ========================================================================== */
-.act-folklore {
-  background: var(--mist-paper);
-  color: var(--mist-ink);
-}
-
-.folk-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: center;
-  margin-bottom: clamp(72px, 9vw, 128px);
-}
-
-.folk-gallery {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(24px, 3.6vw, 48px);
-  align-items: start;
-  margin-bottom: clamp(72px, 10vw, 132px);
-}
-
-.folk-gallery__stack {
+.print {
   display: flex;
   flex-direction: column;
-  gap: clamp(24px, 3.6vw, 44px);
+  gap: 12px;
 }
 
-.folk-gallery__tall .plate img {
+.print__mat {
+  background: var(--cotton-mat);
+  padding: clamp(10px, 1.2vw, 16px);
+  box-shadow: 0 12px 32px -22px rgba(32, 30, 26, 0.28);
+}
+
+.print__mat--dark {
+  background: var(--pine-mat);
+  box-shadow: 0 14px 36px -22px rgba(0, 0, 0, 0.42);
+}
+
+.print__mat--turn {
+  background: var(--cotton-mat);
+  padding: clamp(12px, 1.6vw, 22px);
+  box-shadow: 0 18px 42px -26px rgba(32, 30, 26, 0.34);
+}
+
+.print figcaption {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.96rem;
+  opacity: 0.64;
+  padding-left: 2px;
+}
+
+.print--tilt-left {
+  transform: rotate(-0.55deg);
+}
+
+.print--tilt-right {
+  transform: rotate(0.45deg);
+}
+
+.print--portrait img {
   aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center 22%;
 }
 
-/* Teenage Love Triangle — three-column annotation */
-.triangle-block {
-  padding-top: clamp(44px, 6vw, 72px);
-  border-top: 1px solid var(--mist-rule);
+.print--panorama img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 44%;
+  will-change: transform;
 }
 
-.section-label {
+.print--panorama .print__mat {
+  overflow: hidden;
+}
+
+.print--winter {
+  margin-top: clamp(72px, 9vw, 120px);
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ==========================================================================
+   SIDE I — folklore (unbleached cotton paper)
+   ========================================================================== */
+.side--folklore {
+  background: var(--cotton);
+  color: var(--graphite);
+}
+
+.spread {
+  display: grid;
+  gap: clamp(34px, 5.4vw, 80px);
+  align-items: center;
+  margin-bottom: clamp(72px, 10vw, 128px);
+}
+
+.spread--opener {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+}
+
+.spread--reversed {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+
+.spread--duet {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  margin-bottom: 0;
+}
+
+.contact-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4.8vw, 68px);
+  align-items: start;
+  margin: clamp(56px, 8vw, 104px) auto;
+  max-width: 940px;
+}
+
+.essay-pause {
+  max-width: 58ch;
+  margin: clamp(56px, 8vw, 96px) auto;
+  padding: clamp(28px, 4vw, 44px) 0;
+  border-top: 1px solid var(--cotton-rule);
+  border-bottom: 1px solid var(--cotton-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.essay-pause p {
+  font-size: clamp(1.16rem, 1.4vw, 1.3rem);
+  line-height: 1.76;
+}
+
+/* The teenage love triangle — quiet printed annotation */
+.triangle {
+  margin-top: clamp(64px, 8vw, 104px);
+}
+
+.triangle__head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 36px;
+  gap: 10px;
+  margin-bottom: 32px;
 }
 
-.section-label h3 {
+.triangle__head h3 {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-  line-height: 1.05;
+  font-size: clamp(1.75rem, 2.8vw, 2.3rem);
 }
 
-.section-label span {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mist-muted);
+.triangle__head span {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--slate);
 }
 
-.triangle-grid {
+.triangle__cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 44px);
+  gap: clamp(24px, 3.2vw, 46px);
 }
 
-.triangle-card {
-  padding-top: 18px;
-  border-top: 1px solid var(--mist-ink);
+.triangle__entry {
+  padding-top: 16px;
+  border-top: 1px solid var(--graphite);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.triangle-card__num {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mist-muted);
+.triangle__num {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--slate);
 }
 
-.triangle-card h4 {
+.triangle__entry h4 {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.75rem, 2.4vw, 2.2rem);
+  font-size: clamp(1.6rem, 2.2vw, 2rem);
   line-height: 1.08;
 }
 
-.triangle-card__voice {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mist-muted);
-  margin-bottom: 6px;
-}
-
-.slot-copy {
-  font-size: 1.05rem;
+.triangle__entry p {
+  font-size: 1.08rem;
   line-height: 1.62;
-  color: #363532;
+  color: #3a3a36;
 }
 
 /* ==========================================================================
-   SCROLL TRANSITION I — THE BRAID BLOOMS FROM B&W TO COLOR
+   THE TURN — single matted braid print warming B&W -> color naturally
    ========================================================================== */
-.season-gate {
-  position: relative;
-  height: 200svh;
-  background: var(--darkroom);
+.turn {
+  background: var(--linen);
+  padding: clamp(68px, 10vw, 128px) var(--gutter);
+  transition: background-color 600ms var(--ease);
 }
 
-.season-gate__sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
+.turn__inner {
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.turn__frame {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.season-braid {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+.turn__frame img {
+  max-height: 74svh;
   object-fit: cover;
-  object-position: center 24%;
-  filter: grayscale(1) contrast(1.06) brightness(0.76);
-  transform: scale(1.05);
-  will-change: filter, transform;
+  object-position: center 22%;
+  filter: grayscale(1) contrast(1.04) brightness(0.96);
+  will-change: filter;
 }
 
-.season-gate__scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 48%, rgba(16, 16, 15, 0.08) 0%, rgba(16, 16, 15, 0.56) 100%),
-    linear-gradient(to bottom, rgba(16, 16, 15, 0.36) 0%, rgba(16, 16, 15, 0.14) 52%, rgba(24, 32, 27, 0.72) 100%);
-  pointer-events: none;
-}
-
-.season-gate__text {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 0 var(--gutter);
-  color: var(--parchment);
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.season-gate__date {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(240, 232, 216, 0.78);
-  margin-bottom: 14px;
-}
-
-.season-gate__text h2 {
-  font-family: var(--font-display);
+.turn__caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-book);
   font-style: italic;
-  font-weight: 400;
-  font-size: clamp(2.6rem, 6.4vw, 5.4rem);
-  line-height: 1.02;
-  text-shadow: 0 10px 36px rgba(0, 0, 0, 0.48);
+  font-size: 1.06rem;
+  color: #4a4138;
 }
 
 /* ==========================================================================
-   ACT II — evermore (PINE, BURNT-ORANGE WOOL & PARCHMENT)
+   SIDE II — evermore (matte pine/peat, flat earth — zero radial glow)
    ========================================================================== */
-.act-evermore {
-  background:
-    radial-gradient(ellipse at 82% 16%, rgba(176, 86, 38, 0.14) 0%, transparent 48%),
-    var(--pine-deep);
-  color: var(--parchment);
+.side--evermore {
+  background: var(--pine);
+  color: var(--pine-ink);
 }
 
-.ever-intro {
+.ever-opening {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(32px, 5.5vw, 88px);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: clamp(32px, 5.5vw, 84px);
   align-items: start;
   margin-bottom: clamp(64px, 8vw, 108px);
 }
 
-.ever-intro__quote {
+.ever-opening .excerpt {
   margin-top: 22px;
-  font-size: clamp(1.5rem, 2.4vw, 2.05rem);
 }
 
-.ever-wide {
-  margin-bottom: clamp(72px, 9vw, 128px);
+.print--panorama {
+  margin-bottom: clamp(72px, 10vw, 120px);
 }
 
-.ever-wide img {
-  will-change: transform;
+.aside-note {
+  margin-top: 20px;
+  padding: 2px 0 2px 20px;
+  border-left: 1px solid rgba(181, 141, 82, 0.55);
 }
 
-.ever-duet {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: center;
-}
-
-.margin-note {
-  margin-top: 22px;
-  padding: 4px 0 4px 20px;
-  border-left: 1px solid rgba(240, 232, 216, 0.28);
-}
-
-.margin-note__label {
+.aside-note__head {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--amber);
-  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ochre);
+  margin-bottom: 6px;
 }
 
-.margin-note p {
-  font-size: 1.05rem;
-  line-height: 1.62;
-  color: rgba(240, 232, 216, 0.86);
+.aside-note p {
+  font-size: 1.06rem;
+  line-height: 1.65;
+  color: var(--pine-muted);
 }
 
 /* ==========================================================================
-   SCROLL TRANSITION II — SNOW IN THE WILLOW WOODS
+   FOLDED VINYL INSERT — pure printed liner notes & Spotify embeds
    ========================================================================== */
-.winter-gate {
-  position: relative;
-  height: 170svh;
-  background: #0d1310;
+.side--insert {
+  background: var(--rag);
+  color: var(--walnut);
 }
 
-.winter-gate__sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.insert-head {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rag-rule);
+  margin-bottom: clamp(40px, 5vw, 60px);
 }
 
-.winter-gate__sticky img {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  object-fit: cover;
-  object-position: center 26%;
-  filter: brightness(0.78) contrast(1.04);
-  will-change: transform;
-}
-
-.winter-gate__scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(13, 19, 16, 0.14) 0%, rgba(13, 19, 16, 0.62) 100%),
-    linear-gradient(to bottom, rgba(24, 32, 27, 0.55) 0%, rgba(13, 19, 16, 0.18) 45%, rgba(24, 24, 22, 0.66) 100%);
-}
-
-.snow-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.winter-gate__title {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 0 var(--gutter);
-  color: #f6f3ed;
-  opacity: 0;
-  transform: translateY(16px);
-}
-
-.winter-gate__kicker {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  opacity: 0.76;
-  margin-bottom: 12px;
-}
-
-.winter-gate__title h2 {
+.insert-head h2 {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(2.4rem, 5.6vw, 4.6rem);
-  line-height: 1.04;
-  text-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
-}
-
-/* ==========================================================================
-   ACT III — LINEN-SLEEVE DUAL TRACKLIST & SOUND ROOM
-   ========================================================================== */
-.act-sleeve {
-  background: var(--parchment);
-  color: var(--espresso);
-}
-
-.sleeve-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 24px;
-  padding-bottom: 26px;
-  border-bottom: 1px solid var(--sleeve-rule);
-  margin-bottom: clamp(40px, 5vw, 64px);
-}
-
-.sleeve-head h2 {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(2.4rem, 4.8vw, 3.9rem);
+  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
   line-height: 1;
 }
 
-.sleeve-head__sub {
-  margin-top: 8px;
-  font-family: var(--font-body);
+.insert-head p {
+  margin-top: 10px;
+  font-family: var(--font-book);
   font-style: italic;
-  font-size: 1.12rem;
-  color: var(--espresso-muted);
+  font-size: 1.14rem;
+  color: var(--bark);
+  max-width: 58ch;
 }
 
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-}
-
-.filter-btn {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 4px 0;
-  border-bottom: 1px solid transparent;
-  color: var(--espresso-muted);
-  transition: color 220ms var(--ease-soft), border-color 220ms var(--ease-soft);
-}
-
-.filter-btn:hover {
-  color: var(--espresso);
-}
-
-.filter-btn.is-active {
-  color: var(--espresso);
-  border-bottom-color: var(--espresso);
-}
-
-.dual-tracklist {
+.insert-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(36px, 5vw, 84px);
-  margin-bottom: clamp(48px, 6vw, 72px);
+  gap: clamp(36px, 6vw, 88px);
 }
 
-.album-col__head {
+.insert-col__head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
 }
 
-.album-col--folk .album-col__head {
-  border-bottom: 1.5px solid var(--mist-ink);
+.insert-col--folk .insert-col__head {
+  border-bottom: 1px solid var(--graphite);
 }
 
-.album-col--ever .album-col__head {
-  border-bottom: 1.5px solid var(--rust);
+.insert-col--ever .insert-col__head {
+  border-bottom: 1px solid var(--rust);
 }
 
-.album-col__head h3 {
+.insert-col__head h3 {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-size: clamp(1.9rem, 2.8vw, 2.4rem);
   line-height: 1;
 }
 
-.album-col--ever .album-col__head h3 {
-  color: var(--rust-deep);
+.insert-col--ever .insert-col__head h3 {
+  color: var(--rust);
 }
 
-.album-col__head span {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--espresso-muted);
+.insert-col__head span {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--bark);
 }
 
-.spotify-embed {
+.sleeve-list {
+  list-style: none;
+}
+
+.sleeve-list li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 2px;
+  border-bottom: 1px solid rgba(43, 33, 24, 0.11);
+}
+
+.sleeve-list .sn,
+.sleeve-list .sd {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--bark);
+}
+
+.sleeve-list .st {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.3;
+}
+
+.sleeve-list .st em {
+  font-family: var(--font-book);
+  font-size: 0.96rem;
+  color: var(--bark);
+}
+
+.sleeve-list sup {
+  font-family: var(--font-book);
+  font-style: normal;
+  font-size: 0.72em;
+  color: var(--rust);
+  padding-left: 2px;
+}
+
+.sleeve-list .is-bonus .st {
+  color: #463a2f;
+}
+
+/* Spotify players framed cleanly in the folded sleeve */
+.record-player {
   margin-top: 26px;
 }
 
-.spotify-embed iframe {
+.record-player iframe {
   display: block;
   width: 100%;
   border: 0;
   border-radius: 12px;
-  background: var(--darkroom);
-  transition: filter 320ms var(--ease-soft), opacity 320ms var(--ease-soft);
+  background: var(--pine);
+  transition: filter 320ms var(--ease);
 }
 
-.spotify-embed--folk iframe {
-  filter: grayscale(0.88) contrast(1.04);
+.record-player--folk iframe {
+  filter: grayscale(0.86) contrast(1.04);
 }
 
-.spotify-embed--folk:hover iframe,
-.spotify-embed--folk:focus-within iframe {
-  filter: grayscale(0.45) contrast(1.03);
+.record-player--folk:hover iframe,
+.record-player--folk:focus-within iframe {
+  filter: grayscale(0.4) contrast(1.02);
 }
 
-.spotify-embed--ever iframe {
-  filter: saturate(0.92) contrast(1.02);
+.record-player--ever iframe {
+  filter: saturate(0.9) contrast(1.02);
 }
 
-.spotify-embed--ever:hover iframe,
-.spotify-embed--ever:focus-within iframe {
-  filter: saturate(1.02) contrast(1.02);
+.record-player--ever:hover iframe,
+.record-player--ever:focus-within iframe {
+  filter: saturate(1) contrast(1.02);
 }
 
-.track-list {
-  list-style: none;
+/* Printed footnotes */
+.footnotes {
+  margin-top: clamp(44px, 6vw, 68px);
+  padding-top: 26px;
+  border-top: 1px solid var(--rag-rule);
 }
 
-.track-row {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 12px;
-  padding: 9px 6px;
-  border-bottom: 1px solid rgba(33, 26, 20, 0.1);
-  transition: opacity 280ms var(--ease-soft), background-color 220ms var(--ease-soft);
-}
-
-.track-row .t-num,
-.track-row .t-dur {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--espresso-muted);
-}
-
-.track-row .t-title {
+.footnotes__lead {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.12rem;
-  line-height: 1.25;
+  font-size: 1.24rem;
+  margin-bottom: 14px;
+  color: var(--walnut);
 }
 
-.track-row .t-title em {
-  font-family: var(--font-body);
+.footnotes__list {
+  columns: 2;
+  column-gap: clamp(32px, 5vw, 72px);
+  list-style-position: inside;
+  font-family: var(--font-book);
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: #44372c;
+}
+
+.footnotes__list li {
+  break-inside: avoid;
+  margin-bottom: 8px;
+}
+
+.colophon-credits {
+  margin-top: clamp(36px, 5vw, 56px);
+  padding-top: 22px;
+  border-top: 1px solid var(--rag-rule);
+  font-family: var(--font-book);
   font-style: italic;
-  font-size: 0.96rem;
-  color: var(--espresso-muted);
-}
-
-.track-row--bonus {
-  border-bottom-color: rgba(33, 26, 20, 0.14);
-}
-
-.track-row.is-dimmed {
-  opacity: 0.22;
-}
-
-.album-col--folk .track-row.is-highlighted {
-  background: rgba(27, 27, 25, 0.06);
-}
-
-.album-col--ever .track-row.is-highlighted {
-  background: rgba(176, 86, 38, 0.09);
-}
-
-/* Ambient listening strip — open rule-separated layout, zero box card */
-.ambient-strip {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 24px 0;
-  border-top: 1px solid var(--sleeve-rule);
-  border-bottom: 1px solid var(--sleeve-rule);
-}
-
-.audio-btn {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(33, 26, 20, 0.48);
-  display: grid;
-  place-items: center;
-  color: var(--espresso);
-  transition: background-color 220ms var(--ease-soft), color 220ms var(--ease-soft), border-color 220ms var(--ease-soft);
-}
-
-.audio-btn:hover,
-.audio-btn.is-playing {
-  background: var(--espresso);
-  border-color: var(--espresso);
-  color: var(--parchment);
-}
-
-.audio-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.audio-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.audio-title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--espresso);
-}
-
-.mood-toggle {
-  display: flex;
-  gap: 16px;
-}
-
-.mood-btn {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 2px 0;
-  border-bottom: 1px solid transparent;
-  color: var(--espresso-muted);
-  transition: color 200ms var(--ease-soft), border-color 200ms var(--ease-soft);
-}
-
-.mood-btn.is-active {
-  color: var(--rust-deep);
-  border-bottom-color: var(--rust-deep);
-}
-
-.audio-wave {
-  width: 100%;
-  max-width: 420px;
-  height: 22px;
-  display: block;
-}
-
-.credits-line {
-  margin-top: 28px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--espresso-muted);
+  font-size: 0.98rem;
+  color: var(--bark);
   text-align: center;
-  line-height: 1.7;
 }
 
 /* ==========================================================================
-   EPILOGUE — QUIET RETURN TO COVER STORY EDIT
+   CLOSING LEAF — quiet vintage wallpaper portrait
    ========================================================================== */
-.epilogue {
-  background: var(--darkroom);
-  color: var(--mist-paper);
-  padding: clamp(88px, 12vw, 148px) var(--gutter);
+.closing {
+  background: var(--ash);
+  color: var(--cotton);
+  padding: clamp(80px, 12vw, 144px) var(--gutter);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 36px;
+  gap: 34px;
 }
 
-.epilogue__frame {
-  width: min(100%, 420px);
-  overflow: hidden;
-  background: var(--darkroom);
+.closing__print {
+  width: min(100%, 400px);
 }
 
-.epilogue__frame img {
-  filter: grayscale(1) contrast(1.04);
-}
-
-.epilogue__close {
-  max-width: 46ch;
+.closing__line {
+  max-width: 44ch;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
-  line-height: 1.45;
-  color: rgba(233, 231, 226, 0.9);
+  font-size: clamp(1.3rem, 2.1vw, 1.72rem);
+  line-height: 1.48;
+  color: rgba(236, 232, 223, 0.92);
 }
 
-.epilogue__return {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 6px 0;
-  color: rgba(233, 231, 226, 0.84);
-  transition: opacity 220ms var(--ease-soft), color 220ms var(--ease-soft);
-}
-
-.epilogue__return:hover {
-  opacity: 0.65;
-}
-
-/* Interactive mirrored sister-record track note */
-.mirror-note {
-  min-height: 1.5em;
-  margin: -22px 0 32px;
-  font-family: var(--font-body);
+.closing__return {
+  font-family: var(--font-book);
   font-style: italic;
-  font-size: 1.12rem;
-  line-height: 1.45;
-  color: var(--rust-deep);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 280ms var(--ease-soft), transform 280ms var(--ease-soft);
+  font-size: 1.08rem;
+  color: rgba(236, 232, 223, 0.78);
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(236, 232, 223, 0.28);
+  transition: color 240ms var(--ease), border-color 240ms var(--ease);
 }
 
-.mirror-note.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+.closing__return:hover {
+  color: var(--cotton-mat);
+  border-bottom-color: var(--ochre);
 }
 
-.track-row[data-pair] {
-  cursor: pointer;
-}
-
-.track-row[data-pair] .t-title::after {
-  content: " ·";
-  color: var(--rust);
-  opacity: 0.45;
-  transition: opacity 220ms var(--ease-soft);
-}
-
-.track-row[data-pair]:hover .t-title::after,
-.track-row.is-pair-active .t-title::after {
-  opacity: 1;
-}
-
-.album-col--folk .track-row.is-pair-active {
-  background: rgba(27, 27, 25, 0.08);
-}
-
-.album-col--ever .track-row.is-pair-active {
-  background: rgba(176, 86, 38, 0.14);
-}
-
-/* Progressive photobook reveal choreography (JS adds .has-reveal on <html>) */
+/* ==========================================================================
+   PROGRESSIVE CALM REVEALS (JS adds .has-reveal on <html>)
+   ========================================================================== */
 .has-reveal [data-reveal] {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
   transition:
-    opacity 820ms var(--ease-soft),
-    transform 880ms var(--ease-soft);
+    opacity 860ms var(--ease),
+    transform 920ms var(--ease);
 }
 
 .has-reveal [data-reveal][data-reveal-delay="1"] {
   transition-delay: 110ms;
-}
-
-.has-reveal [data-reveal][data-reveal-delay="2"] {
-  transition-delay: 220ms;
 }
 
 .has-reveal [data-reveal].is-revealed {
@@ -1133,69 +841,47 @@ button:focus-visible {
   transform: translateY(0);
 }
 
-/* Continuous scroll-illuminated golden "invisible string" filament */
-.gold-string-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 620;
-  pointer-events: none;
+/* Preserve calm static tilt on contact prints after reveal */
+.has-reveal .print--tilt-left {
+  transform: translateY(14px) rotate(-0.55deg);
 }
-
-/* Gentle physical interactions when the thread brushes past elements */
-.string-reactive {
-  transition:
-    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    text-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+.has-reveal .print--tilt-left.is-revealed {
+  transform: rotate(-0.55deg);
 }
-
-.triangle-card.is-string-lit {
-  border-top-color: #7c4c12;
+.has-reveal .print--tilt-right {
+  transform: translateY(14px) rotate(0.45deg);
 }
-
-.plate.is-string-lit {
-  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.28);
-}
-
-.margin-note.is-string-lit {
-  border-left-color: #d48c46;
-}
-
-.epilogue__return.is-string-lit {
-  color: #f6d586;
+.has-reveal .print--tilt-right.is-revealed {
+  transform: rotate(0.45deg);
 }
 
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */
-@media (max-width: 920px) {
-  .folk-spread,
-  .folk-gallery,
-  .ever-intro,
-  .ever-duet,
-  .dual-tracklist {
+@media (max-width: 880px) {
+  .spread--opener,
+  .spread--reversed,
+  .spread--duet,
+  .ever-opening,
+  .contact-pair,
+  .triangle__cols,
+  .insert-cols {
     grid-template-columns: 1fr;
   }
 
-  .triangle-grid {
-    grid-template-columns: 1fr;
+  .spread--reversed .manuscript {
+    order: 2;
   }
 
-  .era-head {
-    flex-direction: column;
-    align-items: flex-start;
+  .print--tilt-left,
+  .print--tilt-right,
+  .has-reveal .print--tilt-left.is-revealed,
+  .has-reveal .print--tilt-right.is-revealed {
+    transform: none;
   }
 
-  .era-head__meta {
-    align-items: flex-start;
-  }
-
-  .mirror-note {
-    margin-top: -12px;
+  .footnotes__list {
+    columns: 1;
   }
 }
 
@@ -1208,7 +894,7 @@ button:focus-visible {
     transform: none;
     transition: none;
   }
-  .plate img {
-    transition: none;
+  .turn__frame img {
+    filter: none;
   }
 }
