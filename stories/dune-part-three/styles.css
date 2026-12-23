@@ -234,68 +234,6 @@ button:focus-visible {
   text-wrap: balance;
 }
 
-/* Discreet right-edge chapter indicator (zero box chrome, adapts to every act) */
-.chapter-rail {
-  position: fixed;
-  right: clamp(14px, 2vw, 28px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 650;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 14px;
-  mix-blend-mode: difference;
-  color: #f2e5cf;
-  pointer-events: none;
-}
-
-.chapter-rail__item {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 0 4px 12px;
-  opacity: 0.55;
-  transition: opacity 240ms var(--ease-cinema);
-}
-
-.chapter-rail__item:hover,
-.chapter-rail__item:focus-visible,
-.chapter-rail__item.is-active {
-  opacity: 1;
-}
-
-.chapter-rail__label {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 14px;
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(6px);
-  transition: opacity 220ms var(--ease-cinema), transform 260ms var(--ease-cinema);
-  pointer-events: none;
-}
-
-.chapter-rail__item:hover .chapter-rail__label,
-.chapter-rail__item:focus-visible .chapter-rail__label {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.chapter-rail__tick {
-  display: block;
-  width: 8px;
-  height: 1.5px;
-  background: currentColor;
-  transition: width 320ms var(--ease-cinema);
-}
-
-.chapter-rail__item.is-active .chapter-rail__tick {
-  width: 22px;
-}
-
 /* Quiet U-arc scroll cue echoing the DUNE wordmark (zero text) */
 .prologue__arc-cue {
   position: absolute;
@@ -1254,12 +1192,6 @@ button:focus-visible {
 
   .standoff-plate {
     aspect-ratio: 16 / 9;
-  }
-}
-
-@media (max-width: 760px) {
-  .chapter-rail {
-    display: none;
   }
 }
 

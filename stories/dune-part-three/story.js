@@ -32,32 +32,6 @@
   var prologueImg = document.getElementById("prologue-eclipse");
   var prologueCue = document.getElementById("prologue-cue");
 
-  var chapterItems = Array.prototype.slice.call(
-    document.querySelectorAll(".chapter-rail__item")
-  );
-  var chapterSections = chapterItems.map(function (item) {
-    return document.getElementById(item.getAttribute("data-target"));
-  });
-
-  function updateActiveChapter() {
-    if (!chapterItems.length) return;
-    var probe = window.innerHeight * 0.42;
-    var activeIdx = 0;
-    for (var i = 0; i < chapterSections.length; i++) {
-      var sec = chapterSections[i];
-      if (!sec) continue;
-      if (sec.getBoundingClientRect().top <= probe) {
-        activeIdx = i;
-      }
-    }
-    for (var j = 0; j < chapterItems.length; j++) {
-      var isAct = j === activeIdx;
-      chapterItems[j].classList.toggle("is-active", isAct);
-      if (isAct) chapterItems[j].setAttribute("aria-current", "true");
-      else chapterItems[j].removeAttribute("aria-current");
-    }
-  }
-
   var eclipseGate = document.getElementById("eclipse-gate");
   var eclipseCanvas = document.getElementById("eclipse-canvas");
   var eCtx = eclipseCanvas ? eclipseCanvas.getContext("2d") : null;
@@ -505,8 +479,6 @@
   }
 
   function tick() {
-    updateActiveChapter();
-
     var scrollY = window.scrollY || window.pageYOffset || 0;
     if (prologueCue) {
       var cueOp = clamp(1 - scrollY / 160, 0, 1);
