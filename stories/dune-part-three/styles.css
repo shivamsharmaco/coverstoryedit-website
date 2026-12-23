@@ -7,8 +7,8 @@
 :root {
   --void: #070504;
   --obsidian: #0d0a07;
-  --ember: #7e2505;
-  --ember-deep: #461303;
+  --ember: #6b330c;
+  --ember-deep: #2a1b14;
   --ivory: #efe6d2;
   --ivory-warm: #e4d5b4;
   --umber: #1d150e;
@@ -392,7 +392,14 @@ button:focus-visible {
   position: relative;
   z-index: 10;
   margin-top: -100svh;
-  background: linear-gradient(180deg, var(--ember-deep) 0%, var(--ember) 18%, #6d1e04 78%, #340f03 100%);
+  background: linear-gradient(
+    180deg,
+    var(--ember-deep) 0%,
+    #442716 20%,
+    var(--ember) 58%,
+    #542508 82%,
+    #241106 100%
+  );
   color: var(--bone);
   padding: clamp(72px, 10vw, 136px) var(--gutter) clamp(88px, 11vw, 152px);
 }
@@ -407,11 +414,11 @@ button:focus-visible {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(70, 19, 3, 0) 0%,
-    rgba(70, 19, 3, 0.08) 20%,
-    rgba(70, 19, 3, 0.28) 42%,
-    rgba(70, 19, 3, 0.62) 66%,
-    rgba(70, 19, 3, 0.88) 85%,
+    rgba(42, 27, 20, 0) 0%,
+    rgba(42, 27, 20, 0.08) 20%,
+    rgba(42, 27, 20, 0.28) 42%,
+    rgba(42, 27, 20, 0.62) 66%,
+    rgba(42, 27, 20, 0.88) 85%,
     var(--ember-deep) 100%
   );
 }
@@ -540,7 +547,7 @@ button:focus-visible {
 .eclipse-gate {
   position: relative;
   height: 220vh;
-  background: linear-gradient(180deg, #340f03 0%, #030101 24%, #030101 76%, var(--obsidian) 100%);
+  background: linear-gradient(180deg, #241106 0%, #030101 24%, #030101 76%, var(--obsidian) 100%);
 }
 
 .eclipse-gate__sticky {
