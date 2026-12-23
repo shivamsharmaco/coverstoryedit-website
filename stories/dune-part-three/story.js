@@ -552,8 +552,8 @@
     var isMobile = vw <= 640;
 
     var drift = smootherstep(0.0, 1.0, progress);
-    // Subtle neutral dimming only as Act I slides physically up over the frame
-    var cover = smootherstep(isMobile ? 0.22 : 0.36, 1.0, progress);
+    // Subtle neutral dimming only as Act I's feathered edge glides up over the frame
+    var cover = smootherstep(isMobile ? 0.2 : 0.33, 1.0, progress);
 
     // 1. Arrakis planet: virtually frozen in orbit
     var pScale = 1.0 + drift * 0.025;
