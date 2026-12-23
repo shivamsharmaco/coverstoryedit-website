@@ -35,7 +35,7 @@
   var hlGate = document.getElementById("heighliner-gate");
   var hlPlanet = document.getElementById("hl-planet");
   var hlHull = document.getElementById("hl-hull");
-  var hlEmber = document.getElementById("heighliner-ember");
+  var hlScrim = document.getElementById("heighliner-scrim");
   var hlCanvas = document.getElementById("heighliner-canvas");
   var hCtx = hlCanvas ? hlCanvas.getContext("2d") : null;
   var hlTitle = document.getElementById("heighliner-title");
@@ -549,41 +549,29 @@
     var hAlpha = typeof hullFadeIn === "number" ? hullFadeIn : pAlpha;
     var fAlpha = typeof fleetFadeIn === "number" ? fleetFadeIn : hAlpha;
     var vw = hw || window.innerWidth;
-    var vh = hh || window.innerHeight;
     var isMobile = vw <= 640;
 
-    // Two calm phases: monumental hold (0 -> 0.44), then orbital descent into Arrakis's surface (0.44 -> 1.0)
-    var hold = smootherstep(0.0, 0.46, progress);
-    var dive = smootherstep(0.42, 0.99, progress);
-    var diveDeep = Math.pow(dive, 1.32);
+    var drift = smootherstep(0.0, 1.0, progress);
+    // Subtle neutral dimming only as Act I slides physically up over the frame
+    var cover = smootherstep(isMobile ? 0.22 : 0.36, 1.0, progress);
 
-    // 1. Arrakis planet: expands smoothly from its sunlit copper-orange desert patch (62%, 70%) to fill the viewport
-    var pTargetScale = isMobile ? 3.55 : 2.95;
-    var pScale = 1.0 + hold * 0.03 + diveDeep * (pTargetScale - 1.03);
-    var pX = isMobile
-      ? -hold * 0.3 - dive * 4.6
-      : -hold * 0.4 - dive * 21.0; // vw: centers sunlit desert crater patch
-    var pY = isMobile
-      ? -hold * 0.2 - dive * 36.6
-      : -hold * 0.25 - dive * 39.2; // vh
+    // 1. Arrakis planet: virtually frozen in orbit
+    var pScale = 1.0 + drift * 0.025;
+    var pX = -drift * 0.35;
+    var pY = -drift * 0.2;
     if (hlPlanet) {
       hlPlanet.style.opacity = pAlpha.toFixed(3);
       hlPlanet.style.transform =
         "translate3d(" + pX.toFixed(2) + "vw, " + pY.toFixed(2) + "vh, 0) scale(" + pScale.toFixed(4) + ")";
-      // Warm naturally from high-orbit dust into scorched burnt-ember Arrakis daylight
-      var sepia = dive * 0.36;
-      var sat = 1.0 + dive * 0.46;
-      var contrast = 1.0 + dive * 0.08;
-      var pBright = (0.18 + 0.78 * pAlpha) * (1 - dive * 0.44);
-      hlPlanet.style.filter =
-        "sepia(" + sepia.toFixed(3) + ") saturate(" + sat.toFixed(3) + ") contrast(" + contrast.toFixed(3) + ") brightness(" + pBright.toFixed(3) + ")";
+      var pBright = 0.18 + 0.78 * pAlpha;
+      hlPlanet.style.filter = "brightness(" + pBright.toFixed(3) + ")";
     }
 
-    // 2. Guild Heighliner hull: dead-calm during hold, then left quietly behind above the upper-left horizon as we drop
-    var hScale = 1.0 + hold * 0.02 - dive * 0.14;
-    var hTX = hold * 0.35 - dive * (isMobile ? 10 : 12); // vw
-    var hTY = -hold * 0.18 - dive * (isMobile ? 68 : 76); // vh (scrolls cleanly past top edge, stays 100% solid)
-    var hRot = -10.2 + hold * 0.25 - dive * 1.4; // deg
+    // 2. Guild Heighliner hull: monumental stillness, solid opaque metal (zero X-ray fade, zero dive)
+    var hScale = 1.0 + drift * 0.02;
+    var hTX = drift * 0.45;
+    var hTY = -drift * 0.15;
+    var hRot = -10.2 + drift * 0.2;
     if (hlHull) {
       var hLit = Math.pow(hAlpha, 1.45);
       hlHull.style.opacity = smootherstep(0.0, 0.14, pAlpha).toFixed(3);
@@ -593,23 +581,16 @@
         "translate3d(" + hTX.toFixed(2) + "vw, " + hTY.toFixed(2) + "vh, 0) rotate(" + hRot.toFixed(2) + "deg) scale(" + hScale.toFixed(4) + ")";
     }
 
-    // 3. Soft bottom-only atmospheric seam so the descended desert surface joins Act I (#461303) cleanly
-    if (hlEmber) {
-      var seamOp = smootherstep(0.68, 0.98, progress);
-      hlEmber.style.opacity = seamOp.toFixed(3);
-    }
-
-    // 4. Lift dark space top vignette once we drop inside the atmosphere
-    var hlVignette = hlGate && hlGate.querySelector(".heighliner-vignette");
-    if (hlVignette) {
-      hlVignette.style.opacity = (1 - smootherstep(0.58, 0.92, progress)).toFixed(3);
+    // 3. Soft neutral shadow beneath the rising Act I sheet (zero color wash)
+    if (hlScrim) {
+      hlScrim.style.opacity = (cover * 0.42).toFixed(3);
     }
 
     if (!hCtx || hw === 0 || hh === 0) return;
     hCtx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
     hCtx.clearRect(0, 0, hw, hh);
 
-    var fleetFade = fAlpha * (1 - smootherstep(0.54, 0.74, progress));
+    var fleetFade = fAlpha;
     if (fleetFade <= 0.01) return;
 
     // Exact mouth center on screen (mirrors .hl-hull CSS on desktop & <=640px mobile)
@@ -624,7 +605,7 @@
 
     for (var i = 0; i < hlShips.length; i++) {
       var sh = hlShips[i];
-      var t = clamp((progress - sh.delay) / 0.85, 0, 1);
+      var t = clamp((progress - sh.delay) / 0.9, 0, 1);
       if (t <= 0 || t >= 1) continue;
 
       var eased = Math.pow(t, 1.08);
@@ -633,7 +614,7 @@
       var sx = mouthX + Math.cos(rad) * (lipShift * 0.25) + travelX;
       var sy = mouthY + Math.sin(rad) * (lipShift * 0.25) + travelY;
 
-      var r = sh.size * (0.76 + eased * 0.6) * Math.min(hScale, 1.12);
+      var r = sh.size * (0.76 + eased * 0.6) * hScale;
       var op = smoothstep(0.0, 0.14, t) * (1 - smoothstep(0.78, 1.0, t)) * fleetFade;
       if (op <= 0.01) continue;
 
@@ -698,7 +679,7 @@
       var fEnter = smootherstep(vh * 0.42, vh * -0.05, hRect.top);
       drawHeighliner(hp, pEnter, hEnter, fEnter);
 
-      var hlOp = smootherstep(0.14, 0.28, hp) * (1 - smootherstep(0.42, 0.54, hp)) * hEnter;
+      var hlOp = smootherstep(0.06, 0.18, hp) * (1 - smootherstep(0.68, 0.84, hp)) * hEnter;
       hlTitle.style.opacity = hlOp.toFixed(3);
       hlTitle.style.transform =
         "translate3d(0," + ((1 - hlOp) * 6).toFixed(1) + "px,0)";
