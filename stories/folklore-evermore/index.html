@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261223j">
+  <link rel="stylesheet" href="./styles.css?v=20261223k">
 </head>
 <body>
 
@@ -22,7 +22,7 @@
       </svg>
       <span>Cover Story Edit</span>
     </a>
-    <span class="story-nav__meta">Music · 2020</span>
+    <span id="story-chapter" class="story-nav__meta">Music · 2020</span>
   </header>
 
   <main>
@@ -70,14 +70,14 @@
 
         <!-- Asymmetric editorial opening spread -->
         <div class="folk-spread">
-          <figure class="plate-wrap plate-wrap--film">
+          <figure class="plate-wrap plate-wrap--film" data-reveal>
             <div class="plate plate--film">
               <img src="./images/folklore-woods.jpg" alt="Lone figure in a plaid coat looking up among tall misty trees" decoding="async">
             </div>
             <figcaption>Beth Garrabrant</figcaption>
           </figure>
 
-          <div class="prose prose--paper">
+          <div class="prose prose--paper" data-reveal data-reveal-delay="1">
             <span class="slot-note">folklore — opening note (placeholder)</span>
             <p>[Where were you when folklore dropped out of nowhere in July 2020? What did it feel like to press play on “the 1” and hear a completely different room — quieter, grayer, unhurried?]</p>
             <p>[Second paragraph: the shift toward character-driven writing, the stillness of Aaron Dessner’s piano loops, and why the black-and-white imagery fits the songs so tightly.]</p>
@@ -88,16 +88,16 @@
           </div>
         </div>
 
-        <!-- Intimate portrait triptych echoing the album's quiet rooms -->
-        <div class="folk-gallery">
-          <figure class="plate-wrap folk-gallery__tall">
+        <!-- Intimate portrait triptych with subtle counter-parallax -->
+        <div id="folk-gallery" class="folk-gallery" data-reveal>
+          <figure id="folk-tall" class="plate-wrap folk-gallery__tall">
             <div class="plate plate--inset">
               <img src="./images/folklore-doorway.jpg" alt="Looking back beside a leaded stained-glass rose doorway" decoding="async">
             </div>
             <figcaption>doorway</figcaption>
           </figure>
 
-          <div class="folk-gallery__stack">
+          <div id="folk-stack" class="folk-gallery__stack">
             <figure class="plate-wrap">
               <div class="plate plate--darkroom">
                 <img src="./images/folklore-shingles.jpg" alt="Quiet monochrome portrait against dark cedar shingles" decoding="async">
@@ -116,25 +116,25 @@
 
         <!-- The Teenage Love Triangle — three-column annotation -->
         <div class="triangle-block">
-          <div class="section-label">
+          <div class="section-label" data-reveal>
             <h3>the teenage love triangle</h3>
             <span>02 · 08 · 14</span>
           </div>
 
           <div class="triangle-grid">
-            <article class="triangle-card">
+            <article class="triangle-card" data-reveal>
               <span class="triangle-card__num">02</span>
               <h4>cardigan</h4>
               <p class="slot-copy">[A quick note on how this song lands for you — memory, hindsight, or a specific bridge moment.]</p>
             </article>
 
-            <article class="triangle-card">
+            <article class="triangle-card" data-reveal data-reveal-delay="1">
               <span class="triangle-card__num">08</span>
               <h4>august</h4>
               <p class="slot-copy">[What makes august feel like fading sunlight and salt air — the one that stays in your head.]</p>
             </article>
 
-            <article class="triangle-card">
+            <article class="triangle-card" data-reveal data-reveal-delay="2">
               <span class="triangle-card__num">14</span>
               <h4>betty</h4>
               <p class="slot-copy">[That harmonica opening, the key change, or whether you ever actually forgave James.]</p>
@@ -146,12 +146,11 @@
     </section>
 
     <!-- ================================================================
-         SCROLL TRANSITION I — B&W TO COLOR (PHOTOGRAPHIC DISSOLVE)
+         SCROLL TRANSITION I — THE BRAID DEVELOPS FROM B&W TO COLOR
          ================================================================ -->
     <div id="season-gate" class="season-gate" aria-hidden="true">
       <div class="season-gate__sticky">
-        <img id="season-img-folk" class="season-photo season-photo--folk" src="./images/folklore-woods.jpg" alt="" decoding="async">
-        <img id="season-img-ever" class="season-photo season-photo--ever" src="./images/evermore-trunk.jpg" alt="" decoding="async">
+        <img id="season-braid" class="season-braid" src="./images/evermore-braid.jpg" alt="" decoding="async">
         <div class="season-gate__scrim"></div>
 
         <div id="season-text" class="season-gate__text">
@@ -167,7 +166,7 @@
     <section id="evermore" class="act-evermore">
       <div class="act-inner">
 
-        <header class="era-head era-head--warm">
+        <header class="era-head era-head--warm" data-reveal>
           <div class="era-head__main">
             <span class="era-head__num">Side II</span>
             <h2>evermore</h2>
@@ -178,44 +177,37 @@
           </div>
         </header>
 
-        <!-- Iconic braid + warm plaid opening spread -->
-        <div class="ever-spread">
-          <div class="prose prose--parchment">
+        <!-- Clean editorial opener (braid already had its full-bleed moment) -->
+        <div class="ever-intro">
+          <div class="prose prose--parchment" data-reveal>
             <span class="slot-note">evermore — opening note (placeholder)</span>
             <p>[How does evermore feel different from folklore to you? Warmer, stranger, sharper around the edges, a little more willing to let a story turn dark or stay unresolved?]</p>
             <p>[Write about the December 2020 surprise, or why evermore ended up being the record you return to when the weather turns.]</p>
-
-            <blockquote class="pull-quote pull-quote--warm">
-              “[Drop a favorite line from evermore, or your own sentence comparing the two sisters.]”
-            </blockquote>
           </div>
 
-          <figure class="plate-wrap ever-spread__cover">
-            <div class="plate plate--darkroom-warm">
-              <img src="./images/evermore-braid.jpg" alt="Back-of-head braid above a burnt-orange and charcoal plaid wool coat" decoding="async">
-            </div>
-            <figcaption>Beth Garrabrant</figcaption>
-          </figure>
+          <blockquote class="pull-quote pull-quote--warm ever-intro__quote" data-reveal data-reveal-delay="1">
+            “[Drop a favorite line from evermore, or your own sentence comparing the two sisters.]”
+          </blockquote>
         </div>
 
-        <!-- Full-bleed autumn woods frame -->
-        <figure class="plate-wrap ever-wide">
+        <!-- Full-bleed autumn woods frame with gentle scroll drift -->
+        <figure class="plate-wrap ever-wide" data-reveal>
           <div class="plate plate--darkroom-warm plate--wide-crop">
-            <img src="./images/evermore-trunk.jpg" alt="Standing on a mossy fallen tree trunk in bare late-autumn woods" decoding="async">
+            <img id="ever-trunk-img" src="./images/evermore-trunk.jpg" alt="Standing on a mossy fallen tree trunk in bare late-autumn woods" decoding="async">
           </div>
-          <figcaption>november 2020</figcaption>
+          <figcaption>november 2020 · Beth Garrabrant</figcaption>
         </figure>
 
         <!-- Profile + essay second half -->
         <div class="ever-duet">
-          <figure class="plate-wrap">
+          <figure class="plate-wrap" data-reveal>
             <div class="plate plate--darkroom-warm">
               <img src="./images/evermore-profile.jpg" alt="Side profile in a dry golden meadow wearing a forest-green turtleneck and plaid coat" decoding="async">
             </div>
             <figcaption>dry meadow</figcaption>
           </figure>
 
-          <div class="prose prose--parchment">
+          <div class="prose prose--parchment" data-reveal data-reveal-delay="1">
             <span class="slot-note">favorite cuts &amp; storytelling (placeholder)</span>
             <h3>[Optional subhead: the songs that hit harder now]</h3>
             <p>[Talk about the tracks that grew on you over time — “ivy,” “cowboy like me,” “tolerate it,” “champagne problems,” “marjorie,” “right where you left me,” or whichever ones live rent-free in your head.]</p>
@@ -252,13 +244,14 @@
     <section id="tracklist" class="act-sleeve">
       <div class="act-inner">
 
-        <header class="sleeve-head">
+        <header class="sleeve-head" data-reveal>
           <div>
             <h2>the liner notes</h2>
-            <p class="sleeve-head__sub">filter by thread to highlight connected tracks across both records.</p>
+            <p class="sleeve-head__sub">select a thread — or tap any echoed track to see its twin across the records.</p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter tracklist threads">
             <button type="button" class="filter-btn is-active" data-filter="all">all</button>
+            <button type="button" class="filter-btn" data-filter="mirrors">mirrors</button>
             <button type="button" class="filter-btn" data-filter="triangle">triangle</button>
             <button type="button" class="filter-btn" data-filter="duets">duets</button>
             <button type="button" class="filter-btn" data-filter="bonus">bonus / deluxe</button>
@@ -266,7 +259,9 @@
           </div>
         </header>
 
-        <div class="dual-tracklist">
+        <p id="mirror-note" class="mirror-note" aria-live="polite"></p>
+
+        <div class="dual-tracklist" data-reveal>
 
           <!-- folklore column -->
           <div class="album-col album-col--folk">
@@ -276,22 +271,22 @@
             </div>
             <ol class="track-list">
               <li class="track-row" data-tags="favorites"><span class="t-num">01</span><span class="t-title">the 1</span><span class="t-dur">3:30</span></li>
-              <li class="track-row" data-tags="triangle favorites"><span class="t-num">02</span><span class="t-title">cardigan</span><span class="t-dur">3:59</span></li>
-              <li class="track-row" data-tags=""><span class="t-num">03</span><span class="t-title">the last great american dynasty</span><span class="t-dur">3:50</span></li>
-              <li class="track-row" data-tags="duets favorites"><span class="t-num">04</span><span class="t-title">exile <em>(feat. bon iver)</em></span><span class="t-dur">4:45</span></li>
+              <li class="track-row" data-tags="triangle favorites mirrors" data-pair="cord" data-mirror="cardigan ↔ willow · the piano bench opens straight into the golden cord."><span class="t-num">02</span><span class="t-title">cardigan</span><span class="t-dur">3:59</span></li>
+              <li class="track-row" data-tags="mirrors" data-pair="legend" data-mirror="the last great american dynasty ↔ dorothea · telling someone else’s legend from the outside."><span class="t-num">03</span><span class="t-title">the last great american dynasty</span><span class="t-dur">3:50</span></li>
+              <li class="track-row" data-tags="duets favorites mirrors" data-pair="vernon" data-mirror="exile ↔ evermore · both duets with justin vernon — ending where the silence breaks."><span class="t-num">04</span><span class="t-title">exile <em>(feat. bon iver)</em></span><span class="t-dur">4:45</span></li>
               <li class="track-row" data-tags=""><span class="t-num">05</span><span class="t-title">my tears ricochet</span><span class="t-dur">4:15</span></li>
               <li class="track-row" data-tags=""><span class="t-num">06</span><span class="t-title">mirrorball</span><span class="t-dur">3:28</span></li>
               <li class="track-row" data-tags=""><span class="t-num">07</span><span class="t-title">seven</span><span class="t-dur">3:28</span></li>
-              <li class="track-row" data-tags="triangle favorites"><span class="t-num">08</span><span class="t-title">august</span><span class="t-dur">4:21</span></li>
+              <li class="track-row" data-tags="triangle favorites mirrors" data-pair="season" data-mirror="august ↔ ’tis the damn season · borrowing someone for a season before they leave town."><span class="t-num">08</span><span class="t-title">august</span><span class="t-dur">4:21</span></li>
               <li class="track-row" data-tags=""><span class="t-num">09</span><span class="t-title">this is me trying</span><span class="t-dur">3:15</span></li>
               <li class="track-row" data-tags=""><span class="t-num">10</span><span class="t-title">illicit affairs</span><span class="t-dur">3:10</span></li>
-              <li class="track-row" data-tags=""><span class="t-num">11</span><span class="t-title">invisible string</span><span class="t-dur">4:12</span></li>
-              <li class="track-row" data-tags=""><span class="t-num">12</span><span class="t-title">mad woman</span><span class="t-dur">3:57</span></li>
+              <li class="track-row" data-tags="mirrors" data-pair="detours" data-mirror="invisible string ↔ long story short · looking back once the detours finally make sense."><span class="t-num">11</span><span class="t-title">invisible string</span><span class="t-dur">4:12</span></li>
+              <li class="track-row" data-tags="mirrors" data-pair="fury" data-mirror="mad woman ↔ no body, no crime · quiet fury turned into a crime story."><span class="t-num">12</span><span class="t-title">mad woman</span><span class="t-dur">3:57</span></li>
               <li class="track-row" data-tags=""><span class="t-num">13</span><span class="t-title">epiphany</span><span class="t-dur">4:49</span></li>
               <li class="track-row" data-tags="triangle"><span class="t-num">14</span><span class="t-title">betty</span><span class="t-dur">4:54</span></li>
               <li class="track-row" data-tags=""><span class="t-num">15</span><span class="t-title">peace</span><span class="t-dur">3:54</span></li>
-              <li class="track-row" data-tags=""><span class="t-num">16</span><span class="t-title">hoax</span><span class="t-dur">3:40</span></li>
-              <li class="track-row track-row--bonus" data-tags="bonus favorites"><span class="t-num">17</span><span class="t-title">the lakes <em>(bonus)</em></span><span class="t-dur">3:31</span></li>
+              <li class="track-row" data-tags="mirrors" data-pair="ending" data-mirror="hoax ↔ it’s time to go · closing out by choosing to stay vs. walking out the door."><span class="t-num">16</span><span class="t-title">hoax</span><span class="t-dur">3:40</span></li>
+              <li class="track-row track-row--bonus" data-tags="bonus favorites mirrors" data-pair="frozen" data-mirror="the lakes ↔ right where you left me · refusing to leave a moment behind."><span class="t-num">17</span><span class="t-title">the lakes <em>(bonus)</em></span><span class="t-dur">3:31</span></li>
             </ol>
           </div>
 
@@ -302,23 +297,23 @@
               <span>dec 11, 2020 · 60:38</span>
             </div>
             <ol class="track-list">
-              <li class="track-row" data-tags="favorites"><span class="t-num">01</span><span class="t-title">willow</span><span class="t-dur">3:34</span></li>
+              <li class="track-row" data-tags="favorites mirrors" data-pair="cord" data-mirror="cardigan ↔ willow · the piano bench opens straight into the golden cord."><span class="t-num">01</span><span class="t-title">willow</span><span class="t-dur">3:34</span></li>
               <li class="track-row" data-tags="favorites"><span class="t-num">02</span><span class="t-title">champagne problems</span><span class="t-dur">4:04</span></li>
               <li class="track-row" data-tags=""><span class="t-num">03</span><span class="t-title">gold rush</span><span class="t-dur">3:05</span></li>
-              <li class="track-row" data-tags=""><span class="t-num">04</span><span class="t-title">’tis the damn season</span><span class="t-dur">3:49</span></li>
+              <li class="track-row" data-tags="mirrors" data-pair="season" data-mirror="august ↔ ’tis the damn season · borrowing someone for a season before they leave town."><span class="t-num">04</span><span class="t-title">’tis the damn season</span><span class="t-dur">3:49</span></li>
               <li class="track-row" data-tags=""><span class="t-num">05</span><span class="t-title">tolerate it</span><span class="t-dur">4:05</span></li>
-              <li class="track-row" data-tags="duets"><span class="t-num">06</span><span class="t-title">no body, no crime <em>(feat. haim)</em></span><span class="t-dur">3:35</span></li>
+              <li class="track-row" data-tags="duets mirrors" data-pair="fury" data-mirror="mad woman ↔ no body, no crime · quiet fury turned into a crime story."><span class="t-num">06</span><span class="t-title">no body, no crime <em>(feat. haim)</em></span><span class="t-dur">3:35</span></li>
               <li class="track-row" data-tags=""><span class="t-num">07</span><span class="t-title">happiness</span><span class="t-dur">5:15</span></li>
-              <li class="track-row" data-tags=""><span class="t-num">08</span><span class="t-title">dorothea</span><span class="t-dur">3:45</span></li>
+              <li class="track-row" data-tags="mirrors" data-pair="legend" data-mirror="the last great american dynasty ↔ dorothea · telling someone else’s legend from the outside."><span class="t-num">08</span><span class="t-title">dorothea</span><span class="t-dur">3:45</span></li>
               <li class="track-row" data-tags="duets"><span class="t-num">09</span><span class="t-title">coney island <em>(feat. the national)</em></span><span class="t-dur">4:35</span></li>
               <li class="track-row" data-tags="favorites"><span class="t-num">10</span><span class="t-title">ivy</span><span class="t-dur">4:20</span></li>
               <li class="track-row" data-tags="favorites"><span class="t-num">11</span><span class="t-title">cowboy like me</span><span class="t-dur">4:35</span></li>
-              <li class="track-row" data-tags=""><span class="t-num">12</span><span class="t-title">long story short</span><span class="t-dur">3:35</span></li>
+              <li class="track-row" data-tags="mirrors" data-pair="detours" data-mirror="invisible string ↔ long story short · looking back once the detours finally make sense."><span class="t-num">12</span><span class="t-title">long story short</span><span class="t-dur">3:35</span></li>
               <li class="track-row" data-tags=""><span class="t-num">13</span><span class="t-title">marjorie</span><span class="t-dur">4:17</span></li>
               <li class="track-row" data-tags=""><span class="t-num">14</span><span class="t-title">closure</span><span class="t-dur">3:00</span></li>
-              <li class="track-row" data-tags="duets favorites"><span class="t-num">15</span><span class="t-title">evermore <em>(feat. bon iver)</em></span><span class="t-dur">5:04</span></li>
-              <li class="track-row track-row--bonus" data-tags="bonus favorites"><span class="t-num">16</span><span class="t-title">right where you left me <em>(deluxe)</em></span><span class="t-dur">4:05</span></li>
-              <li class="track-row track-row--bonus" data-tags="bonus"><span class="t-num">17</span><span class="t-title">it’s time to go <em>(deluxe)</em></span><span class="t-dur">4:14</span></li>
+              <li class="track-row" data-tags="duets favorites mirrors" data-pair="vernon" data-mirror="exile ↔ evermore · both duets with justin vernon — ending where the silence breaks."><span class="t-num">15</span><span class="t-title">evermore <em>(feat. bon iver)</em></span><span class="t-dur">5:04</span></li>
+              <li class="track-row track-row--bonus" data-tags="bonus favorites mirrors" data-pair="frozen" data-mirror="the lakes ↔ right where you left me · refusing to leave a moment behind."><span class="t-num">16</span><span class="t-title">right where you left me <em>(deluxe)</em></span><span class="t-dur">4:05</span></li>
+              <li class="track-row track-row--bonus" data-tags="bonus mirrors" data-pair="ending" data-mirror="hoax ↔ it’s time to go · closing out by choosing to stay vs. walking out the door."><span class="t-num">17</span><span class="t-title">it’s time to go <em>(deluxe)</em></span><span class="t-dur">4:14</span></li>
             </ol>
           </div>
 
@@ -352,14 +347,14 @@
     </section>
 
     <!-- ================================================================
-         EPILOGUE — QUIET RETURN
+         EPILOGUE — QUIET RETURN (UNIQUE VINTAGE WALLPAPER PORTRAIT)
          ================================================================ -->
     <section id="close" class="epilogue">
-      <div class="epilogue__frame">
-        <img src="./images/folklore-mist.jpg" alt="Silhouette in a misty field looking up" decoding="async">
+      <div class="epilogue__frame" data-reveal>
+        <img src="./images/evermore-wallpaper.jpg" alt="Portrait in a black turtleneck resting chin on hand before vintage floral wallpaper" decoding="async">
       </div>
 
-      <p class="epilogue__close">[One closing line — what you keep coming back to when you put either record on.]</p>
+      <p class="epilogue__close" data-reveal data-reveal-delay="1">[One closing line — what you keep coming back to when you put either record on.]</p>
 
       <a class="epilogue__return" href="../../index.html">
         <svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true">
@@ -371,6 +366,6 @@
 
   </main>
 
-  <script src="./story.js?v=20261223j"></script>
+  <script src="./story.js?v=20261223l"></script>
 </body>
 </html>

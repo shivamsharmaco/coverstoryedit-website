@@ -14,12 +14,29 @@
   const prologue = document.getElementById("prologue");
 
   /* ------------------------------------------------------------------------
-     2. Season Gate — Clean Photographic B&W -> Color Dissolve
+     2. Season Gate — The Braid Blooms from B&W to Burnt-Orange Color
      ------------------------------------------------------------------------ */
   const seasonGate = document.getElementById("season-gate");
-  const seasonImgFolk = document.getElementById("season-img-folk");
-  const seasonImgEver = document.getElementById("season-img-ever");
+  const seasonBraid = document.getElementById("season-braid");
   const seasonText = document.getElementById("season-text");
+
+  /* Photobook depth & chapter indicator refs */
+  const folkGallery = document.getElementById("folk-gallery");
+  const folkTall = document.getElementById("folk-tall");
+  const folkStack = document.getElementById("folk-stack");
+  const everTrunkImg = document.getElementById("ever-trunk-img");
+  const storyChapter = document.getElementById("story-chapter");
+  const chapterSections = [
+    { id: "prologue", label: "Music · 2020" },
+    { id: "folklore", label: "folklore · jul 2020" },
+    { id: "season-gate", label: "december 11, 2020" },
+    { id: "evermore", label: "evermore · dec 2020" },
+    { id: "winter-gate", label: "willow · winter" },
+    { id: "tracklist", label: "liner notes · 2020" },
+    { id: "close", label: "Music · 2020" },
+  ]
+    .map((c) => ({ ...c, el: document.getElementById(c.id) }))
+    .filter((c) => c.el);
 
   /* ------------------------------------------------------------------------
      3. Winter Gate — Clean Snowfall over Willow Woods
@@ -214,12 +231,12 @@
       pushPt(vpW * 0.42, r.top + r.h * 0.82);
     }
 
-    // Act II: evermore braid cover
-    const everCover = document.querySelector(".ever-spread__cover .plate");
-    if (everCover) {
-      const r = absRect(everCover);
-      pushPt(r.left - (mobile ? -18 : 24), r.cy - 40);
-      register(everCover, { radius: 220, dx: 6, dy: -4, rot: 0.7 });
+    // Act II: evermore opener pull-quote
+    const everQuote = document.querySelector(".ever-intro__quote");
+    if (everQuote) {
+      const r = absRect(everQuote);
+      pushPt(r.left + (mobile ? 8 : -16), r.cy);
+      register(everQuote, { radius: 210, dx: 5, dy: -3 });
     }
 
     // Full-width mossy trunk photo
@@ -231,18 +248,21 @@
       pushPt(r.right - (mobile ? 22 : 80), r.bottom - 34);
     }
 
-    // Profile plate + Long Pond Studio margin note
+    // Profile plate + Long Pond Studio margin note — keep thread inside the clean gutter
     const everProfile = document.querySelector(".ever-duet .plate");
-    if (everProfile) {
-      const r = absRect(everProfile);
-      pushPt(r.right + (mobile ? -18 : 26), r.cy);
-      register(everProfile, { radius: 210, dx: -5, dy: -3, rot: -0.75 });
-    }
+    const everDuetProse = document.querySelector(".ever-duet .prose");
     const marginNote = document.querySelector(".margin-note");
-    if (marginNote) {
-      const r = absRect(marginNote);
-      pushPt(r.left + (mobile ? 12 : -14), r.cy);
-      register(marginNote, { radius: 190, dx: 6, dy: -3 });
+    if (everProfile && everDuetProse) {
+      const rp = absRect(everProfile);
+      const rt = absRect(everDuetProse);
+      const gutterX = mobile ? vpW - sidePad : (rp.right + rt.left) * 0.5;
+      pushPt(gutterX, rp.top + 36);
+      register(everProfile, { radius: 210, dx: -5, dy: -3, rot: -0.75 });
+      if (marginNote) {
+        const rm = absRect(marginNote);
+        pushPt(gutterX, rm.cy);
+        register(marginNote, { radius: 190, dx: 5, dy: -2 });
+      }
     }
 
     // Winter woods gate — smooth diagonal glide through falling snow
@@ -416,24 +436,51 @@
       mistImg.style.transform = `scale(${(1.08 + p * 0.06).toFixed(4)}) translateY(${(p * 32).toFixed(1)}px)`;
     }
 
+    // Counter-parallax inside folklore gallery (outer figure vs stack — zero clash with string-reactive inner .plate)
+    if (folkGallery && folkTall && folkStack && !prefersReduced && vpW > 920) {
+      const r = folkGallery.getBoundingClientRect();
+      if (r.bottom > -120 && r.top < vh + 120) {
+        const gp = clamp((vh - r.top) / (vh + r.height));
+        const offset = (gp - 0.5) * 44;
+        folkTall.style.transform = `translate3d(0, ${(-offset).toFixed(1)}px, 0)`;
+        folkStack.style.transform = `translate3d(0, ${(offset * 0.65).toFixed(1)}px, 0)`;
+      }
+    } else if (folkTall && folkStack) {
+      folkTall.style.transform = "";
+      folkStack.style.transform = "";
+    }
+
+    // Season gate: single iconic braid blooming from folklore B&W to evermore color
     if (seasonGate) {
       const p = gateProgress(seasonGate);
-      const cross = easeOutCubic(clamp((p - 0.12) / 0.6));
+      const bloom = easeOutCubic(clamp((p - 0.08) / 0.64));
 
-      if (seasonImgEver) seasonImgEver.style.opacity = cross.toFixed(3);
-      if (seasonImgFolk) seasonImgFolk.style.opacity = (1 - cross * 0.88).toFixed(3);
-
-      if (!prefersReduced) {
-        if (seasonImgFolk) seasonImgFolk.style.transform = `scale(${(1.02 + p * 0.05).toFixed(4)})`;
-        if (seasonImgEver) seasonImgEver.style.transform = `scale(${(1.06 - cross * 0.04).toFixed(4)})`;
+      if (seasonBraid) {
+        const gray = (1 - bloom).toFixed(3);
+        const sat = lerp(1, 1.12, bloom).toFixed(3);
+        const bri = lerp(0.76, 0.84, bloom).toFixed(3);
+        const con = lerp(1.06, 1.03, bloom).toFixed(3);
+        seasonBraid.style.filter = `grayscale(${gray}) saturate(${sat}) contrast(${con}) brightness(${bri})`;
+        if (!prefersReduced) {
+          seasonBraid.style.transform = `scale(${lerp(1.05, 1.12, p).toFixed(4)})`;
+        }
       }
 
-      const textIn = clamp((p - 0.22) / 0.28);
-      const textOut = 1 - clamp((p - 0.78) / 0.22);
+      const textIn = clamp((p - 0.24) / 0.26);
+      const textOut = 1 - clamp((p - 0.82) / 0.18);
       const vis = prefersReduced ? 1 : Math.min(textIn, textOut);
       if (seasonText) {
         seasonText.style.opacity = vis.toFixed(3);
         seasonText.style.transform = `translateY(${((1 - textIn) * 18).toFixed(1)}px)`;
+      }
+    }
+
+    // Subtle cinema drift on wide mossy November trunk frame
+    if (everTrunkImg && !prefersReduced) {
+      const r = everTrunkImg.parentElement.getBoundingClientRect();
+      if (r.bottom > -80 && r.top < vh + 80) {
+        const tp = clamp((vh - r.top) / (vh + r.height));
+        everTrunkImg.style.transform = `scale(${lerp(1.08, 1.01, tp).toFixed(4)}) translateY(${lerp(-14, 14, tp).toFixed(1)}px)`;
       }
     }
 
@@ -450,6 +497,20 @@
       if (winterTitle) {
         winterTitle.style.opacity = vis.toFixed(3);
         winterTitle.style.transform = `translateY(${((1 - tIn) * 16).toFixed(1)}px)`;
+      }
+    }
+
+    // Quiet top-right chapter whisper synced to scroll position
+    if (storyChapter && chapterSections.length) {
+      const probeY = vh * 0.36;
+      let currentLabel = chapterSections[0].label;
+      for (const ch of chapterSections) {
+        if (ch.el.getBoundingClientRect().top <= probeY) {
+          currentLabel = ch.label;
+        }
+      }
+      if (storyChapter.textContent !== currentLabel) {
+        storyChapter.textContent = currentLabel;
       }
     }
   }
@@ -739,14 +800,48 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Tracklist Thread Filter
+     5. Photobook Scroll Reveals (progressive enhancement)
+     ------------------------------------------------------------------------ */
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  if (revealEls.length && "IntersectionObserver" in window && !prefersReduced) {
+    document.documentElement.classList.add("has-reveal");
+    const revealObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            revealObs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+    revealEls.forEach((el) => revealObs.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Tracklist Thread Filter & Interactive Sister-Record Mirrors
      ------------------------------------------------------------------------ */
   const filterBtns = document.querySelectorAll(".filter-btn");
   const trackRows = document.querySelectorAll(".track-row");
+  const mirrorNote = document.getElementById("mirror-note");
+  let lockedPair = null;
+
+  function showPair(pairId, noteText) {
+    trackRows.forEach((row) => {
+      row.classList.toggle("is-pair-active", Boolean(pairId) && row.dataset.pair === pairId);
+    });
+    if (mirrorNote) {
+      mirrorNote.textContent = noteText || "";
+      mirrorNote.classList.toggle("is-visible", Boolean(noteText));
+    }
+  }
 
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.filter || "all";
+      lockedPair = null;
+      showPair(null, "");
       filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
 
       trackRows.forEach((row) => {
@@ -759,6 +854,33 @@
         row.classList.toggle("is-highlighted", match);
         row.classList.toggle("is-dimmed", !match);
       });
+
+      if (target === "mirrors" && mirrorNote) {
+        mirrorNote.textContent = "tap or hover any marked pair to see why they answer each other.";
+        mirrorNote.classList.add("is-visible");
+      }
+    });
+  });
+
+  trackRows.forEach((row) => {
+    const pairId = row.dataset.pair;
+    if (!pairId) return;
+    const noteText = row.dataset.mirror || "";
+
+    row.addEventListener("mouseenter", () => {
+      if (!lockedPair) showPair(pairId, noteText);
+    });
+    row.addEventListener("mouseleave", () => {
+      if (!lockedPair) showPair(null, "");
+    });
+    row.addEventListener("click", () => {
+      if (lockedPair === pairId) {
+        lockedPair = null;
+        showPair(null, "");
+      } else {
+        lockedPair = pairId;
+        showPair(pairId, noteText);
+      }
     });
   });
 
