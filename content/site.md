@@ -1,7 +1,7 @@
 ---
 editionLabel: Edition 2027
 descriptor: Films, records, books and whatever else is on my mind.
-coverStorySlug: fallen-angels-1995
+coverStorySlug: dune-part-three
 aboutTitle: Cover Story Edit
 currently:
   watching:

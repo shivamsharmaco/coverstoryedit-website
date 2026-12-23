@@ -11,7 +11,7 @@ year: "2026"
 date: "2026-12-22"
 cover: "content/images/dune-part-three-cover.png"
 orbitCover: "content/images/dune-part-three-cover.png"
-heroImage: "content/images/dune-part-three-cover.png"
+heroImage: "content/images/dune-part-three-hero.jpg"
 storyUrl: "stories/dune-part-three/"
 ---
 
