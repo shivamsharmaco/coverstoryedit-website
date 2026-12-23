@@ -152,16 +152,11 @@
       pts.push({ x: clampedX, y: clampedY });
     };
 
-    // Start gently above the prologue & loop softly past the "&"
-    pushPt(vpW * 0.52, Math.max(32, vpH * 0.08));
-    const amp = document.querySelector(".prologue__amp");
-    if (amp) {
-      const r = absRect(amp);
-      pushPt(r.cx + (mobile ? 18 : 26), r.top - 52);
-      pushPt(r.cx, r.cy);
-      register(amp, { radius: 135, dy: -3, rot: -6, scale: 1.12 });
-    }
-    pushPt(vpW * (mobile ? 0.86 : 0.78), vpH * 0.82);
+    // Start cleanly below the prologue title screen so the opening stays pure
+    const prologueEl = document.getElementById("prologue");
+    const startY = prologueEl ? absRect(prologueEl).bottom + 6 : vpH + 6;
+    pushPt(vpW * 0.5, startY);
+    pushPt(vpW * (mobile ? 0.84 : 0.76), startY + 110);
 
     // Act I: folklore woods plate — brush along its right corner
     const folkPlate = document.querySelector(".folk-spread .plate");
@@ -477,7 +472,13 @@
 
     stringCtx.clearRect(0, 0, vpW, vpH);
 
-    const visStart = scrollY - 120;
+    const startDocY = splineSamples[0].y;
+    if (smoothTipDocY <= startDocY + 2) {
+      sparks.length = 0;
+      return;
+    }
+
+    const visStart = Math.max(startDocY, scrollY - 120);
     const visEnd = Math.min(scrollY + vpH + 120, smoothTipDocY);
 
     // Collect visible spline vertices with gentle pointer bow
