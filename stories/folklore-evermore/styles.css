@@ -1104,6 +1104,59 @@ button:focus-visible {
   pointer-events: none;
 }
 
+/* Gentle physical interactions when the golden string brushes past elements */
+.string-reactive {
+  transition:
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.prologue__amp.is-string-lit {
+  color: #f6d07a;
+  opacity: 1;
+  text-shadow: 0 0 22px rgba(246, 208, 122, 0.65);
+}
+
+.triangle-card.is-string-lit {
+  border-top-color: #c98a2c;
+  box-shadow: 0 -2px 18px -6px rgba(212, 146, 44, 0.45);
+}
+
+.triangle-card.is-string-lit h4 {
+  color: #7c4c12;
+}
+
+.plate.is-string-lit {
+  box-shadow: 0 18px 46px -14px rgba(216, 152, 46, 0.38);
+}
+
+.margin-note.is-string-lit {
+  border-left-color: #f0be6a;
+  background: rgba(240, 190, 106, 0.085);
+}
+
+.swatch.string-reactive {
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.swatch.is-string-lit {
+  border-color: rgba(246, 208, 122, 0.85);
+  box-shadow: 0 8px 18px -6px rgba(240, 190, 106, 0.52);
+}
+
+.epilogue__return.is-string-lit {
+  border-color: rgba(246, 208, 122, 0.78);
+  box-shadow: 0 0 26px -4px rgba(240, 190, 106, 0.38);
+  color: #f9ebc6;
+}
+
 .winter-gate {
   height: 170svh;
 }
