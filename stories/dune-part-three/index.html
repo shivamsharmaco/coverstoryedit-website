@@ -153,11 +153,10 @@
       </div>
     </section>
 
-    <!-- Transition I: Solar Eclipse Totality -->
+    <!-- Transition I: High-DPI Procedural Total Solar Eclipse -->
     <div id="eclipse-gate" class="eclipse-gate" aria-hidden="true">
       <div class="eclipse-gate__sticky">
-        <img id="eclipse-gate-photo" class="eclipse-gate__photo" src="./images/frames/solar-eclipse-pure.jpg" alt="">
-        <div id="eclipse-gate-moon" class="eclipse-gate__moon"></div>
+        <canvas id="eclipse-canvas" class="eclipse-canvas"></canvas>
         <div id="eclipse-gate-title" class="eclipse-gate__title">
           <h2>From Heir to Emperor</h2>
           <span class="eclipse-gate__years">2021 · 2024 · 2026</span>
@@ -269,6 +268,9 @@
 
         <!-- Searing white-out wash -->
         <div id="sb-whiteout" class="sb-whiteout"></div>
+
+        <!-- Continuous warm sunlight glaze bridging white-out -> ivory cream -->
+        <div id="sb-warm-wash" class="sb-warm-wash"></div>
 
         <!-- Soft return into Arrakeen daylight -->
         <div id="sb-daylight" class="sb-daylight">
