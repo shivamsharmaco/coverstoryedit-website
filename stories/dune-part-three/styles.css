@@ -268,13 +268,13 @@ button:focus-visible {
 
 /* ==========================================================================
    TRANSITION 0 — GUILD HEIGHLINER (Prologue -> Act I)
-   Colossal matte orbital cylinder framing sunlit Arrakis inside its bore,
-   with tiny monolithic dropships falling silently downward as you push through
+   Real 2000x828 Heighliner photograph + live pinpoint fleet streaming out
+   of the dark mouth into Arrakis's atmosphere, dissolving into Act I ember
    ========================================================================== */
 .heighliner-gate {
   position: relative;
-  height: 230vh;
-  background: linear-gradient(180deg, #030202 0%, #030202 72%, var(--ember-deep) 100%);
+  height: 240vh;
+  background: linear-gradient(180deg, #030202 0%, #030202 68%, var(--ember-deep) 100%);
 }
 
 .heighliner-gate__sticky {
@@ -288,18 +288,60 @@ button:focus-visible {
   background: #030202;
 }
 
+.heighliner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 48% 50%;
+  transform: scale(1.0);
+  transform-origin: 48% 48%;
+  will-change: transform, filter, opacity;
+  z-index: 1;
+}
+
 .heighliner-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
+}
+
+.heighliner-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #030202 0%,
+    rgba(3, 2, 2, 0.36) 14%,
+    rgba(3, 2, 2, 0) 32%,
+    rgba(3, 2, 2, 0) 76%,
+    rgba(16, 6, 3, 0.65) 100%
+  );
+}
+
+.heighliner-ember {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(70, 19, 3, 0.96) 0%,
+    var(--ember-deep) 100%
+  );
+  opacity: 0;
+  will-change: opacity;
 }
 
 .heighliner-gate__title {
   position: relative;
-  z-index: 3;
+  z-index: 5;
   text-align: center;
   padding: 0 var(--gutter);
   opacity: 0;
@@ -310,13 +352,13 @@ button:focus-visible {
 
 .heighliner-gate__title h2 {
   font-family: var(--font-display);
-  font-size: clamp(18px, 2.6vw, 32px);
+  font-size: clamp(16px, 1.9vw, 26px);
   font-weight: 400;
-  letter-spacing: 0.34em;
-  text-indent: 0.34em;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
   text-transform: uppercase;
-  color: rgba(242, 229, 207, 0.94);
-  text-shadow: 0 2px 24px rgba(10, 4, 2, 0.8);
+  color: rgba(242, 229, 207, 0.96);
+  text-shadow: 0 2px 26px rgba(3, 2, 2, 0.95);
 }
 
 .heighliner-gate__sub {
@@ -325,7 +367,8 @@ button:focus-visible {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(16px, 1.4vw, 20px);
-  color: rgba(242, 229, 207, 0.78);
+  color: rgba(242, 229, 207, 0.84);
+  text-shadow: 0 1px 16px rgba(3, 2, 2, 0.85);
 }
 
 /* ==========================================================================

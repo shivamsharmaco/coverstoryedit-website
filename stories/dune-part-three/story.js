@@ -33,6 +33,8 @@
   var prologueCue = document.getElementById("prologue-cue");
 
   var hlGate = document.getElementById("heighliner-gate");
+  var hlImg = document.getElementById("heighliner-img");
+  var hlEmber = document.getElementById("heighliner-ember");
   var hlCanvas = document.getElementById("heighliner-canvas");
   var hCtx = hlCanvas ? hlCanvas.getContext("2d") : null;
   var hlTitle = document.getElementById("heighliner-title");
@@ -502,41 +504,30 @@
   }
 
   /* ==========================================================================
-     TRANSITION 0 — GUILD HEIGHLINER (Prologue -> Act I)
-     Colossal matte cylinder hanging in silent orbit framing sunlit Arrakis
-     inside its bore; tiny monolithic dropships silently emerge downward
-     while the camera pushes steadily straight through into Act I ember.
+     TRANSITION 0 — GUILD HEIGHLINER (Real Film Still + Live Emerging Fleet)
+     2000x828 photograph with exact object-fit:cover coordinate mapping so
+     tiny pinpoint ships stream cleanly out of the dark mouth (0.49, 0.43)
+     rightward across Arrakis as the camera drifts in toward Act I ember.
      ========================================================================== */
-  var hlStars = [];
+  var hlImgAspect = 2000 / 828;
   var hlSeed = 4099;
   function hlRand() {
     hlSeed = (hlSeed * 16807) % 2147483647;
     return (hlSeed - 1) / 2147483646;
   }
-  for (var si = 0; si < 96; si++) {
-    hlStars.push({
-      x: hlRand(),
-      y: hlRand(),
-      r: 0.35 + hlRand() * 0.72,
-      a: 0.04 + hlRand() * 0.14
+
+  // 22 ultra-tiny deterministic ships matching the real fleet scale in the photo
+  var hlShips = [];
+  for (var hi = 0; hi < 22; hi++) {
+    hlShips.push({
+      delay: -0.35 + (hi / 22) * 0.92,
+      speed: 0.72 + hlRand() * 0.56,
+      spreadY: (hlRand() - 0.5) * 0.14,
+      arcDrop: 0.08 + hlRand() * 0.11,
+      size: 0.8 + hlRand() * 1.45,
+      glint: hlRand() > 0.62 ? 0.45 + hlRand() * 0.4 : 0
     });
   }
-
-  // 12 deterministic monolithic dropships (negative delays ensure fleet is visibly dropping right from frame 0!)
-  var hlShips = [
-    { xOff: -0.05, delay: -0.26, speed: 1.0, size: 1.02, driftX: -0.02, glow: 0.45 },
-    { xOff: 0.14, delay: -0.20, speed: 0.88, size: 0.82, driftX: 0.03, glow: 0.0 },
-    { xOff: -0.21, delay: -0.15, speed: 0.78, size: 0.68, driftX: -0.04, glow: 0.0 },
-    { xOff: 0.05, delay: -0.10, speed: 1.12, size: 1.1, driftX: 0.01, glow: 0.55 },
-    { xOff: -0.12, delay: -0.04, speed: 0.84, size: 0.74, driftX: -0.02, glow: 0.2 },
-    { xOff: 0.24, delay: 0.02, speed: 0.72, size: 0.58, driftX: 0.04, glow: 0.0 },
-    { xOff: -0.01, delay: 0.08, speed: 0.98, size: 0.9, driftX: 0.0, glow: 0.35 },
-    { xOff: -0.28, delay: 0.12, speed: 0.66, size: 0.52, driftX: -0.05, glow: 0.0 },
-    { xOff: 0.17, delay: 0.17, speed: 0.94, size: 0.86, driftX: 0.02, glow: 0.0 },
-    { xOff: -0.08, delay: 0.22, speed: 1.06, size: 0.94, driftX: -0.01, glow: 0.4 },
-    { xOff: 0.08, delay: 0.28, speed: 0.76, size: 0.62, driftX: 0.02, glow: 0.0 },
-    { xOff: -0.16, delay: 0.34, speed: 0.68, size: 0.48, driftX: -0.02, glow: 0.0 }
-  ];
 
   function resizeHeighlinerCanvas() {
     if (!hlCanvas) return;
@@ -547,301 +538,103 @@
     hlCanvas.height = Math.round(hh * hdpr);
   }
 
-  function drawMonolithShip(ctx, x, y, w, h, alpha, glint) {
-    if (alpha <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(x, y);
-
-    // Sleek monolithic Atreides-scale drop vessel silhouette
-    var hwS = w * 0.5;
-    var hhS = h * 0.5;
-    ctx.beginPath();
-    ctx.moveTo(0, -hhS);
-    ctx.bezierCurveTo(hwS * 0.82, -hhS * 0.84, hwS * 1.05, hhS * 0.25, hwS * 0.52, hhS);
-    ctx.lineTo(-hwS * 0.52, hhS);
-    ctx.bezierCurveTo(-hwS * 1.05, hhS * 0.25, -hwS * 0.82, -hhS * 0.84, 0, -hhS);
-    ctx.closePath();
-
-    var hull = ctx.createLinearGradient(-hwS, 0, hwS, 0);
-    hull.addColorStop(0.0, "#2f241c");
-    hull.addColorStop(0.32, "#130e0b");
-    hull.addColorStop(1.0, "#040303");
-    ctx.fillStyle = hull;
-    ctx.fill();
-
-    // Subtle sunlit grazing edge on upper-left side (matching the Heighliner key light!)
-    ctx.strokeStyle = "rgba(232, 188, 136, 0.36)";
-    ctx.lineWidth = 0.65;
-    ctx.beginPath();
-    ctx.moveTo(-hwS * 0.14, -hhS * 0.92);
-    ctx.bezierCurveTo(-hwS * 0.86, -hhS * 0.72, -hwS * 1.0, hhS * 0.22, -hwS * 0.52, hhS * 0.92);
-    ctx.stroke();
-
-    // Restrained vertical amber slipstream glint centered cleanly on departure
-    if (glint > 0.05) {
-      var gh = h * 0.5;
-      var gg = ctx.createLinearGradient(0, -hhS, 0, -hhS - gh);
-      gg.addColorStop(0, "rgba(248, 204, 136, " + (0.38 * glint).toFixed(3) + ")");
-      gg.addColorStop(0.42, "rgba(196, 92, 26, " + (0.14 * glint).toFixed(3) + ")");
-      gg.addColorStop(1, "rgba(196, 92, 26, 0)");
-      ctx.fillStyle = gg;
-      ctx.fillRect(-w * 0.14, -hhS - gh, w * 0.28, gh);
+  function mapPhotoToScreen(nx, ny, zoom) {
+    var drawW;
+    var drawH;
+    var offX;
+    var offY;
+    if (hw / hh < hlImgAspect) {
+      drawH = hh;
+      drawW = hh * hlImgAspect;
+      offX = (hw - drawW) * 0.48; // matches object-position: 48% 50%
+      offY = 0;
+    } else {
+      drawW = hw;
+      drawH = hw / hlImgAspect;
+      offX = 0;
+      offY = (hh - drawH) * 0.5;
     }
-
-    ctx.restore();
+    var baseX = offX + nx * drawW;
+    var baseY = offY + ny * drawH;
+    var ox = hw * 0.48;
+    var oy = hh * 0.48;
+    return {
+      x: ox + (baseX - ox) * zoom,
+      y: oy + (baseY - oy) * zoom
+    };
   }
 
-  function drawHeighliner(progress) {
+  function drawHeighliner(progress, enterFade) {
+    var alpha = typeof enterFade === "number" ? enterFade : 1;
+    var zoom = 1.0 + smoothstep(0.0, 0.6, progress) * 0.15 + Math.pow(smoothstep(0.55, 1.0, progress), 1.9) * 0.46;
+    var ember = smoothstep(0.68, 0.98, progress);
+
+    if (hlImg) {
+      hlImg.style.opacity = alpha.toFixed(3);
+      hlImg.style.transform = "scale(" + zoom.toFixed(4) + ")";
+      var warmSepia = smoothstep(0.42, 0.92, progress) * 0.28;
+      var bright = 0.96 - smoothstep(0.72, 1.0, progress) * 0.28;
+      hlImg.style.filter =
+        "sepia(" + warmSepia.toFixed(3) + ") brightness(" + bright.toFixed(3) + ")";
+    }
+
+    if (hlEmber) {
+      hlEmber.style.opacity = ember.toFixed(3);
+    }
+
     if (!hCtx || hw === 0 || hh === 0) return;
     hCtx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
     hCtx.clearRect(0, 0, hw, hh);
 
-    // Gentle approach into the mouth, then exponential push straight through into Act I ember
-    var approach = 0.94 + smoothstep(0.0, 0.62, progress) * 0.28;
-    var dive = Math.pow(smoothstep(0.56, 1.0, progress), 2.35) * 5.2;
-    var scale = approach + dive;
+    var fleetFade = alpha * (1 - smoothstep(0.68, 0.92, progress));
+    if (fleetFade <= 0.01) return;
 
-    // Three-quarter monumental horizontal cigar-cylinder geometry (NOT a flat vertical donut!)
-    var baseH = Math.min(hw * 0.22, hh * 0.24);
-    var mouthCX = hw * 0.5 + (1 - smoothstep(0.55, 0.96, progress)) * (baseH * 0.14);
-    var mouthCY = hh * 0.44;
-    var outerRY = baseH * scale;
-    var outerRX = outerRY * 0.68; // foreshortened ovoid mouth facing slightly right-front
-    var innerRY = outerRY * 0.72;
-    var innerRX = outerRX * 0.72;
+    for (var i = 0; i < hlShips.length; i++) {
+      var sh = hlShips[i];
+      var t = clamp((progress - sh.delay) / 0.85, 0, 1);
+      if (t <= 0 || t >= 1) continue;
 
-    // Far cylindrical body extending massively back to the left (miles-long Guild megastructure!)
-    var barrelLen = baseH * 4.4 * Math.min(scale, 1.85);
-    var rearCX = mouthCX - barrelLen;
-    var rearCY = mouthCY - baseH * 0.18 * scale;
-    var rearRY = outerRY * 0.88;
-    var rearRX = outerRX * 0.78;
+      // Stream emerges from dark Heighliner mouth (0.48, 0.42..0.46) rightward across Arrakis limb
+      var eased = Math.pow(t, 1.08);
+      var nx = 0.47 + eased * (0.48 * sh.speed);
+      var ny = 0.415 + sh.spreadY * (0.25 + eased * 0.95) + eased * eased * sh.arcDrop;
 
-    // 1. Deep austere orbital silence + whisper-faint star dust
-    hCtx.fillStyle = "#030202";
-    hCtx.fillRect(0, 0, hw, hh);
+      var pt = mapPhotoToScreen(nx, ny, zoom);
+      var r = sh.size * (0.72 + eased * 0.58) * Math.min(zoom, 1.45);
+      var op = smoothstep(0.0, 0.14, t) * (1 - smoothstep(0.78, 1.0, t)) * fleetFade;
+      if (op <= 0.01) continue;
 
-    var starOp = 1 - smoothstep(0.62, 0.92, progress);
-    if (starOp > 0.01) {
-      hCtx.fillStyle = "rgba(242, 229, 207, 1)";
-      for (var i = 0; i < hlStars.length; i++) {
-        var st = hlStars[i];
-        hCtx.globalAlpha = st.a * starOp;
+      // Subtle atmospheric soft speck + slender dark horizontal silhouette matching photo dots
+      hCtx.save();
+      hCtx.globalAlpha = op;
+
+      // Inside dark mouth: faintly backlit rim speck; over sunlit Arrakis: crisp dark pinpoint silhouette
+      var overPlanet = smoothstep(0.54, 0.62, nx);
+      if (overPlanet > 0.05) {
+        hCtx.fillStyle = "rgba(18, 12, 10, " + (0.72 + overPlanet * 0.24).toFixed(3) + ")";
         hCtx.beginPath();
-        hCtx.arc(st.x * hw, st.y * hh, st.r, 0, Math.PI * 2);
+        hCtx.ellipse(pt.x, pt.y, r * 1.45, r * 0.65, 0.12, 0, Math.PI * 2);
+        hCtx.fill();
+      } else {
+        hCtx.fillStyle = "rgba(244, 222, 192, 0.52)";
+        hCtx.beginPath();
+        hCtx.arc(pt.x, pt.y, r * 0.72, 0, Math.PI * 2);
         hCtx.fill();
       }
-      hCtx.globalAlpha = 1;
-    }
 
-    var hullFade = 1 - smoothstep(0.76, 0.96, progress);
-    if (hullFade > 0.01) {
-      hCtx.save();
-      hCtx.globalAlpha = hullFade;
-
-      // 2. Massive cylindrical fuselage receding left with stark Dune directional starlight (top lit, bottom shadow)
-      hCtx.beginPath();
-      hCtx.moveTo(rearCX, rearCY - rearRY);
-      hCtx.lineTo(mouthCX, mouthCY - outerRY);
-      hCtx.ellipse(mouthCX, mouthCY, outerRX, outerRY, 0, -Math.PI * 0.5, Math.PI * 0.5, false);
-      hCtx.lineTo(rearCX, rearCY + rearRY);
-      hCtx.ellipse(rearCX, rearCY, rearRX, rearRY, 0, Math.PI * 0.5, -Math.PI * 0.5, false);
-      hCtx.closePath();
-
-      var cylGrad = hCtx.createLinearGradient(
-        mouthCX,
-        mouthCY - outerRY,
-        mouthCX,
-        mouthCY + outerRY
-      );
-      cylGrad.addColorStop(0.0, "#463a31"); // stark sunlit upper stone-steel armor
-      cylGrad.addColorStop(0.18, "#2b231d");
-      cylGrad.addColorStop(0.42, "#15110e"); // brutalist shadow terminator
-      cylGrad.addColorStop(0.72, "#070606");
-      cylGrad.addColorStop(1.0, "#040303");
-      hCtx.fillStyle = cylGrad;
-      hCtx.fill();
-
-      // Clip ribs & structural armor plating cleanly onto the cylinder body
-      hCtx.save();
-      hCtx.clip();
-
-      // Longitudinal fluted plating grooves receding toward the rear end
-      for (var ri = -5; ri <= 5; ri++) {
-        var frac = ri / 5.5;
-        var yRear = rearCY + frac * rearRY;
-        var yMouth = mouthCY + frac * outerRY;
-        var isLit = frac < -0.1;
-        hCtx.strokeStyle = isLit
-          ? "rgba(220, 190, 152, " + (0.14 - Math.abs(frac) * 0.08).toFixed(3) + ")"
-          : "rgba(0, 0, 0, 0.45)";
-        hCtx.lineWidth = Math.max(0.8, baseH * 0.015 * Math.min(scale, 1.5));
+      // Microscopic warm sun-glint on a few emerging hulls
+      if (sh.glint > 0) {
+        var gr = r * 2.6;
+        var gg = hCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, gr);
+        gg.addColorStop(0, "rgba(255, 232, 188, " + (sh.glint * 0.42).toFixed(3) + ")");
+        gg.addColorStop(1, "rgba(255, 210, 140, 0)");
+        hCtx.fillStyle = gg;
         hCtx.beginPath();
-        hCtx.moveTo(rearCX - rearRX, yRear);
-        hCtx.lineTo(mouthCX + outerRX, yMouth);
-        hCtx.stroke();
+        hCtx.arc(pt.x, pt.y, gr, 0, Math.PI * 2);
+        hCtx.fill();
       }
 
-      // Vertical circumferential armor bulkhead bands (iconic Dune industrial banding!)
-      for (var bi = 1; bi <= 7; bi++) {
-        var bt = bi / 8;
-        var bx = rearCX + (mouthCX - rearCX) * bt;
-        var by = rearCY + (mouthCY - rearCY) * bt;
-        var brx = rearRX + (outerRX - rearRX) * bt;
-        var bry = rearRY + (outerRY - rearRY) * bt;
-
-        hCtx.strokeStyle = "rgba(5, 4, 4, 0.58)";
-        hCtx.lineWidth = Math.max(1.2, baseH * 0.022 * Math.min(scale, 1.6));
-        hCtx.beginPath();
-        hCtx.ellipse(bx, by, brx, bry, 0, -Math.PI * 0.5, Math.PI * 0.5, false);
-        hCtx.stroke();
-
-        hCtx.strokeStyle = "rgba(222, 188, 146, 0.09)";
-        hCtx.lineWidth = Math.max(0.7, baseH * 0.008);
-        hCtx.beginPath();
-        hCtx.ellipse(bx + 2, by, brx, bry, 0, -Math.PI * 0.48, Math.PI * 0.04, false);
-        hCtx.stroke();
-      }
-
-      // Deep distance fade pulling the far rear of the cylinder into orbital black
-      var rearFade = hCtx.createLinearGradient(rearCX - rearRX, 0, mouthCX - outerRX * 0.5, 0);
-      rearFade.addColorStop(0.0, "rgba(3, 2, 2, 0.96)");
-      rearFade.addColorStop(0.45, "rgba(3, 2, 2, 0.45)");
-      rearFade.addColorStop(1.0, "rgba(3, 2, 2, 0)");
-      hCtx.fillStyle = rearFade;
-      hCtx.fillRect(0, 0, hw, hh);
       hCtx.restore();
-
-      // Razor-sharp sunlit grazing rim along the top ridge of the cylinder
-      hCtx.strokeStyle = "rgba(236, 204, 166, 0.34)";
-      hCtx.lineWidth = Math.max(0.9, 1.3 * Math.min(scale, 1.4));
-      hCtx.beginPath();
-      hCtx.moveTo(rearCX + barrelLen * 0.22, rearCY - rearRY + (mouthCY - outerRY - (rearCY - rearRY)) * 0.22);
-      hCtx.lineTo(mouthCX, mouthCY - outerRY);
-      hCtx.stroke();
-
-      // 3. Heavy beveled front bulkhead ring framing the recessed portal mouth
-      var faceGrad = hCtx.createLinearGradient(
-        mouthCX,
-        mouthCY - outerRY,
-        mouthCX,
-        mouthCY + outerRY
-      );
-      faceGrad.addColorStop(0.0, "#332820");
-      faceGrad.addColorStop(0.26, "#181310");
-      faceGrad.addColorStop(0.65, "#090707");
-      faceGrad.addColorStop(1.0, "#050404");
-      hCtx.fillStyle = faceGrad;
-      hCtx.beginPath();
-      hCtx.ellipse(mouthCX, mouthCY, outerRX, outerRY, 0, 0, Math.PI * 2);
-      hCtx.fill();
-
-      // Subtle bevel highlight separating front rim from barrel
-      hCtx.strokeStyle = "rgba(232, 198, 156, 0.26)";
-      hCtx.lineWidth = Math.max(0.8, 1.1 * Math.min(scale, 1.4));
-      hCtx.beginPath();
-      hCtx.ellipse(mouthCX, mouthCY, outerRX, outerRY, 0, Math.PI * 0.92, Math.PI * 1.65);
-      hCtx.stroke();
-
-      // Recessed dark throat lip inside the bulkhead
-      hCtx.fillStyle = "#040303";
-      hCtx.beginPath();
-      hCtx.ellipse(mouthCX - outerRX * 0.04, mouthCY, innerRX * 1.07, innerRY * 1.06, 0, 0, Math.PI * 2);
-      hCtx.fill();
-
-      hCtx.restore();
-    }
-
-    // 4. Fold-Space Window (clipped inside the mouth -> calm hazy Arrakis world visible through the tunnel!)
-    hCtx.save();
-    hCtx.beginPath();
-    hCtx.ellipse(mouthCX + innerRX * 0.02, mouthCY, innerRX, innerRY, 0, 0, Math.PI * 2);
-    hCtx.clip();
-
-    // Pale atmospheric Arrakis daylight-to-amber sky inside the bore (feels like another planet!)
-    var skyGrad = hCtx.createLinearGradient(
-      mouthCX,
-      mouthCY - innerRY,
-      mouthCX,
-      mouthCY + innerRY
-    );
-    skyGrad.addColorStop(0.0, "#1c0b05");
-    skyGrad.addColorStop(0.32, "#74260a");
-    skyGrad.addColorStop(0.58, "#c86220");
-    skyGrad.addColorStop(0.76, "#eab26d");
-    skyGrad.addColorStop(1.0, "#5c1b06");
-    hCtx.fillStyle = skyGrad;
-    hCtx.fillRect(mouthCX - innerRX * 1.1, mouthCY - innerRY * 1.1, innerRX * 2.2, innerRY * 2.2);
-
-    // Distant curved Arrakis desert surface sitting calmly in the lower third of the fold-space window
-    var pR = innerRY * 2.4;
-    var pY = mouthCY + pR + innerRY * 0.34;
-    hCtx.fillStyle = "#481404";
-    hCtx.beginPath();
-    hCtx.arc(mouthCX, pY, pR, 0, Math.PI * 2);
-    hCtx.fill();
-
-    // Subtle atmospheric haze strip hugging the curved desert horizon
-    hCtx.strokeStyle = "rgba(255, 226, 174, 0.36)";
-    hCtx.lineWidth = Math.max(1.5, innerRY * 0.045);
-    hCtx.beginPath();
-    hCtx.arc(mouthCX, pY, pR, -Math.PI * 0.72, -Math.PI * 0.28);
-    hCtx.stroke();
-
-    // Recessed inner cylindrical shadow ring along mouth edge
-    var throat = hCtx.createRadialGradient(
-      mouthCX + innerRX * 0.05,
-      mouthCY,
-      Math.min(innerRX, innerRY) * 0.48,
-      mouthCX,
-      mouthCY,
-      Math.max(innerRX, innerRY) * 1.06
-    );
-    throat.addColorStop(0.0, "rgba(0,0,0,0)");
-    throat.addColorStop(0.72, "rgba(12, 6, 3, 0.28)");
-    throat.addColorStop(1.0, "rgba(4, 2, 2, 0.86)");
-    hCtx.fillStyle = throat;
-    hCtx.fillRect(mouthCX - innerRX * 1.1, mouthCY - innerRY * 1.1, innerRX * 2.2, innerRY * 2.2);
-    hCtx.restore();
-
-    // Subtle sunlit inner rim edge reflecting warm Arrakis desert upward onto the lower tunnel lip
-    if (hullFade > 0.01) {
-      hCtx.save();
-      hCtx.globalAlpha = hullFade * 0.45;
-      hCtx.strokeStyle = "rgba(238, 162, 90, 0.44)";
-      hCtx.lineWidth = Math.max(0.8, 1.1 * Math.min(scale, 1.4));
-      hCtx.beginPath();
-      hCtx.ellipse(mouthCX + innerRX * 0.02, mouthCY, innerRX, innerRY, 0, Math.PI * 0.12, Math.PI * 0.82);
-      hCtx.stroke();
-      hCtx.restore();
-    }
-
-    // 5. Tiny monolithic dropships dropping silently downward out of the Heighliner's mouth!
-    var maxShipW = Math.min(hw * 0.016, 21);
-    var shipFadeOut = 1 - smoothstep(0.72, 0.9, progress);
-    if (shipFadeOut > 0.01) {
-      for (var k = 0; k < hlShips.length; k++) {
-        var sh = hlShips[k];
-        var t = clamp((progress - sh.delay) / 0.72, 0, 1);
-        if (t <= 0 || t >= 1) continue;
-        var eased = Math.pow(t, 1.25);
-        var sx = mouthCX + sh.xOff * innerRX * 1.45 + sh.driftX * innerRX * eased;
-        var sy = mouthCY + innerRY * 0.22 + eased * (hh * 0.62 * sh.speed);
-        var persp = 0.5 + eased * 0.68;
-        var w = maxShipW * sh.size * persp * Math.min(scale, 1.38);
-        var h = w * 2.9;
-        var sOp = smoothstep(0.0, 0.1, t) * (1 - smoothstep(0.76, 1.0, t)) * shipFadeOut;
-        var glint = sh.glow * smoothstep(0.02, 0.18, t) * (1 - smoothstep(0.36, 0.7, t));
-        drawMonolithShip(hCtx, sx, sy, w, h, sOp, glint);
-      }
-    }
-
-    // 6. Final seamless dissolve into exact Act I ember-deep (#461303) as camera flies through the mouth
-    var emberFill = smoothstep(0.72, 0.96, progress);
-    if (emberFill > 0.005) {
-      hCtx.fillStyle = "rgba(70, 19, 3, " + emberFill.toFixed(3) + ")";
-      hCtx.fillRect(0, 0, hw, hh);
     }
   }
 
@@ -854,7 +647,7 @@
     }
 
     if (prefersReduced) {
-      drawHeighliner(0.42);
+      drawHeighliner(0.32, 1);
       drawTotalEclipse(0.5, 1);
       return;
     }
@@ -868,9 +661,11 @@
 
     if (hlGate && hlCanvas && hlTitle) {
       var hp = getProgress(hlGate);
-      drawHeighliner(hp);
+      var hRect = hlGate.getBoundingClientRect();
+      var hEnter = smoothstep(window.innerHeight * 0.72, window.innerHeight * 0.02, hRect.top);
+      drawHeighliner(hp, hEnter);
 
-      var hlOp = smoothstep(0.24, 0.38, hp) * (1 - smoothstep(0.62, 0.78, hp));
+      var hlOp = smoothstep(0.24, 0.4, hp) * (1 - smoothstep(0.62, 0.78, hp)) * hEnter;
       hlTitle.style.opacity = hlOp.toFixed(3);
       hlTitle.style.transform =
         "translate3d(0," + ((1 - hlOp) * 12).toFixed(1) + "px,0)";
