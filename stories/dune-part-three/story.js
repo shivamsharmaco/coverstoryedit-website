@@ -182,24 +182,198 @@
     }
   }
 
-  // Deterministic soft organic gas corona plumes (wide asymmetric equatorial streamers)
-  var rays = [];
-  var eSeed = 3109;
-  function erand() {
-    eSeed = (eSeed * 16807) % 2147483647;
-    return (eSeed - 1) / 2147483646;
+  // Photorealistic procedural total solar eclipse (baked once offscreen at startup for 60fps scroll)
+  function eHash2(ix, iy) {
+    var n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
   }
-  for (var ri = 0; ri < 34; ri++) {
-    var baseAng = (ri / 34) * Math.PI * 2 + (erand() - 0.5) * 0.34;
-    var eq = Math.pow(Math.abs(Math.cos(baseAng)), 2.2);
-    rays.push({
-      angle: baseAng,
-      dist: 0.97 + eq * 0.22 + erand() * 0.14,
-      rx: 0.42 + eq * 0.98 + erand() * 0.55,
-      ry: 0.20 + erand() * 0.26,
-      alpha: 0.032 + eq * 0.025 + erand() * 0.055,
-      warm: erand() > 0.28
-    });
+  function eNoise(x, y) {
+    var ix = Math.floor(x);
+    var iy = Math.floor(y);
+    var fx = x - ix;
+    var fy = y - iy;
+    var ux = fx * fx * (3 - 2 * fx);
+    var uy = fy * fy * (3 - 2 * fy);
+    var a = eHash2(ix, iy);
+    var b = eHash2(ix + 1, iy);
+    var c = eHash2(ix, iy + 1);
+    var d = eHash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+  function eFbm(x, y, octaves) {
+    var val = 0;
+    var amp = 0.5;
+    var freq = 1;
+    for (var i = 0; i < octaves; i++) {
+      val += amp * eNoise(x * freq, y * freq);
+      freq *= 2.09;
+      amp *= 0.48;
+    }
+    return val;
+  }
+  function ePnoise(angle, freq, seedY, octaves) {
+    return eFbm(
+      Math.cos(angle) * freq + 12.3,
+      Math.sin(angle) * freq + seedY,
+      octaves
+    );
+  }
+  function eFilmic(x) {
+    var v = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    return clamp(v, 0, 1);
+  }
+
+  var eclipseTexSize = 640;
+  var eclipseBaseCanvas = null;
+  var eclipseFlareCanvas = null;
+
+  function bakeEclipseTextures() {
+    if (eclipseBaseCanvas && eclipseFlareCanvas) return;
+    eclipseBaseCanvas = document.createElement("canvas");
+    eclipseBaseCanvas.width = eclipseTexSize;
+    eclipseBaseCanvas.height = eclipseTexSize;
+    var bCtx = eclipseBaseCanvas.getContext("2d");
+
+    eclipseFlareCanvas = document.createElement("canvas");
+    eclipseFlareCanvas.width = eclipseTexSize;
+    eclipseFlareCanvas.height = eclipseTexSize;
+    var fCtx = eclipseFlareCanvas.getContext("2d");
+
+    var bImg = bCtx.createImageData(eclipseTexSize, eclipseTexSize);
+    var fImg = fCtx.createImageData(eclipseTexSize, eclipseTexSize);
+    var bd = bImg.data;
+    var fd = fImg.data;
+
+    var half = eclipseTexSize * 0.5;
+    var R = eclipseTexSize * 0.19;
+    var flareAngle = -0.14;
+    var sunOff = R * 0.064;
+    var sx = Math.cos(flareAngle) * sunOff;
+    var sy = Math.sin(flareAngle) * sunOff;
+    var fx = Math.cos(flareAngle) * R * 1.004;
+    var fy = Math.sin(flareAngle) * R * 1.004;
+    var tCos = Math.cos(flareAngle);
+    var tSin = Math.sin(flareAngle);
+
+    for (var py = 0; py < eclipseTexSize; py++) {
+      var dy = py - half;
+      for (var px = 0; px < eclipseTexSize; px++) {
+        var dx = px - half;
+        var r = Math.hypot(dx, dy) / R;
+        var rSun = Math.hypot(dx - sx, dy - sy) / R;
+        var ang = Math.atan2(dy, dx);
+
+        var bdx = dx - fx;
+        var bdy = dy - fy;
+        var br = Math.hypot(bdx, bdy) / R;
+        var bang = Math.atan2(bdy, bdx);
+        var localRad = (bdx * tCos + bdy * tSin) / R;
+
+        var moonMask = 1 - smoothstep(0.986, 1.012, r);
+        var skyMask = smoothstep(0.990, 1.016, r);
+        var borderFade = 1 - smoothstep(0.74, 0.98, Math.hypot(dx, dy) / half);
+
+        // --- BASE LAYER: smoky peach-amber corona + warm dark umber earthshine ---
+        var brR = 0;
+        var brG = 0;
+        var brB = 0;
+
+        if (moonMask > 0.001) {
+          var rightWarm = smoothstep(-0.75, 0.96, dx / R);
+          var veil =
+            Math.exp(-br * 1.55) * 0.072 +
+            Math.exp(-br * br * 3.0) * 0.14 +
+            rightWarm * 0.014;
+          brR += moonMask * (0.004 + veil * 0.95);
+          brG += moonMask * (0.002 + veil * 0.36);
+          brB += moonMask * (0.001 + veil * 0.12);
+        }
+
+        if (skyMask > 0.001) {
+          var dr = Math.max(0, r - 1.0);
+          var tuft1 = ePnoise(ang, 3.2, 2.7, 4);
+          var tuft2 = ePnoise(ang + 0.6, 8.2, 7.1, 3);
+          var patch = 0.48 + 0.78 * ePnoise(ang + 0.25, 1.6, 4.3, 3);
+          var wisp = (0.42 + tuft1 * 0.85 + tuft2 * 0.32) * patch;
+          var radNoise = eFbm(
+            Math.cos(ang) * (2.8 + dr * 4.5) + 5.1,
+            Math.sin(ang) * (2.8 + dr * 4.5) + 2.3,
+            3
+          );
+          var fineFil =
+            Math.pow(ePnoise(ang, 16.0, 3.1, 2), 2.4) *
+            Math.exp(-dr / 0.12) *
+            0.26;
+          var softRim = Math.exp(-dr / (0.022 + 0.026 * tuft1)) * 0.48;
+          var smokeHalo =
+            Math.exp(-dr / (0.095 + 0.13 * tuft2)) *
+            (0.36 + 0.88 * radNoise) *
+            0.5;
+          var edgeDie = Math.exp(-dr * dr * 5.2);
+          var corona = (softRim + smokeHalo + fineFil) * wisp * edgeDie * skyMask;
+
+          brR += corona * 1.15;
+          brG += corona * 0.52;
+          brB += corona * 0.2;
+        }
+
+        var g = (eHash2(px * 0.83, py * 1.13) - 0.5) * 0.011;
+        brR = brR * borderFade + 0.004 + g;
+        brG = brG * borderFade + 0.002 + g * 0.78;
+        brB = brB * borderFade + 0.001 + g * 0.55;
+
+        // --- FLARE LAYER: curved crescent diamond-ring + optical halation + diffraction needles ---
+        var sunExpose =
+          (1 - smoothstep(0.935, 1.07, rSun)) * smoothstep(0.89, 1.015, r);
+        var angDiff = Math.atan2(
+          Math.sin(ang - flareAngle),
+          Math.cos(ang - flareAngle)
+        );
+        var arcClamp = Math.exp(-Math.pow(angDiff / 0.31, 2));
+        var hotCrescent = sunExpose * arcClamp * 2.55;
+        var coreBall =
+          Math.exp(-Math.pow(br / 0.22, 1.8)) *
+          1.95 *
+          (0.45 + 0.55 * smoothstep(-0.18, 0.05, localRad));
+
+        var halo =
+          Math.exp(-br * 3.0) * 0.72 +
+          Math.exp(-br * 1.35) * 0.15 +
+          Math.exp(-br * 0.65) * 0.024;
+
+        var needles =
+          Math.pow(Math.max(0, Math.cos(bang + 0.52)), 95.0) * 0.62 +
+          Math.pow(Math.max(0, Math.cos(bang - 0.68)), 88.0) * 0.64 +
+          Math.pow(Math.max(0, Math.cos(bang - 1.05)), 110.0) * 0.38 +
+          Math.pow(Math.max(0, Math.cos(bang + 1.02)), 115.0) * 0.28 +
+          Math.pow(Math.max(0, Math.cos(bang - 0.08)), 52.0) * 0.26 +
+          Math.pow(Math.max(0, Math.cos(bang - 2.68)), 80.0) * 0.06;
+        var microRays = Math.pow(ePnoise(bang, 14.0, 5.8, 3), 4.0) * 0.42;
+        var rayVis = 0.06 + 0.94 * smoothstep(-0.06, 0.12, localRad);
+        var rayFade = Math.exp(-br * 1.75) * (1 - smoothstep(1.65, 2.25, br));
+        var spikes = (needles + microRays) * rayFade * rayVis * 0.86;
+
+        var hot = hotCrescent + coreBall;
+        var flR = (hot * 1.04 + (halo + spikes) * 1.15) * borderFade;
+        var flG = (hot * 0.89 + (halo + spikes) * 0.47) * borderFade;
+        var flB = (hot * 0.64 + (halo + spikes) * 0.16) * borderFade;
+
+        // Tone-map base strictly; tone-map flare additively with clean alpha transparency
+        var idx = (py * eclipseTexSize + px) * 4;
+        bd[idx] = Math.round(Math.pow(eFilmic(brR), 0.88) * 255);
+        bd[idx + 1] = Math.round(Math.pow(eFilmic(brG), 0.92) * 255);
+        bd[idx + 2] = Math.round(Math.pow(eFilmic(brB), 0.95) * 255);
+        bd[idx + 3] = 255;
+
+        fd[idx] = Math.round(Math.pow(eFilmic(flR), 0.88) * 255);
+        fd[idx + 1] = Math.round(Math.pow(eFilmic(flG), 0.92) * 255);
+        fd[idx + 2] = Math.round(Math.pow(eFilmic(flB), 0.95) * 255);
+        fd[idx + 3] = 255;
+      }
+    }
+
+    bCtx.putImageData(bImg, 0, 0);
+    fCtx.putImageData(fImg, 0, 0);
   }
 
   function resizeEclipseCanvas() {
@@ -209,134 +383,44 @@
     eh = eclipseCanvas.clientHeight || window.innerHeight;
     eclipseCanvas.width = Math.round(ew * edpr);
     eclipseCanvas.height = Math.round(eh * edpr);
+    bakeEclipseTextures();
   }
 
   function drawTotalEclipse(progress) {
     if (!eCtx || ew === 0 || eh === 0) return;
+    if (!eclipseBaseCanvas || !eclipseFlareCanvas) bakeEclipseTextures();
+
     eCtx.setTransform(edpr, 0, 0, edpr, 0, 0);
     eCtx.clearRect(0, 0, ew, eh);
-
-    var cx = ew * 0.5;
-    var cy = eh * 0.5;
-    var sunR = Math.min(ew, eh) * 0.265;
 
     var gateAlpha =
       smoothstep(0.0, 0.16, progress) * (1 - smoothstep(0.84, 1.0, progress));
     if (gateAlpha <= 0.004) return;
 
-    // Smooth lunar transit from upper-left across exact totality (0.50) to lower-right
-    var transit = (progress - 0.5) * 1.48;
-    var moonOffsetX = transit * sunR * 1.18;
-    var moonOffsetY = transit * sunR * 0.40;
-    var dist = Math.hypot(moonOffsetX, moonOffsetY) / sunR;
+    // Monumental photographic eclipse scale (fits cleanly inside both desktop & mobile viewports)
+    var drawSize = Math.min(ew * (ew < 640 ? 1.52 : 1.24), eh * 1.56);
+    var breathe = 0.985 + smoothstep(0.0, 1.0, progress) * 0.035;
+    var size = drawSize * breathe;
+    var dx = (ew - size) * 0.5;
+    var dy = (eh - size) * 0.5;
 
-    var totality = Math.exp(-Math.pow(dist / 0.2, 2));
-    var diamond =
-      Math.exp(-Math.pow((dist - 0.15) / 0.13, 2)) * (1 - totality * 0.72);
+    // Diamond-ring flare glows richly across the whole gate, dimming just softly at exact center for title calm
+    var centerDip = Math.exp(-Math.pow((progress - 0.5) / 0.2, 2));
+    var flareAlpha = clamp(1.04 - centerDip * 0.24, 0.72, 1.0);
+    var flareRot = (progress - 0.5) * 0.06;
 
     eCtx.save();
     eCtx.globalAlpha = gateAlpha;
+    eCtx.drawImage(eclipseBaseCanvas, dx, dy, size, size);
 
-    // 1. Deep atmospheric outer corona falloff
-    var outerR = sunR * (2.65 + totality * 0.75);
-    var coronaGrad = eCtx.createRadialGradient(cx, cy, sunR * 0.9, cx, cy, outerR);
-    coronaGrad.addColorStop(0.0, "rgba(255, 236, 194, " + (0.62 + totality * 0.24).toFixed(3) + ")");
-    coronaGrad.addColorStop(0.14, "rgba(226, 134, 48, " + (0.34 + totality * 0.18).toFixed(3) + ")");
-    coronaGrad.addColorStop(0.38, "rgba(140, 48, 12, " + (0.16 + totality * 0.1).toFixed(3) + ")");
-    coronaGrad.addColorStop(0.72, "rgba(48, 14, 4, 0.06)");
-    coronaGrad.addColorStop(1.0, "rgba(6, 4, 3, 0)");
-    eCtx.fillStyle = coronaGrad;
-    eCtx.beginPath();
-    eCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
-    eCtx.fill();
-
-    // 2. Soft asymmetric equatorial corona streamers (wide diffused plasma clouds)
+    // Subtle optical diamond-ring flare composited additively on top (60fps zero-lag!)
     eCtx.save();
-    eCtx.translate(cx, cy);
-    eCtx.rotate(-0.18 + progress * 0.08);
     eCtx.globalCompositeOperation = "lighter";
-    for (var i = 0; i < rays.length; i++) {
-      var r = rays[i];
-      var a = r.alpha * (0.58 + totality * 0.72);
-      eCtx.save();
-      eCtx.rotate(r.angle);
-      eCtx.translate(sunR * r.dist, 0);
-      eCtx.scale(r.rx * (1 + totality * 0.28), r.ry);
-      var pg = eCtx.createRadialGradient(0, 0, 0, 0, 0, sunR);
-      pg.addColorStop(
-        0,
-        r.warm
-          ? "rgba(255, 224, 158, " + a.toFixed(3) + ")"
-          : "rgba(218, 102, 34, " + (a * 0.85).toFixed(3) + ")"
-      );
-      pg.addColorStop(0.45, "rgba(164, 56, 14, " + (a * 0.34).toFixed(3) + ")");
-      pg.addColorStop(1, "rgba(0, 0, 0, 0)");
-      eCtx.fillStyle = pg;
-      eCtx.beginPath();
-      eCtx.arc(0, 0, sunR, 0, Math.PI * 2);
-      eCtx.fill();
-      eCtx.restore();
-    }
+    eCtx.globalAlpha = gateAlpha * flareAlpha;
+    eCtx.translate(ew * 0.5, eh * 0.5);
+    eCtx.rotate(flareRot);
+    eCtx.drawImage(eclipseFlareCanvas, -size * 0.5, -size * 0.5, size, size);
     eCtx.restore();
-
-    // 3. Solar photosphere + razor-thin chromosphere halo (drawn BEFORE the moon)
-    var photGrad = eCtx.createRadialGradient(cx, cy, sunR * 0.82, cx, cy, sunR * 1.035);
-    photGrad.addColorStop(0.0, "#fffdf6");
-    photGrad.addColorStop(0.86, "#ffeed0");
-    photGrad.addColorStop(0.95, "#ffae47");
-    photGrad.addColorStop(1.0, "rgba(196, 67, 14, 0)");
-    eCtx.fillStyle = photGrad;
-    eCtx.beginPath();
-    eCtx.arc(cx, cy, sunR * 1.035, 0, Math.PI * 2);
-    eCtx.fill();
-
-    // Fine incandescent chromosphere rim hugging the lunar silhouette
-    eCtx.save();
-    eCtx.strokeStyle = "rgba(255, 238, 188, " + (0.38 + totality * 0.56).toFixed(3) + ")";
-    eCtx.lineWidth = 1.6;
-    eCtx.beginPath();
-    eCtx.arc(cx, cy, sunR * 1.001, 0, Math.PI * 2);
-    eCtx.stroke();
-    eCtx.restore();
-
-    // 4. Knife-edge solid lunar silhouette transiting cleanly OVER the sun and chromosphere
-    var moonX = cx + moonOffsetX;
-    var moonY = cy + moonOffsetY;
-    var moonR = sunR * 0.996;
-    eCtx.fillStyle = "#060403";
-    eCtx.beginPath();
-    eCtx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
-    eCtx.fill();
-
-    // 5. Diamond-ring grazing limb flare on approach and departure
-    if (diamond > 0.03) {
-      var side = transit <= 0 ? 1 : -1;
-      var fAng = side > 0 ? 0.33 : -2.81;
-      var fx = cx + Math.cos(fAng) * sunR * 1.002;
-      var fy = cy + Math.sin(fAng) * sunR * 1.002;
-
-      eCtx.save();
-      eCtx.globalCompositeOperation = "lighter";
-      var dR = sunR * (0.44 + diamond * 0.52);
-      var dGrad = eCtx.createRadialGradient(fx, fy, 1, fx, fy, dR);
-      dGrad.addColorStop(0.0, "rgba(255, 253, 242, " + clamp(diamond * 1.1, 0, 1).toFixed(3) + ")");
-      dGrad.addColorStop(0.14, "rgba(255, 214, 130, " + (diamond * 0.7).toFixed(3) + ")");
-      dGrad.addColorStop(0.45, "rgba(196, 78, 18, " + (diamond * 0.2).toFixed(3) + ")");
-      dGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
-      eCtx.fillStyle = dGrad;
-      eCtx.beginPath();
-      eCtx.arc(fx, fy, dR, 0, Math.PI * 2);
-      eCtx.fill();
-
-      var streakW = sunR * 2.1 * diamond;
-      var sGrad = eCtx.createLinearGradient(fx - streakW, fy, fx + streakW, fy);
-      sGrad.addColorStop(0.0, "rgba(255, 214, 132, 0)");
-      sGrad.addColorStop(0.5, "rgba(255, 246, 218, " + (diamond * 0.85).toFixed(3) + ")");
-      sGrad.addColorStop(1.0, "rgba(255, 214, 132, 0)");
-      eCtx.fillStyle = sGrad;
-      eCtx.fillRect(fx - streakW, fy - 1.0, streakW * 2, 2.0);
-      eCtx.restore();
-    }
 
     eCtx.restore();
   }
@@ -367,7 +451,7 @@
       var ep = getProgress(eclipseGate);
       drawTotalEclipse(ep);
 
-      var tOp = smoothstep(0.34, 0.46, ep) * (1 - smoothstep(0.62, 0.78, ep));
+      var tOp = smoothstep(0.32, 0.46, ep) * (1 - smoothstep(0.62, 0.78, ep));
       eclipseTitle.style.opacity = tOp.toFixed(3);
       eclipseTitle.style.transform =
         "translate3d(0," + ((1 - tOp) * 10).toFixed(1) + "px,0)";
@@ -375,15 +459,15 @@
 
     if (wormGate && wormReveal) {
       var wp = getProgress(wormGate);
-      var revealed = clamp((-0.12 + wp * 1.28) * 100, 0, 100);
+      var revealed = clamp((-0.05 + wp * 1.12) * 100, 0, 100);
       wormReveal.style.clipPath =
         "inset(0 " + (100 - revealed).toFixed(2) + "% 0 0)";
 
       if (wormPanImg) {
-        // Real worm-rider photograph glides across the entire screen inside the dust wall
-        var panX = -92 + wp * 184;
+        // Real worm-rider photograph sweeps deliberately across the entire screen over 270vh scroll travel
+        var panX = -82 + wp * 164;
         var panOp =
-          smoothstep(0.08, 0.26, wp) * (1 - smoothstep(0.74, 0.94, wp)) * 0.9;
+          smoothstep(0.05, 0.18, wp) * (1 - smoothstep(0.80, 0.95, wp)) * 0.94;
         wormPanImg.style.transform =
           "translate3d(" + panX.toFixed(2) + "%, 0, 0) scale(1.06)";
         wormPanImg.style.opacity = panOp.toFixed(3);
