@@ -59,25 +59,36 @@
 
   let waypoints = [];
   let splineSamples = [];
+  let springOffsets = [];
+  let springVels = [];
   let lightRanges = [];
   let reactiveItems = [];
+  let warmStartY = 0;
+  let warmEndY = 1;
 
-  // Gentle mouse proximity bow so the thread feels lightly alive like silk
+  // Smoothed cursor position for silky spring-damper bowing
   let mouseX = -9999;
   let mouseY = -9999;
+  let smoothMouseX = -9999;
+  let smoothMouseY = -9999;
+  let pointerActive = false;
   window.addEventListener(
     "pointermove",
     (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      if (!pointerActive) {
+        smoothMouseX = mouseX;
+        smoothMouseY = mouseY;
+        pointerActive = true;
+      }
     },
     { passive: true }
   );
   window.addEventListener(
     "pointerleave",
     () => {
-      mouseX = -9999;
-      mouseY = -9999;
+      pointerActive = false;
     },
     { passive: true }
   );
@@ -304,6 +315,17 @@
       }
     }
     splineSamples.push(pts[pts.length - 1]);
+    springOffsets = new Float32Array(splineSamples.length);
+    springVels = new Float32Array(splineSamples.length);
+
+    if (seasonGate) {
+      const sr = absRect(seasonGate);
+      warmStartY = sr.top + sr.h * 0.14;
+      warmEndY = sr.top + sr.h * 0.84;
+    } else {
+      warmStartY = docHeight * 0.4;
+      warmEndY = docHeight * 0.52;
+    }
   }
 
   function samplePointAtY(targetY) {
@@ -478,39 +500,113 @@
       return;
     }
 
-    const visStart = Math.max(startDocY, scrollY - 120);
-    const visEnd = Math.min(scrollY + vpH + 120, smoothTipDocY);
+    const visStart = Math.max(startDocY, scrollY - 140);
+    const visEnd = Math.min(scrollY + vpH + 140, smoothTipDocY);
 
-    // Collect visible spline vertices with gentle pointer bow
+    // Smoothly track cursor for silky mouse-bowing physics
+    if (pointerActive) {
+      smoothMouseX = lerp(smoothMouseX, mouseX, 0.18);
+      smoothMouseY = lerp(smoothMouseY, mouseY, 0.18);
+    }
+
+    const warmthAt = (docY) =>
+      clamp((docY - warmStartY) / Math.max(1, warmEndY - warmStartY));
+
+    const blendColor = (c0, c1, t, a) => {
+      const r = Math.round(lerp(c0[0], c1[0], t));
+      const g = Math.round(lerp(c0[1], c1[1], t));
+      const b = Math.round(lerp(c0[2], c1[2], t));
+      return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+    };
+
+    // Palettes: monochrome silver/graphite for folklore -> luminous gold for evermore
+    const haloDarkSilver = [214, 214, 210];
+    const haloDarkGold = [235, 168, 52];
+    const haloLightSilver = [62, 62, 58];
+    const haloLightGold = [196, 128, 28];
+
+    const bodyDarkSilver = [238, 238, 234];
+    const bodyDarkGold = [250, 206, 98];
+    const bodyLightSilver = [38, 38, 36];
+    const bodyLightGold = [182, 118, 24];
+
+    const coreDarkSilver = [255, 255, 255];
+    const coreDarkGold = [255, 248, 214];
+    const coreLightSilver = [242, 242, 238];
+    const coreLightGold = [255, 240, 186];
+
+    // Step smooth damped spring-damper physics on visible vertices
     const pts = [];
+    let firstIdx = -1;
+    let lastIdx = -1;
+    const sigma = 92; // Gaussian falloff width (px) — infinitely smooth
+    const invTwoSigma2 = 1 / (2 * sigma * sigma);
+    const maxPush = 24;
+
     for (let i = 0; i < splineSamples.length; i++) {
       const s = splineSamples[i];
       if (s.y < visStart) continue;
       if (s.y > visEnd) break;
-      let sx = s.x;
-      const sy = s.y - scrollY;
+      if (firstIdx === -1) firstIdx = i;
+      lastIdx = i;
+    }
 
-      // Subtle playful bow away from / toward cursor when hovering near the string
-      if (!prefersReduced && mouseX > -100) {
-        const dx = sx - mouseX;
-        const dy = sy - mouseY;
-        const d = Math.hypot(dx, dy);
-        if (d < 110 && d > 1) {
-          const push = (1 - d / 110) * 18;
-          sx += (dx / d) * push;
+    if (firstIdx !== -1 && !prefersReduced && springOffsets.length === splineSamples.length) {
+      // First pass: soft Gaussian cursor force + restoring spring + neighbor coupling
+      for (let i = firstIdx; i <= lastIdx; i++) {
+        const s = splineSamples[i];
+        const sy = s.y - scrollY;
+        const baseX = s.x;
+
+        let targetOffset = 0;
+        if (pointerActive) {
+          const dx = baseX - smoothMouseX;
+          const dy = sy - smoothMouseY;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 36000) {
+            const w = Math.exp(-d2 * invTwoSigma2);
+            // Smooth signed push (uses tanh so crossing dx=0 never flips suddenly!)
+            const sign = Math.tanh(dx / 28);
+            targetOffset = sign * maxPush * w;
+          }
         }
+
+        // Neighbor coupling keeps adjacent points flowing like supple silk
+        const left = i > 0 ? springOffsets[i - 1] : springOffsets[i];
+        const right = i < splineSamples.length - 1 ? springOffsets[i + 1] : springOffsets[i];
+        const avgNeighbor = (left + right) * 0.5;
+
+        const cur = springOffsets[i];
+        const force = (targetOffset - cur) * 0.1 + (avgNeighbor - cur) * 0.22;
+        springVels[i] = (springVels[i] + force) * 0.78;
+        springOffsets[i] = cur + springVels[i];
       }
-      pts.push({ x: sx, y: sy, docY: s.y });
+    }
+
+    // Build visible path points
+    for (let i = Math.max(0, firstIdx); i <= lastIdx && firstIdx !== -1; i++) {
+      const s = splineSamples[i];
+      const off = springOffsets.length === splineSamples.length ? springOffsets[i] : 0;
+      pts.push({ x: s.x + off, y: s.y - scrollY, docY: s.y });
     }
 
     const tipPt = samplePointAtY(smoothTipDocY);
     const tipScreenY = tipPt.y - scrollY;
+    const tipOff =
+      lastIdx >= 0 && springOffsets.length === splineSamples.length
+        ? springOffsets[lastIdx] * 0.65
+        : 0;
+    const tipDrawX = tipPt.x + tipOff;
     if (tipPt.y >= visStart) {
-      pts.push({ x: tipPt.x, y: tipScreenY, docY: tipPt.y });
+      pts.push({ x: tipDrawX, y: tipScreenY, docY: tipPt.y });
     }
 
     if (pts.length >= 2) {
       const onLight = isLightAt(smoothTipDocY);
+      const wStart = warmthAt(pts[0].docY);
+      const wEnd = warmthAt(pts[pts.length - 1].docY);
+      const tipWarmth = warmthAt(smoothTipDocY);
+
       const trace = () => {
         stringCtx.beginPath();
         stringCtx.moveTo(pts[0].x, pts[0].y);
@@ -519,66 +615,82 @@
         }
       };
 
+      const makeGrad = (cSilver, cGold, alpha) => {
+        const g = stringCtx.createLinearGradient(0, pts[0].y, 0, pts[pts.length - 1].y || 1);
+        g.addColorStop(0, blendColor(cSilver, cGold, wStart, alpha));
+        g.addColorStop(1, blendColor(cSilver, cGold, wEnd, alpha));
+        return g;
+      };
+
       stringCtx.save();
       stringCtx.lineCap = "round";
       stringCtx.lineJoin = "round";
 
-      // Pass 1: Soft wide amber outer halo
-      stringCtx.strokeStyle = onLight
-        ? "rgba(196, 128, 28, 0.22)"
-        : "rgba(235, 168, 52, 0.34)";
+      // Pass 1: Soft wide outer halo
+      stringCtx.strokeStyle = makeGrad(
+        onLight ? haloLightSilver : haloDarkSilver,
+        onLight ? haloLightGold : haloDarkGold,
+        onLight ? 0.18 : 0.34
+      );
       stringCtx.lineWidth = onLight ? 7 : 11;
-      stringCtx.shadowColor = onLight
-        ? "rgba(196, 128, 28, 0.42)"
-        : "rgba(255, 198, 82, 0.88)";
-      stringCtx.shadowBlur = onLight ? 8 : 16;
+      stringCtx.shadowColor = blendColor(
+        onLight ? haloLightSilver : haloDarkSilver,
+        onLight ? haloLightGold : haloDarkGold,
+        tipWarmth,
+        onLight ? 0.32 : 0.85
+      );
+      stringCtx.shadowBlur = onLight ? 7 : 16;
       trace();
       stringCtx.stroke();
 
-      // Pass 2: Warm golden mid body
+      // Pass 2: Main body filament
       stringCtx.shadowBlur = onLight ? 2 : 6;
-      stringCtx.strokeStyle = onLight
-        ? "rgba(182, 118, 24, 0.82)"
-        : "rgba(250, 206, 98, 0.94)";
-      stringCtx.lineWidth = 2.2;
+      stringCtx.strokeStyle = makeGrad(
+        onLight ? bodyLightSilver : bodyDarkSilver,
+        onLight ? bodyLightGold : bodyDarkGold,
+        onLight ? 0.78 : 0.94
+      );
+      stringCtx.lineWidth = 2.15;
       trace();
       stringCtx.stroke();
 
-      // Pass 3: Fine bright incandescent core
+      // Pass 3: Fine bright core
       stringCtx.shadowBlur = 0;
-      stringCtx.strokeStyle = onLight
-        ? "rgba(255, 240, 186, 0.72)"
-        : "rgba(255, 248, 214, 0.96)";
+      stringCtx.strokeStyle = makeGrad(
+        onLight ? coreLightSilver : coreDarkSilver,
+        onLight ? coreLightGold : coreDarkGold,
+        onLight ? 0.65 : 0.96
+      );
       stringCtx.lineWidth = 0.85;
       trace();
       stringCtx.stroke();
       stringCtx.restore();
 
-      // Glowing leading tip
+      // Glowing leading tip (silver in folklore -> warm gold in evermore)
       const pulse = 1 + Math.sin(now * 0.0055) * 0.2;
       const tipGrad = stringCtx.createRadialGradient(
-        tipPt.x,
+        tipDrawX,
         tipScreenY,
         0,
-        tipPt.x,
+        tipDrawX,
         tipScreenY,
         18 * pulse
       );
-      tipGrad.addColorStop(0, "rgba(255, 252, 226, 1)");
-      tipGrad.addColorStop(0.28, "rgba(248, 200, 88, 0.76)");
-      tipGrad.addColorStop(1, "rgba(218, 146, 42, 0)");
+      tipGrad.addColorStop(0, blendColor([255, 255, 255], [255, 252, 226], tipWarmth, 1));
+      tipGrad.addColorStop(0.28, blendColor([195, 195, 190], [248, 200, 88], tipWarmth, 0.76));
+      tipGrad.addColorStop(1, blendColor([120, 120, 116], [218, 146, 42], tipWarmth, 0));
 
       stringCtx.fillStyle = tipGrad;
       stringCtx.beginPath();
-      stringCtx.arc(tipPt.x, tipScreenY, 18 * pulse, 0, Math.PI * 2);
+      stringCtx.arc(tipDrawX, tipScreenY, 18 * pulse, 0, Math.PI * 2);
       stringCtx.fill();
 
-      // Emit drifting golden stardust sparks while scrolling
+      // Emit drifting dust sparks (silver in folklore, gold in evermore)
       if (!prefersReduced) {
         if (tipSpeed > 0.5 || Math.random() < 0.24) {
           const count = tipSpeed > 6 ? 3 : 1;
           for (let k = 0; k < count; k++) {
-            spawnSpark(tipPt.x, tipPt.y, clamp(tipSpeed / 12));
+            spawnSpark(tipDrawX, tipPt.y, clamp(tipSpeed / 12));
           }
         }
         if (Math.random() < 0.14 && pts.length > 4) {
@@ -588,7 +700,7 @@
       }
     }
 
-    // Update & render stardust sparks
+    // Update & render drifting dust sparks
     if (!prefersReduced) {
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
@@ -603,13 +715,20 @@
         if (sy < -20 || sy > vpH + 20) continue;
 
         const onLight = isLightAt(s.docY);
-        const alpha = s.life * (onLight ? 0.62 : 0.92);
+        const sw = warmthAt(s.docY);
+        const alpha = s.life * (onLight ? 0.55 : 0.9);
         const rad = s.r * (0.65 + s.life * 0.5);
 
         const sg = stringCtx.createRadialGradient(s.x, sy, 0, s.x, sy, rad * 2.4);
-        sg.addColorStop(0, `rgba(255, 240, 180, ${alpha.toFixed(3)})`);
-        sg.addColorStop(0.5, `rgba(218, 152, 46, ${(alpha * 0.45).toFixed(3)})`);
-        sg.addColorStop(1, "rgba(218, 152, 46, 0)");
+        sg.addColorStop(
+          0,
+          blendColor(onLight ? [90, 90, 86] : [250, 250, 246], [255, 240, 180], sw, alpha)
+        );
+        sg.addColorStop(
+          0.5,
+          blendColor(onLight ? [60, 60, 56] : [188, 188, 184], [218, 152, 46], sw, alpha * 0.45)
+        );
+        sg.addColorStop(1, blendColor([120, 120, 116], [218, 152, 46], sw, 0));
         stringCtx.fillStyle = sg;
         stringCtx.beginPath();
         stringCtx.arc(s.x, sy, rad * 2.4, 0, Math.PI * 2);
