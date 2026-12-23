@@ -539,47 +539,61 @@
     hlCanvas.height = Math.round(hh * hdpr);
   }
 
-  function drawHeighliner(progress, enterFade) {
-    var alpha = typeof enterFade === "number" ? enterFade : 1;
-    var pSlow = smoothstep(0.0, 1.0, progress);
-    var pZoom = Math.pow(smoothstep(0.52, 1.0, progress), 1.75);
-    var ember = smoothstep(0.66, 0.94, progress);
+  function smootherstep(e0, e1, x) {
+    var t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  }
 
-    // 1. Distant Arrakis planet (slow background parallax + subtle ember warm-up on exit)
-    var pScale = 1.0 + pSlow * 0.14 + pZoom * 0.28;
-    var pX = -pSlow * 3.8;
-    var pY = -pSlow * 2.6;
+  function drawHeighliner(progress, planetFade, hullFadeIn, fleetFadeIn) {
+    var pAlpha = typeof planetFade === "number" ? planetFade : 1;
+    var hAlpha = typeof hullFadeIn === "number" ? hullFadeIn : pAlpha;
+    var fAlpha = typeof fleetFadeIn === "number" ? fleetFadeIn : hAlpha;
+    var pSlow = smootherstep(0.0, 1.0, progress);
+    var exitDip = smootherstep(0.64, 0.99, progress);
+    var emberRise = smootherstep(0.66, 0.99, progress);
+
+    // 1. Distant Arrakis planet (barely perceptible orbital drift + warm dusk settle)
+    var pScale = 1.0 + pSlow * 0.06;
+    var pX = -pSlow * 0.9;
+    var pY = -pSlow * 0.6;
     if (hlPlanet) {
-      hlPlanet.style.opacity = alpha.toFixed(3);
+      hlPlanet.style.opacity = pAlpha.toFixed(3);
       hlPlanet.style.transform =
         "translate3d(" + pX.toFixed(2) + "vw, " + pY.toFixed(2) + "vh, 0) scale(" + pScale.toFixed(4) + ")";
-      var warmSepia = smoothstep(0.45, 0.95, progress) * 0.3;
-      var bright = 0.94 - smoothstep(0.7, 1.0, progress) * 0.28;
+      var warmSepia = smootherstep(0.54, 0.98, progress) * 0.28;
+      var pBright = (0.18 + 0.78 * pAlpha) * (1 - exitDip * 0.34);
       hlPlanet.style.filter =
-        "sepia(" + warmSepia.toFixed(3) + ") brightness(" + bright.toFixed(3) + ")";
+        "sepia(" + warmSepia.toFixed(3) + ") brightness(" + pBright.toFixed(3) + ")";
     }
 
-    // 2. Foreground Guild Heighliner hull (faster closer parallax, subtle pitch drift)
-    var hScale = 1.0 + pSlow * 0.1 + pZoom * 0.34;
-    var hTX = pSlow * 4.2 + pZoom * 5.0; // vw
-    var hTY = -pSlow * 1.4 - pZoom * 2.2; // vh
-    var hRot = -11.0 + pSlow * 3.5; // deg
+    // 2. Foreground Guild Heighliner hull (monumental stillness, always solid opaque — revealed by light, never X-ray alpha)
+    var hScale = 1.0 + pSlow * 0.08;
+    var hTX = pSlow * 1.3; // vw (subtle orbital drift)
+    var hTY = -pSlow * 0.45; // vh
+    var hRot = -10.2 + pSlow * 0.7; // deg
     if (hlHull) {
-      var hullFade = alpha * (1 - smoothstep(0.68, 0.88, progress));
-      hlHull.style.opacity = hullFade.toFixed(3);
+      var hLit = Math.pow(hAlpha, 1.45);
+      var hBright = hLit * (1 - smootherstep(0.68, 0.96, progress) * 0.48);
+      hlHull.style.opacity = smootherstep(0.0, 0.14, pAlpha).toFixed(3);
+      hlHull.style.filter =
+        "brightness(" + hBright.toFixed(3) + ") drop-shadow(0 28px 64px rgba(0, 0, 0, 0.72))";
       hlHull.style.transform =
         "translate3d(" + hTX.toFixed(2) + "vw, " + hTY.toFixed(2) + "vh, 0) rotate(" + hRot.toFixed(2) + "deg) scale(" + hScale.toFixed(4) + ")";
     }
 
+    // 3. Rising Arrakis dust/ember horizon veil swallows the solid frame cleanly into #461303
     if (hlEmber) {
-      hlEmber.style.opacity = ember.toFixed(3);
+      var emberOp = smootherstep(0.0, 0.22, emberRise);
+      var emberY = 29 - emberRise * 102; // +29% (below screen) -> -73% (solid #461303 edge-to-edge)
+      hlEmber.style.opacity = emberOp.toFixed(3);
+      hlEmber.style.transform = "translate3d(0, " + emberY.toFixed(2) + "%, 0)";
     }
 
     if (!hCtx || hw === 0 || hh === 0) return;
     hCtx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
     hCtx.clearRect(0, 0, hw, hh);
 
-    var fleetFade = alpha * (1 - smoothstep(0.66, 0.86, progress));
+    var fleetFade = fAlpha * (1 - smootherstep(0.64, 0.84, progress));
     if (fleetFade <= 0.01) return;
 
     // Exact mouth center on screen (mirrors .hl-hull CSS on desktop & <=640px mobile)
@@ -605,7 +619,7 @@
       var sx = mouthX + Math.cos(rad) * (lipShift * 0.25) + travelX;
       var sy = mouthY + Math.sin(rad) * (lipShift * 0.25) + travelY;
 
-      var r = sh.size * (0.76 + eased * 0.6) * Math.min(hScale, 1.38);
+      var r = sh.size * (0.76 + eased * 0.6) * Math.min(hScale, 1.12);
       var op = smoothstep(0.0, 0.14, t) * (1 - smoothstep(0.78, 1.0, t)) * fleetFade;
       if (op <= 0.01) continue;
 
@@ -649,7 +663,7 @@
     }
 
     if (prefersReduced) {
-      drawHeighliner(0.32, 1);
+      drawHeighliner(0.32, 1, 1, 1);
       drawTotalEclipse(0.5, 1);
       return;
     }
@@ -664,13 +678,16 @@
     if (hlGate && hlCanvas && hlTitle) {
       var hp = getProgress(hlGate);
       var hRect = hlGate.getBoundingClientRect();
-      var hEnter = smoothstep(window.innerHeight * 0.72, window.innerHeight * 0.02, hRect.top);
-      drawHeighliner(hp, hEnter);
+      var vh = window.innerHeight;
+      var pEnter = smootherstep(vh * 0.92, vh * 0.08, hRect.top);
+      var hEnter = smootherstep(vh * 0.64, vh * -0.02, hRect.top);
+      var fEnter = smootherstep(vh * 0.42, vh * -0.05, hRect.top);
+      drawHeighliner(hp, pEnter, hEnter, fEnter);
 
-      var hlOp = smoothstep(0.24, 0.4, hp) * (1 - smoothstep(0.62, 0.78, hp)) * hEnter;
+      var hlOp = smootherstep(0.2, 0.36, hp) * (1 - smootherstep(0.56, 0.7, hp)) * hEnter;
       hlTitle.style.opacity = hlOp.toFixed(3);
       hlTitle.style.transform =
-        "translate3d(0," + ((1 - hlOp) * 12).toFixed(1) + "px,0)";
+        "translate3d(0," + ((1 - hlOp) * 6).toFixed(1) + "px,0)";
     }
 
     if (eclipseGate && eclipseCanvas && eclipseTitle) {
