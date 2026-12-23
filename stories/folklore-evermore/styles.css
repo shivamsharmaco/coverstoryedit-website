@@ -263,13 +263,7 @@ button:focus-visible {
   display: block;
   width: 1px;
   height: 36px;
-  background: linear-gradient(to bottom, rgba(247, 245, 240, 0), rgba(247, 245, 240, 0.92));
-  animation: breath 2.6s ease-in-out infinite;
-}
-
-@keyframes breath {
-  0%, 100% { transform: scaleY(0.65); opacity: 0.55; transform-origin: top; }
-  50% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+  background: linear-gradient(to bottom, rgba(247, 245, 240, 0), rgba(247, 245, 240, 0.85));
 }
 
 /* ==========================================================================
@@ -633,20 +627,6 @@ button:focus-visible {
   margin-bottom: clamp(72px, 9vw, 128px);
 }
 
-.swatch-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.swatch {
-  width: 28px;
-  height: 28px;
-  background: var(--sw);
-  border: 1px solid rgba(240, 232, 216, 0.22);
-}
-
 .ever-wide {
   margin-bottom: clamp(72px, 9vw, 128px);
 }
@@ -659,10 +639,9 @@ button:focus-visible {
 }
 
 .margin-note {
-  margin-top: 18px;
-  padding: 20px 22px;
-  background: rgba(240, 232, 216, 0.05);
-  border-left: 2px solid var(--rust);
+  margin-top: 22px;
+  padding: 4px 0 4px 20px;
+  border-left: 1px solid rgba(240, 232, 216, 0.28);
 }
 
 .margin-note__label {
@@ -794,7 +773,7 @@ button:focus-visible {
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 18px;
 }
 
 .filter-btn {
@@ -802,21 +781,19 @@ button:focus-visible {
   font-size: 10.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 7px 12px;
-  border: 1px solid rgba(33, 26, 20, 0.22);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
   color: var(--espresso-muted);
-  transition: all 220ms var(--ease-soft);
+  transition: color 220ms var(--ease-soft), border-color 220ms var(--ease-soft);
 }
 
 .filter-btn:hover {
-  border-color: var(--espresso);
   color: var(--espresso);
 }
 
 .filter-btn.is-active {
-  background: var(--espresso);
-  border-color: var(--espresso);
-  color: var(--parchment);
+  color: var(--espresso);
+  border-bottom-color: var(--espresso);
 }
 
 .dual-tracklist {
@@ -898,7 +875,7 @@ button:focus-visible {
 }
 
 .track-row--bonus {
-  border-bottom-style: dashed;
+  border-bottom-color: rgba(33, 26, 20, 0.14);
 }
 
 .track-row.is-dimmed {
@@ -906,38 +883,39 @@ button:focus-visible {
 }
 
 .album-col--folk .track-row.is-highlighted {
-  background: rgba(27, 27, 25, 0.07);
+  background: rgba(27, 27, 25, 0.06);
 }
 
 .album-col--ever .track-row.is-highlighted {
-  background: rgba(176, 86, 38, 0.11);
+  background: rgba(176, 86, 38, 0.09);
 }
 
-/* Ambient listening strip */
+/* Ambient listening strip — open rule-separated layout, zero box card */
 .ambient-strip {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 20px 24px;
-  background: var(--parchment-soft);
-  border: 1px solid var(--sleeve-rule);
+  padding: 24px 0;
+  border-top: 1px solid var(--sleeve-rule);
+  border-bottom: 1px solid var(--sleeve-rule);
 }
 
 .audio-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid var(--espresso);
+  border: 1px solid rgba(33, 26, 20, 0.48);
   display: grid;
   place-items: center;
   color: var(--espresso);
-  transition: background-color 220ms var(--ease-soft), color 220ms var(--ease-soft);
+  transition: background-color 220ms var(--ease-soft), color 220ms var(--ease-soft), border-color 220ms var(--ease-soft);
 }
 
 .audio-btn:hover,
 .audio-btn.is-playing {
   background: var(--espresso);
+  border-color: var(--espresso);
   color: var(--parchment);
 }
 
@@ -967,24 +945,23 @@ button:focus-visible {
 
 .mood-toggle {
   display: flex;
-  gap: 6px;
+  gap: 16px;
 }
 
 .mood-btn {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 4px 10px;
-  border: 1px solid rgba(33, 26, 20, 0.24);
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
   color: var(--espresso-muted);
-  transition: all 200ms var(--ease-soft);
+  transition: color 200ms var(--ease-soft), border-color 200ms var(--ease-soft);
 }
 
 .mood-btn.is-active {
-  background: var(--rust);
-  border-color: var(--rust);
-  color: var(--parchment);
+  color: var(--rust-deep);
+  border-bottom-color: var(--rust-deep);
 }
 
 .audio-wave {
@@ -1041,20 +1018,18 @@ button:focus-visible {
 .epilogue__return {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 12px 22px;
-  border: 1px solid rgba(233, 231, 226, 0.28);
-  transition: all 240ms var(--ease-soft);
+  padding: 6px 0;
+  color: rgba(233, 231, 226, 0.84);
+  transition: opacity 220ms var(--ease-soft), color 220ms var(--ease-soft);
 }
 
 .epilogue__return:hover {
-  background: var(--mist-paper);
-  color: var(--darkroom);
-  border-color: var(--mist-paper);
+  opacity: 0.65;
 }
 
 /* ==========================================================================
@@ -1114,45 +1089,20 @@ button:focus-visible {
   will-change: transform;
 }
 
-.prologue__amp.is-string-lit {
-  color: #f6d07a;
-  opacity: 1;
-  text-shadow: 0 0 22px rgba(246, 208, 122, 0.65);
-}
-
 .triangle-card.is-string-lit {
-  border-top-color: #c98a2c;
-  box-shadow: 0 -2px 18px -6px rgba(212, 146, 44, 0.45);
-}
-
-.triangle-card.is-string-lit h4 {
-  color: #7c4c12;
+  border-top-color: #7c4c12;
 }
 
 .plate.is-string-lit {
-  box-shadow: 0 18px 46px -14px rgba(216, 152, 46, 0.38);
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.28);
 }
 
 .margin-note.is-string-lit {
-  border-left-color: #f0be6a;
-  background: rgba(240, 190, 106, 0.085);
-}
-
-.swatch.string-reactive {
-  transition:
-    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.swatch.is-string-lit {
-  border-color: rgba(246, 208, 122, 0.85);
-  box-shadow: 0 8px 18px -6px rgba(240, 190, 106, 0.52);
+  border-left-color: #d48c46;
 }
 
 .epilogue__return.is-string-lit {
-  border-color: rgba(246, 208, 122, 0.78);
-  box-shadow: 0 0 26px -4px rgba(240, 190, 106, 0.38);
-  color: #f9ebc6;
+  color: #f6d586;
 }
 
 .winter-gate {

@@ -59,8 +59,6 @@
 
   let waypoints = [];
   let splineSamples = [];
-  let springOffsets = [];
-  let springVels = [];
   let lightRanges = [];
   let reactiveItems = [];
   let warmStartY = 0;
@@ -216,27 +214,12 @@
       pushPt(vpW * 0.42, r.top + r.h * 0.82);
     }
 
-    // Act II: evermore braid cover & color swatches
+    // Act II: evermore braid cover
     const everCover = document.querySelector(".ever-spread__cover .plate");
     if (everCover) {
       const r = absRect(everCover);
       pushPt(r.left - (mobile ? -18 : 24), r.cy - 40);
       register(everCover, { radius: 220, dx: 6, dy: -4, rot: 0.7 });
-    }
-
-    const swatches = Array.from(document.querySelectorAll(".swatch-strip .swatch"));
-    if (swatches.length) {
-      const stripRect = absRect(document.querySelector(".swatch-strip"));
-      pushPt(stripRect.left + 8, stripRect.cy);
-      pushPt(stripRect.right + (mobile ? 0 : 12), stripRect.cy + 18);
-      swatches.forEach((sw, i) => {
-        register(sw, {
-          radius: 150 + i * 16,
-          dy: -6,
-          rot: i % 2 === 0 ? -5 : 5,
-          scale: 1.14,
-        });
-      });
     }
 
     // Full-width mossy trunk photo
@@ -315,8 +298,6 @@
       }
     }
     splineSamples.push(pts[pts.length - 1]);
-    springOffsets = new Float32Array(splineSamples.length);
-    springVels = new Float32Array(splineSamples.length);
 
     if (seasonGate) {
       const sr = absRect(seasonGate);
