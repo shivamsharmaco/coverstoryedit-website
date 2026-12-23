@@ -1,9 +1,10 @@
 /* ==========================================================================
-   folklore & evermore — Clean Scroll Dissolve, Tracklist Filter & Room Tone
+   folklore & evermore — Continuous Golden String, Dissolve, Filter & Audio
    ========================================================================== */
 (() => {
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
   const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
   /* ------------------------------------------------------------------------
@@ -18,7 +19,6 @@
   const seasonGate = document.getElementById("season-gate");
   const seasonImgFolk = document.getElementById("season-img-folk");
   const seasonImgEver = document.getElementById("season-img-ever");
-  const seasonThread = document.getElementById("season-thread");
   const seasonText = document.getElementById("season-text");
 
   /* ------------------------------------------------------------------------
@@ -40,12 +40,94 @@
     phase: i * 0.85,
   }));
 
+  /* ------------------------------------------------------------------------
+     4. Continuous Scroll-Illuminated Golden "invisible string"
+     ------------------------------------------------------------------------ */
+  const stringCanvas = document.getElementById("gold-string-canvas");
+  const stringCtx = stringCanvas ? stringCanvas.getContext("2d") : null;
+
+  const SPARK_MAX = 90;
+  const sparks = [];
+  let smoothTipDocY = 0;
+  let lastTipDocY = 0;
+  let docHeight = 1;
+  let vpW = window.innerWidth || 1280;
+  let vpH = window.innerHeight || 720;
+
+  // Light section bounds (recomputed on resize) for subtle contrast adaptation
+  let lightRanges = [];
+
+  function measureLayout() {
+    docHeight = Math.max(document.documentElement.scrollHeight, vpH + 1);
+    lightRanges = ["folklore", "tracklist"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.top + window.scrollY, r.bottom + window.scrollY];
+      });
+  }
+
+  function isLightAt(docY) {
+    return lightRanges.some(([top, bottom]) => docY >= top && docY <= bottom);
+  }
+
+  // Organic thread path in document coordinates:
+  // weaves softly along left/right margins so it never cuts across faces/prose,
+  // dipping gently toward center across atmospheric transition bands.
+  function stringXAt(docY) {
+    const mobile = vpW < 760;
+    const t = clamp(docY / docHeight);
+
+    // Base graceful swing across left <-> right margins
+    const edgeOffset = mobile ? vpW * 0.045 : Math.min(vpW * 0.085, 118);
+    const wave1 = Math.sin(t * Math.PI * 5.2 - 0.6);
+    const wave2 = Math.sin(t * Math.PI * 13.7 + 1.1) * 0.14;
+    const micro = Math.sin(docY * 0.0085) * (mobile ? 6 : 14);
+
+    // Keep thread hugging outer edges in reading zones, sweeping loosely through transitions
+    const raw = (wave1 + wave2) * 0.5;
+    const marginX =
+      raw < 0
+        ? edgeOffset + (vpW * 0.5 - edgeOffset) * clamp((raw + 1) * 0.18)
+        : vpW - edgeOffset - (vpW * 0.5 - edgeOffset) * clamp((1 - raw) * 0.18);
+
+    // At the very start (prologue) and end (epilogue), pull softly closer to center
+    const introPull = Math.exp(-Math.pow(t / 0.06, 2));
+    const outroPull = Math.exp(-Math.pow((1 - t) / 0.065, 2));
+    const centerPull = Math.max(introPull * 0.68, outroPull * 0.72);
+
+    return lerp(marginX, vpW * 0.5, centerPull) + micro;
+  }
+
+  function spawnSpark(x, docY, energy = 1) {
+    if (sparks.length >= SPARK_MAX) sparks.shift();
+    sparks.push({
+      x: x + (Math.random() - 0.5) * 8,
+      docY: docY + (Math.random() - 0.5) * 8,
+      vx: (Math.random() - 0.5) * 0.65,
+      vy: 0.25 + Math.random() * 0.9 * (0.6 + energy * 0.5),
+      r: 0.8 + Math.random() * 1.9,
+      life: 1,
+      decay: 0.012 + Math.random() * 0.016,
+    });
+  }
+
   function resizeCanvases() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vpW = window.innerWidth || 1280;
+    vpH = window.innerHeight || 720;
+
     if (snowCanvas) {
       snowCanvas.width = Math.floor(snowCanvas.clientWidth * dpr);
       snowCanvas.height = Math.floor(snowCanvas.clientHeight * dpr);
     }
+    if (stringCanvas) {
+      stringCanvas.width = Math.floor(vpW * dpr);
+      stringCanvas.height = Math.floor(vpH * dpr);
+      if (stringCtx) stringCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    measureLayout();
   }
 
   function gateProgress(el) {
@@ -74,12 +156,6 @@
       if (!prefersReduced) {
         if (seasonImgFolk) seasonImgFolk.style.transform = `scale(${(1.02 + p * 0.05).toFixed(4)})`;
         if (seasonImgEver) seasonImgEver.style.transform = `scale(${(1.06 - cross * 0.04).toFixed(4)})`;
-        if (seasonThread) {
-          const lineP = easeOutCubic(clamp(p / 0.72));
-          const fadeOut = 1 - clamp((p - 0.78) / 0.22);
-          seasonThread.style.transform = `translateX(-50%) scaleY(${lineP.toFixed(4)})`;
-          seasonThread.style.opacity = (0.72 * fadeOut).toFixed(3);
-        }
       }
 
       const textIn = clamp((p - 0.22) / 0.28);
@@ -108,9 +184,161 @@
     }
   }
 
+  function drawGoldString(now) {
+    if (!stringCtx || !stringCanvas) return;
+    const scrollY = window.scrollY;
+    const maxScroll = Math.max(1, docHeight - vpH);
+    const progress = clamp(scrollY / maxScroll);
+
+    // Leading illuminated tip travels cleanly from ~24% of first viewport to bottom of document
+    const targetTipDocY =
+      scrollY + lerp(vpH * 0.24, vpH * 0.82, Math.pow(progress, 0.85));
+
+    if (smoothTipDocY === 0) smoothTipDocY = targetTipDocY;
+    smoothTipDocY = prefersReduced
+      ? targetTipDocY
+      : lerp(smoothTipDocY, targetTipDocY, 0.16);
+
+    const tipSpeed = Math.abs(smoothTipDocY - lastTipDocY);
+    lastTipDocY = smoothTipDocY;
+
+    stringCtx.clearRect(0, 0, vpW, vpH);
+
+    // Visible segment range in document Y
+    const visStart = Math.max(0, scrollY - 80);
+    const visEnd = Math.min(docHeight, scrollY + vpH + 80);
+    const litEnd = Math.min(visEnd, smoothTipDocY);
+
+    if (litEnd > visStart) {
+      const step = 10;
+      const onLight = isLightAt(smoothTipDocY);
+
+      // Build smooth path points for the visible illuminated segment
+      const pts = [];
+      for (let y = visStart; y <= litEnd; y += step) {
+        pts.push({ x: stringXAt(y), y: y - scrollY, docY: y });
+      }
+      pts.push({ x: stringXAt(litEnd), y: litEnd - scrollY, docY: litEnd });
+
+      if (pts.length >= 2) {
+        const trace = () => {
+          stringCtx.beginPath();
+          stringCtx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) {
+            stringCtx.lineTo(pts[i].x, pts[i].y);
+          }
+        };
+
+        stringCtx.save();
+        stringCtx.lineCap = "round";
+        stringCtx.lineJoin = "round";
+
+        // Pass 1: Soft wide amber outer halo (matching willow video still)
+        stringCtx.strokeStyle = onLight
+          ? "rgba(196, 128, 28, 0.24)"
+          : "rgba(235, 168, 52, 0.34)";
+        stringCtx.lineWidth = onLight ? 7 : 10;
+        stringCtx.shadowColor = onLight
+          ? "rgba(196, 128, 28, 0.45)"
+          : "rgba(255, 198, 82, 0.85)";
+        stringCtx.shadowBlur = onLight ? 8 : 16;
+        trace();
+        stringCtx.stroke();
+
+        // Pass 2: Warm luminous gold body
+        stringCtx.shadowBlur = onLight ? 2 : 6;
+        stringCtx.strokeStyle = onLight
+          ? "rgba(182, 118, 24, 0.78)"
+          : "rgba(250, 206, 98, 0.92)";
+        stringCtx.lineWidth = 2.1;
+        trace();
+        stringCtx.stroke();
+
+        // Pass 3: Delicate bright incandescent core filament
+        stringCtx.shadowBlur = 0;
+        stringCtx.strokeStyle = onLight
+          ? "rgba(255, 240, 186, 0.72)"
+          : "rgba(255, 247, 210, 0.95)";
+        stringCtx.lineWidth = 0.85;
+        trace();
+        stringCtx.stroke();
+
+        stringCtx.restore();
+
+        // Leading glowing tip node right at current scroll progress
+        const tipX = stringXAt(smoothTipDocY);
+        const tipY = smoothTipDocY - scrollY;
+        const pulse = 1 + Math.sin(now * 0.005) * 0.18;
+
+        const tipGrad = stringCtx.createRadialGradient(
+          tipX,
+          tipY,
+          0,
+          tipX,
+          tipY,
+          16 * pulse
+        );
+        tipGrad.addColorStop(0, "rgba(255, 252, 224, 0.98)");
+        tipGrad.addColorStop(0.28, "rgba(248, 200, 88, 0.72)");
+        tipGrad.addColorStop(1, "rgba(218, 146, 42, 0)");
+
+        stringCtx.fillStyle = tipGrad;
+        stringCtx.beginPath();
+        stringCtx.arc(tipX, tipY, 16 * pulse, 0, Math.PI * 2);
+        stringCtx.fill();
+
+        // Emit soft golden stardust sparks along the glowing filament while scrolling
+        if (!prefersReduced) {
+          if (tipSpeed > 0.6 || Math.random() < 0.22) {
+            const count = tipSpeed > 6 ? 3 : 1;
+            for (let k = 0; k < count; k++) {
+              spawnSpark(tipX, smoothTipDocY, clamp(tipSpeed / 12));
+            }
+          }
+          if (Math.random() < 0.12 && pts.length > 4) {
+            const pick = pts[Math.floor(Math.random() * pts.length)];
+            spawnSpark(pick.x, pick.docY, 0.35);
+          }
+        }
+      }
+    }
+
+    // Update & render drifting gold dust particles
+    if (!prefersReduced) {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.docY += s.vy;
+        s.life -= s.decay;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        const sy = s.docY - scrollY;
+        if (sy < -20 || sy > vpH + 20) continue;
+
+        const onLight = isLightAt(s.docY);
+        const alpha = s.life * (onLight ? 0.62 : 0.9);
+        const rad = s.r * (0.65 + s.life * 0.5);
+
+        const sg = stringCtx.createRadialGradient(s.x, sy, 0, s.x, sy, rad * 2.4);
+        sg.addColorStop(0, `rgba(255, 240, 180, ${alpha.toFixed(3)})`);
+        sg.addColorStop(0.5, `rgba(218, 152, 46, ${(alpha * 0.45).toFixed(3)})`);
+        sg.addColorStop(1, "rgba(218, 152, 46, 0)");
+        stringCtx.fillStyle = sg;
+        stringCtx.beginPath();
+        stringCtx.arc(s.x, sy, rad * 2.4, 0, Math.PI * 2);
+        stringCtx.fill();
+      }
+    }
+  }
+
   let rafId = null;
-  function animateSnow(now) {
+  function animate(now) {
     const t = now * 0.001;
+
+    drawGoldString(now);
+
     if (snowCtx && snowCanvas && winterVisible && !prefersReduced) {
       const w = snowCanvas.width;
       const h = snowCanvas.height;
@@ -126,23 +354,26 @@
         snowCtx.fill();
       }
     }
-    rafId = requestAnimationFrame(animateSnow);
+    rafId = requestAnimationFrame(animate);
   }
 
   resizeCanvases();
   updateScroll();
+  window.addEventListener("load", measureLayout, { passive: true });
   window.addEventListener("resize", resizeCanvases, { passive: true });
   window.addEventListener("scroll", updateScroll, { passive: true });
   if (!prefersReduced) {
-    rafId = requestAnimationFrame(animateSnow);
+    rafId = requestAnimationFrame(animate);
   } else {
+    drawGoldString(0);
+    window.addEventListener("scroll", () => drawGoldString(0), { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && rafId) cancelAnimationFrame(rafId);
     });
   }
 
   /* ------------------------------------------------------------------------
-     4. Tracklist Thread Filter
+     5. Tracklist Thread Filter
      ------------------------------------------------------------------------ */
   const filterBtns = document.querySelectorAll(".filter-btn");
   const trackRows = document.querySelectorAll(".track-row");
@@ -166,7 +397,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     5. Ambient Room Tone (Pure Web Audio: soft felt chord pad + vinyl noise)
+     6. Ambient Room Tone (Pure Web Audio: soft felt chord pad + vinyl noise)
      ------------------------------------------------------------------------ */
   const audioBtn = document.getElementById("audio-btn");
   const audioLabel = document.getElementById("audio-label");
