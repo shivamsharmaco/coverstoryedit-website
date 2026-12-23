@@ -32,6 +32,14 @@
   var prologueImg = document.getElementById("prologue-eclipse");
   var prologueCue = document.getElementById("prologue-cue");
 
+  var hlGate = document.getElementById("heighliner-gate");
+  var hlCanvas = document.getElementById("heighliner-canvas");
+  var hCtx = hlCanvas ? hlCanvas.getContext("2d") : null;
+  var hlTitle = document.getElementById("heighliner-title");
+  var hw = 0;
+  var hh = 0;
+  var hdpr = 1;
+
   var eclipseGate = document.getElementById("eclipse-gate");
   var eclipseCanvas = document.getElementById("eclipse-canvas");
   var eCtx = eclipseCanvas ? eclipseCanvas.getContext("2d") : null;
@@ -198,26 +206,19 @@
     return clamp(v, 0, 1);
   }
 
+  // Soft smoky copper-amber fBm corona + optical flare baked once;
+  // ACTUAL sun & moon discs are drawn natively with hardware anti-aliased vector arcs (ZERO jaggies at 4K/Retina!)
   var eclipseTexSize = 640;
-  var moonTexSize = 512;
-  var eclipseSunRFrac = 0.19; // moon/sun radius as fraction of texture size
-  var eclipseSunCanvas = null;
-  var eclipseMoonCanvas = null;
+  var eclipseSunRFrac = 0.19;
+  var eclipseCoronaCanvas = null;
   var eclipseFlareCanvas = null;
   var eclipseCompCanvas = null;
   var eclipseCompCtx = null;
 
-  function setLuminanceRGBA(data, idx, rLin, gLin, bLin, forceOpaque) {
+  function setLuminanceRGBA(data, idx, rLin, gLin, bLin) {
     var r = Math.pow(eFilmic(rLin), 0.86);
     var g = Math.pow(eFilmic(gLin), 0.9);
     var b = Math.pow(eFilmic(bLin), 0.94);
-    if (forceOpaque) {
-      data[idx] = Math.round(r * 255);
-      data[idx + 1] = Math.round(g * 255);
-      data[idx + 2] = Math.round(b * 255);
-      data[idx + 3] = 255;
-      return;
-    }
     var a = Math.max(r, g, b);
     if (a <= 0.002) {
       data[idx] = 0;
@@ -234,17 +235,17 @@
   }
 
   function bakeEclipseTextures() {
-    if (eclipseSunCanvas && eclipseMoonCanvas && eclipseFlareCanvas) return;
+    if (eclipseCoronaCanvas && eclipseFlareCanvas) return;
 
-    // 1. Sun photosphere + tight smoky copper-amber fBm corona (transparent alpha outside!)
-    eclipseSunCanvas = document.createElement("canvas");
-    eclipseSunCanvas.width = eclipseTexSize;
-    eclipseSunCanvas.height = eclipseTexSize;
-    var sCtx = eclipseSunCanvas.getContext("2d");
+    // 1. ONLY the soft smoky copper-amber corona (pure feathered clouds, transparent inside & outside!)
+    eclipseCoronaCanvas = document.createElement("canvas");
+    eclipseCoronaCanvas.width = eclipseTexSize;
+    eclipseCoronaCanvas.height = eclipseTexSize;
+    var sCtx = eclipseCoronaCanvas.getContext("2d");
     var sImg = sCtx.createImageData(eclipseTexSize, eclipseTexSize);
     var sd = sImg.data;
 
-    // 2. Optical diamond-ring flare centered at texture origin, oriented along +X (transparent alpha!)
+    // 2. Optical diamond-ring flare centered at origin, radiating along +X (transparent alpha!)
     eclipseFlareCanvas = document.createElement("canvas");
     eclipseFlareCanvas.width = eclipseTexSize;
     eclipseFlareCanvas.height = eclipseTexSize;
@@ -263,27 +264,12 @@
         var ang = Math.atan2(dy, dx);
         var borderFade = 1 - smoothstep(0.68, 0.96, Math.hypot(dx, dy) / half);
 
-        // --- SUN + SMOKY CORONA ---
-        var sr = 0;
-        var sg = 0;
-        var sb = 0;
-
-        if (r < 1.0) {
-          // Physical limb-darkened solar photosphere (bright warm white-gold -> amber edge)
-          var mu = Math.sqrt(Math.max(0, 1 - r * r));
-          var limb = 0.44 + 0.56 * Math.pow(mu, 0.48);
-          var phot = limb * 3.1;
-          sr = phot * 1.06;
-          sg = phot * (0.76 + 0.2 * mu);
-          sb = phot * (0.44 + 0.44 * mu);
-        }
-
-        // Seamless organic chromospheric wisps hugging the limb
-        var dr = Math.max(0, r - 1.0);
+        // --- SMOKY CORONA ONLY (sun photosphere drawn as crisp vector arc on top!) ---
+        var dr = Math.max(0, r - 0.975);
         var tuft1 = ePnoise(ang, 3.2, 2.7, 4);
         var tuft2 = ePnoise(ang + 0.6, 8.2, 7.1, 3);
-        var patch = 0.5 + 0.76 * ePnoise(ang + 0.25, 1.6, 4.3, 3);
-        var wisp = (0.44 + tuft1 * 0.82 + tuft2 * 0.3) * patch;
+        var patch = 0.52 + 0.74 * ePnoise(ang + 0.25, 1.6, 4.3, 3);
+        var wisp = (0.46 + tuft1 * 0.8 + tuft2 * 0.3) * patch;
         var radNoise = eFbm(
           Math.cos(ang) * (2.8 + dr * 4.5) + 5.1,
           Math.sin(ang) * (2.8 + dr * 4.5) + 2.3,
@@ -293,23 +279,26 @@
           Math.pow(ePnoise(ang, 16.0, 3.1, 2), 2.4) *
           Math.exp(-dr / 0.12) *
           0.26;
-        var softRim = Math.exp(-dr / (0.022 + 0.026 * tuft1)) * 0.56;
+        var softRim = Math.exp(-dr / (0.026 + 0.028 * tuft1)) * 0.68;
         var smokeHalo =
           Math.exp(-dr / (0.095 + 0.13 * tuft2)) *
-          (0.36 + 0.88 * radNoise) *
-          0.54;
-        var edgeDie = Math.exp(-dr * dr * 5.2);
-        var skyMask = smoothstep(0.985, 1.012, r);
-        var corona = (softRim + smokeHalo + fineFil) * wisp * edgeDie * skyMask;
-
-        sr = (sr + corona * 1.18) * borderFade;
-        sg = (sg + corona * 0.52) * borderFade;
-        sb = (sb + corona * 0.2) * borderFade;
+          (0.38 + 0.88 * radNoise) *
+          0.56;
+        var edgeDie = Math.exp(-dr * dr * 5.0);
+        // Smooth inner feather under the crisp vector sun rim
+        var innerMask = smoothstep(0.9, 0.995, r);
+        var corona = (softRim + smokeHalo + fineFil) * wisp * edgeDie * innerMask;
 
         var idx = (py * eclipseTexSize + px) * 4;
-        setLuminanceRGBA(sd, idx, sr, sg, sb, r < 0.992);
+        setLuminanceRGBA(
+          sd,
+          idx,
+          corona * 1.18 * borderFade,
+          corona * 0.52 * borderFade,
+          corona * 0.2 * borderFade
+        );
 
-        // --- OPTICAL DIAMOND-RING FLARE (centered at origin, radiating along +X) ---
+        // --- OPTICAL DIAMOND-RING FLARE ---
         var br = r;
         var bang = ang;
         var localRad = dx / R;
@@ -342,50 +331,12 @@
         var flG = (hot * 0.89 + (halo + spikes) * 0.47) * borderFade;
         var flB = (hot * 0.64 + (halo + spikes) * 0.16) * borderFade;
 
-        setLuminanceRGBA(fd, idx, flR, flG, flB, false);
+        setLuminanceRGBA(fd, idx, flR, flG, flB);
       }
     }
 
     sCtx.putImageData(sImg, 0, 0);
     fCtx.putImageData(fImg, 0, 0);
-
-    // 3. Solid razor-smooth dark lunar disc (512px) with subtle warm dark-umber earthshine on +X
-    eclipseMoonCanvas = document.createElement("canvas");
-    eclipseMoonCanvas.width = moonTexSize;
-    eclipseMoonCanvas.height = moonTexSize;
-    var mCtx = eclipseMoonCanvas.getContext("2d");
-    var mImg = mCtx.createImageData(moonTexSize, moonTexSize);
-    var md = mImg.data;
-    var mHalf = moonTexSize * 0.5;
-    var mR = moonTexSize * 0.46;
-
-    for (var my = 0; my < moonTexSize; my++) {
-      var mdy = my - mHalf;
-      for (var mx = 0; mx < moonTexSize; mx++) {
-        var mdx = mx - mHalf;
-        var mr = Math.hypot(mdx, mdy) / mR;
-        var alpha = 1 - smoothstep(0.992, 1.008, mr);
-        var midx = (my * moonTexSize + mx) * 4;
-        if (alpha <= 0.002) {
-          md[midx + 3] = 0;
-          continue;
-        }
-        var nx = mdx / mR;
-        var warmSide = smoothstep(-0.7, 1.0, nx);
-        var limbKiss =
-          Math.exp(-Math.pow((1.0 - Math.min(1, mr)) / 0.14, 2)) *
-          Math.pow(Math.max(0, nx), 2.2);
-        var mrCol = 0.003 + warmSide * 0.015 + limbKiss * 0.075;
-        var mgCol = 0.002 + warmSide * 0.006 + limbKiss * 0.028;
-        var mbCol = 0.001 + warmSide * 0.002 + limbKiss * 0.009;
-
-        md[midx] = Math.round(Math.pow(eFilmic(mrCol), 0.9) * 255);
-        md[midx + 1] = Math.round(Math.pow(eFilmic(mgCol), 0.94) * 255);
-        md[midx + 2] = Math.round(Math.pow(eFilmic(mbCol), 0.96) * 255);
-        md[midx + 3] = Math.round(alpha * 255);
-      }
-    }
-    mCtx.putImageData(mImg, 0, 0);
   }
 
   function resizeEclipseCanvas() {
@@ -406,9 +357,7 @@
 
   function drawTotalEclipse(progress) {
     if (!eCtx || ew === 0 || eh === 0) return;
-    if (!eclipseSunCanvas || !eclipseMoonCanvas || !eclipseFlareCanvas) {
-      bakeEclipseTextures();
-    }
+    if (!eclipseCoronaCanvas || !eclipseFlareCanvas) bakeEclipseTextures();
     if (!eclipseCompCanvas || !eclipseCompCtx) {
       eclipseCompCanvas = document.createElement("canvas");
       eclipseCompCtx = eclipseCompCanvas.getContext("2d");
@@ -418,6 +367,8 @@
 
     eCtx.setTransform(edpr, 0, 0, edpr, 0, 0);
     eCtx.clearRect(0, 0, ew, eh);
+    eCtx.imageSmoothingEnabled = true;
+    eCtx.imageSmoothingQuality = "high";
 
     var gateAlpha =
       smoothstep(0.0, 0.14, progress) * (1 - smoothstep(0.86, 1.0, progress));
@@ -428,7 +379,7 @@
     var drawSize = Math.min(ew * (ew < 640 ? 1.52 : 1.24), eh * 1.56);
     var sunR = drawSize * eclipseSunRFrac;
 
-    // Real diagonal lunar transit: moon enters from lower-left -> totality (0.50) -> exits upper-right
+    // Diagonal lunar transit: enters lower-left -> totality (0.50) -> exits upper-right
     var transit = (progress - 0.5) * 1.52;
     var moonOffsetX = transit * sunR * 1.16;
     var moonOffsetY = -transit * sunR * 0.16;
@@ -441,18 +392,19 @@
       Math.exp(-Math.pow((dist - 0.11) / 0.16, 2)) *
       (1 - 0.78 * Math.exp(-Math.pow(dist / 0.05, 2)));
 
-    // Composite ALL layers at full alpha onto eclipseCompCanvas first so the moon stays 100% solid
-    // (never turns translucent grey when gateAlpha < 1!) and transparent borders show zero box seams.
+    // Composite all layers at full alpha onto eclipseCompCanvas so moon stays 100% solid
     var cCtx = eclipseCompCtx;
     cCtx.setTransform(edpr, 0, 0, edpr, 0, 0);
     cCtx.clearRect(0, 0, ew, eh);
+    cCtx.imageSmoothingEnabled = true;
+    cCtx.imageSmoothingQuality = "high";
 
-    // 1. Blazing limb-darkened solar photosphere + smoky copper-amber fBm corona
+    // 1. Soft smoky copper-amber fBm corona behind the vector sun disc
     cCtx.save();
     cCtx.translate(cx, cy);
     cCtx.rotate(progress * 0.08 - 0.04);
     cCtx.drawImage(
-      eclipseSunCanvas,
+      eclipseCoronaCanvas,
       -drawSize * 0.5,
       -drawSize * 0.5,
       drawSize,
@@ -460,31 +412,55 @@
     );
     cCtx.restore();
 
-    // 2. Solid opaque lunar disc transiting cleanly across the sun
-    var moonDrawSize = (sunR * 0.996) / 0.46;
+    // 2. Crisp hardware anti-aliased vector solar photosphere (ZERO jaggies at any zoom/DPR!)
     cCtx.save();
-    cCtx.translate(cx + moonOffsetX, cy + moonOffsetY);
-    cCtx.rotate(contactAngle);
-    cCtx.drawImage(
-      eclipseMoonCanvas,
-      -moonDrawSize * 0.5,
-      -moonDrawSize * 0.5,
-      moonDrawSize,
-      moonDrawSize
-    );
-    // Keep exact totality velvety dark inside the lunar disc before directional flare kicks in
-    var totCalm = Math.exp(-Math.pow(dist / 0.055, 2));
-    if (totCalm > 0.02) {
-      cCtx.globalAlpha = totCalm * 0.88;
-      cCtx.fillStyle = "#040202";
-      cCtx.beginPath();
-      cCtx.arc(0, 0, sunR * 0.992, 0, Math.PI * 2);
-      cCtx.fill();
-    }
+    var photGrad = cCtx.createRadialGradient(cx, cy, sunR * 0.1, cx, cy, sunR);
+    photGrad.addColorStop(0.0, "#fffdf6");
+    photGrad.addColorStop(0.72, "#fff0cf");
+    photGrad.addColorStop(0.92, "#f3ba6b");
+    photGrad.addColorStop(1.0, "#ce7128");
+    cCtx.fillStyle = photGrad;
+    cCtx.beginPath();
+    cCtx.arc(cx, cy, sunR, 0, Math.PI * 2);
+    cCtx.fill();
     cCtx.restore();
 
-    // 3. Dynamic optical diamond-ring blowout + subtle crescent halation bleeding over the limb
-    var flarePower = Math.max(diamond, 0.24 * smoothstep(0.06, 0.30, dist));
+    // 3. Crisp hardware anti-aliased vector lunar disc with directional warm umber earthshine
+    var moonX = cx + moonOffsetX;
+    var moonY = cy + moonOffsetY;
+    var moonR = sunR * 0.996;
+    var totCalm = Math.exp(-Math.pow(dist / 0.055, 2));
+    var shine = 1 - totCalm * 0.88;
+
+    cCtx.save();
+    cCtx.beginPath();
+    cCtx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    cCtx.clip();
+
+    cCtx.fillStyle = "#040202";
+    cCtx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
+
+    // Directional dark-chocolate earthshine glow hugging the sunlit side of the moon
+    var eGradX = moonX + Math.cos(contactAngle) * moonR * 0.86;
+    var eGradY = moonY + Math.sin(contactAngle) * moonR * 0.86;
+    var earthGrad = cCtx.createRadialGradient(
+      eGradX,
+      eGradY,
+      moonR * 0.04,
+      eGradX,
+      eGradY,
+      moonR * 1.18
+    );
+    earthGrad.addColorStop(0.0, "rgba(84, 34, 14, " + (0.68 * shine).toFixed(3) + ")");
+    earthGrad.addColorStop(0.32, "rgba(42, 16, 7, " + (0.42 * shine).toFixed(3) + ")");
+    earthGrad.addColorStop(0.7, "rgba(14, 6, 3, " + (0.14 * shine).toFixed(3) + ")");
+    earthGrad.addColorStop(1.0, "rgba(4, 2, 2, 0)");
+    cCtx.fillStyle = earthGrad;
+    cCtx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
+    cCtx.restore();
+
+    // 4. Dynamic optical diamond-ring flare bleeding additively across the limb
+    var flarePower = Math.max(diamond, 0.24 * smoothstep(0.06, 0.3, dist));
     if (flarePower > 0.03) {
       var fx = cx + Math.cos(contactAngle) * sunR * 0.995;
       var fy = cy + Math.sin(contactAngle) * sunR * 0.995;
@@ -505,11 +481,285 @@
       cCtx.restore();
     }
 
-    // Stamp the fully composited eclipse once with gateAlpha
     eCtx.save();
     eCtx.globalAlpha = gateAlpha;
     eCtx.drawImage(eclipseCompCanvas, 0, 0, ew, eh);
     eCtx.restore();
+  }
+
+  /* ==========================================================================
+     TRANSITION 0 — GUILD HEIGHLINER (Prologue -> Act I)
+     Colossal matte cylinder hanging in silent orbit framing sunlit Arrakis
+     inside its bore; tiny monolithic dropships silently emerge downward
+     while the camera pushes steadily straight through into Act I ember.
+     ========================================================================== */
+  var hlStars = [];
+  var hlSeed = 4099;
+  function hlRand() {
+    hlSeed = (hlSeed * 16807) % 2147483647;
+    return (hlSeed - 1) / 2147483646;
+  }
+  for (var si = 0; si < 96; si++) {
+    hlStars.push({
+      x: hlRand(),
+      y: hlRand(),
+      r: 0.35 + hlRand() * 0.72,
+      a: 0.04 + hlRand() * 0.14
+    });
+  }
+
+  // 11 deterministic monolithic dropships (tiny Villeneuve scale — max width ~1.45% of viewport)
+  var hlShips = [
+    { xOff: -0.02, delay: 0.04, speed: 1.05, size: 1.0, driftX: -0.05, glow: 0.55 },
+    { xOff: 0.11, delay: 0.09, speed: 0.88, size: 0.78, driftX: 0.07, glow: 0.3 },
+    { xOff: -0.17, delay: 0.13, speed: 0.74, size: 0.62, driftX: -0.08, glow: 0.0 },
+    { xOff: 0.04, delay: 0.16, speed: 1.18, size: 1.08, driftX: 0.03, glow: 0.65 },
+    { xOff: -0.09, delay: 0.21, speed: 0.82, size: 0.72, driftX: -0.03, glow: 0.22 },
+    { xOff: 0.22, delay: 0.24, speed: 0.66, size: 0.52, driftX: 0.09, glow: 0.0 },
+    { xOff: -0.26, delay: 0.27, speed: 0.61, size: 0.46, driftX: -0.07, glow: 0.0 },
+    { xOff: 0.14, delay: 0.31, speed: 0.96, size: 0.86, driftX: 0.05, glow: 0.42 },
+    { xOff: -0.12, delay: 0.35, speed: 1.08, size: 0.92, driftX: -0.04, glow: 0.0 },
+    { xOff: 0.01, delay: 0.39, speed: 0.72, size: 0.56, driftX: 0.02, glow: 0.0 },
+    { xOff: -0.05, delay: 0.44, speed: 0.65, size: 0.42, driftX: -0.01, glow: 0.0 }
+  ];
+
+  function resizeHeighlinerCanvas() {
+    if (!hlCanvas) return;
+    hdpr = Math.min(window.devicePixelRatio || 1, 2);
+    hw = hlCanvas.clientWidth || window.innerWidth;
+    hh = hlCanvas.clientHeight || window.innerHeight;
+    hlCanvas.width = Math.round(hw * hdpr);
+    hlCanvas.height = Math.round(hh * hdpr);
+  }
+
+  function drawMonolithShip(ctx, x, y, w, h, alpha, glint) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+
+    // Sleek monolithic Atreides-scale drop vessel silhouette
+    var hwS = w * 0.5;
+    var hhS = h * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -hhS);
+    ctx.bezierCurveTo(hwS * 0.82, -hhS * 0.84, hwS * 1.05, hhS * 0.25, hwS * 0.52, hhS);
+    ctx.lineTo(-hwS * 0.52, hhS);
+    ctx.bezierCurveTo(-hwS * 1.05, hhS * 0.25, -hwS * 0.82, -hhS * 0.84, 0, -hhS);
+    ctx.closePath();
+
+    var hull = ctx.createLinearGradient(-hwS, 0, hwS, 0);
+    hull.addColorStop(0.0, "#050404");
+    hull.addColorStop(0.72, "#140f0c");
+    hull.addColorStop(1.0, "#332115");
+    ctx.fillStyle = hull;
+    ctx.fill();
+
+    // Whisper-thin sunlit bronze edge on right rim
+    ctx.strokeStyle = "rgba(232, 168, 102, 0.34)";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(hwS * 0.14, -hhS * 0.92);
+    ctx.bezierCurveTo(hwS * 0.86, -hhS * 0.72, hwS * 1.0, hhS * 0.22, hwS * 0.52, hhS * 0.92);
+    ctx.stroke();
+
+    // Restrained vertical amber slipstream glint centered cleanly on departure
+    if (glint > 0.05) {
+      var gh = h * 0.55;
+      var gg = ctx.createLinearGradient(0, -hhS, 0, -hhS - gh);
+      gg.addColorStop(0, "rgba(248, 200, 128, " + (0.42 * glint).toFixed(3) + ")");
+      gg.addColorStop(0.4, "rgba(196, 92, 26, " + (0.16 * glint).toFixed(3) + ")");
+      gg.addColorStop(1, "rgba(196, 92, 26, 0)");
+      ctx.fillStyle = gg;
+      ctx.fillRect(-w * 0.16, -hhS - gh, w * 0.32, gh);
+    }
+
+    ctx.restore();
+  }
+
+  function drawHeighliner(progress) {
+    if (!hCtx || hw === 0 || hh === 0) return;
+    hCtx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
+    hCtx.clearRect(0, 0, hw, hh);
+
+    var cx = hw * 0.5;
+    var cy = hh * 0.45;
+    var baseR = Math.min(hw, hh) * 0.34;
+
+    // Gentle approach into the mouth, then exponential push straight through into Act I
+    var approach = 0.9 + smoothstep(0.0, 0.64, progress) * 0.36;
+    var dive = Math.pow(smoothstep(0.58, 1.0, progress), 2.35) * 4.9;
+    var scale = approach + dive;
+
+    var outerRX = baseR * 1.2 * scale;
+    var outerRY = baseR * 0.72 * scale;
+    var innerRX = outerRX * 0.65;
+    var innerRY = outerRY * 0.67;
+
+    // 1. Deep austere orbital silence + whisper-faint star dust
+    hCtx.fillStyle = "#030202";
+    hCtx.fillRect(0, 0, hw, hh);
+
+    var starOp = 1 - smoothstep(0.65, 0.95, progress);
+    if (starOp > 0.01) {
+      hCtx.fillStyle = "rgba(242, 229, 207, 1)";
+      for (var i = 0; i < hlStars.length; i++) {
+        var st = hlStars[i];
+        hCtx.globalAlpha = st.a * starOp;
+        hCtx.beginPath();
+        hCtx.arc(st.x * hw, st.y * hh, st.r, 0, Math.PI * 2);
+        hCtx.fill();
+      }
+      hCtx.globalAlpha = 1;
+    }
+
+    // 2. Massive recessed cylindrical hull (layered dark silhouettes suggest miles of fuselage!)
+    var cylFade = 1 - smoothstep(0.76, 0.96, progress);
+    if (cylFade > 0.01) {
+      hCtx.save();
+      hCtx.globalAlpha = cylFade;
+      for (var bi = 4; bi >= 1; bi--) {
+        var step = bi / 4;
+        var bOffX = -outerRX * 0.06 * step;
+        var bOffY = -outerRY * 0.36 * step;
+        var bScale = 1 + step * 0.08;
+        var shade = Math.round(18 - step * 12);
+        hCtx.fillStyle = "rgb(" + shade + "," + Math.round(shade * 0.78) + "," + Math.round(shade * 0.64) + ")";
+        hCtx.beginPath();
+        hCtx.ellipse(cx + bOffX, cy + bOffY, outerRX * bScale, outerRY * bScale, 0, 0, Math.PI * 2);
+        hCtx.fill();
+      }
+
+      // Main dark metallic face ring
+      var faceGrad = hCtx.createRadialGradient(
+        cx - outerRX * 0.25,
+        cy - outerRY * 0.45,
+        innerRX * 0.85,
+        cx,
+        cy,
+        outerRX * 1.06
+      );
+      faceGrad.addColorStop(0.0, "#17110e");
+      faceGrad.addColorStop(0.55, "#090706");
+      faceGrad.addColorStop(0.92, "#1a110a");
+      faceGrad.addColorStop(1.0, "#050404");
+      hCtx.fillStyle = faceGrad;
+      hCtx.beginPath();
+      hCtx.ellipse(cx, cy, outerRX, outerRY, 0, 0, Math.PI * 2);
+      hCtx.fill();
+
+      // Razor-thin grazing sunlight along upper-left rim
+      hCtx.strokeStyle = "rgba(218, 178, 134, 0.24)";
+      hCtx.lineWidth = Math.max(0.8, 1.2 * Math.min(scale, 1.4));
+      hCtx.beginPath();
+      hCtx.ellipse(cx, cy, outerRX, outerRY, 0, Math.PI * 1.06, Math.PI * 1.6);
+      hCtx.stroke();
+
+      // Ultra-subtle concentric matte structural seams
+      hCtx.strokeStyle = "rgba(255, 226, 186, 0.045)";
+      hCtx.lineWidth = 1;
+      for (var ri = 1; ri <= 2; ri++) {
+        var f = 0.76 + ri * 0.08;
+        hCtx.beginPath();
+        hCtx.ellipse(cx, cy, outerRX * f, outerRY * f, 0, 0, Math.PI * 2);
+        hCtx.stroke();
+      }
+      hCtx.restore();
+    }
+
+    // 3. Fold-Space Window (clipped strictly inside the Heighliner's bore -> sunlit Arrakis limb!)
+    hCtx.save();
+    hCtx.beginPath();
+    hCtx.ellipse(cx, cy, innerRX, innerRY, 0, 0, Math.PI * 2);
+    hCtx.clip();
+
+    // Rich sunlit scorched Arrakis desert haze glowing inside the portal (matches Act I ember #461303 / #862706!)
+    var portalGrad = hCtx.createRadialGradient(
+      cx + innerRX * 0.06,
+      cy + innerRY * 0.42,
+      innerRY * 0.08,
+      cx,
+      cy,
+      Math.max(innerRX, innerRY) * 1.25
+    );
+    portalGrad.addColorStop(0.0, "#f29a4b");
+    portalGrad.addColorStop(0.28, "#c24c12");
+    portalGrad.addColorStop(0.62, "#6c1d05");
+    portalGrad.addColorStop(1.0, "#1c0903");
+    hCtx.fillStyle = portalGrad;
+    hCtx.fillRect(cx - innerRX, cy - innerRY, innerRX * 2, innerRY * 2);
+
+    // Curved sunlit planetary horizon arc inside the lower bore
+    var pR = innerRY * 2.15;
+    var pY = cy + pR + innerRY * 0.22;
+    var horizonGlow = hCtx.createRadialGradient(cx, pY - pR, 0, cx, pY, pR * 1.15);
+    horizonGlow.addColorStop(0.0, "rgba(255, 224, 168, 0.34)");
+    horizonGlow.addColorStop(0.18, "rgba(182, 68, 16, 0.28)");
+    horizonGlow.addColorStop(1.0, "rgba(70, 19, 3, 0)");
+    hCtx.fillStyle = horizonGlow;
+    hCtx.beginPath();
+    hCtx.arc(cx, pY - pR * 0.85, pR * 0.9, 0, Math.PI * 2);
+    hCtx.fill();
+
+    hCtx.fillStyle = "#3a1003";
+    hCtx.beginPath();
+    hCtx.arc(cx, pY, pR, 0, Math.PI * 2);
+    hCtx.fill();
+
+    // Inner bore rim shadow for deep cylindrical tunnel depth
+    var throat = hCtx.createRadialGradient(
+      cx,
+      cy,
+      Math.min(innerRX, innerRY) * 0.52,
+      cx,
+      cy,
+      Math.max(innerRX, innerRY) * 1.04
+    );
+    throat.addColorStop(0.0, "rgba(0,0,0,0)");
+    throat.addColorStop(0.75, "rgba(10, 4, 2, 0.32)");
+    throat.addColorStop(1.0, "rgba(4, 2, 2, 0.82)");
+    hCtx.fillStyle = throat;
+    hCtx.fillRect(cx - innerRX, cy - innerRY, innerRX * 2, innerRY * 2);
+    hCtx.restore();
+
+    // Razor-thin sunlit amber lip hugging the bottom inside curve of the Heighliner mouth
+    if (cylFade > 0.01) {
+      hCtx.save();
+      hCtx.globalAlpha = cylFade * 0.5;
+      hCtx.strokeStyle = "rgba(244, 168, 92, 0.42)";
+      hCtx.lineWidth = Math.max(0.8, 1.15 * Math.min(scale, 1.5));
+      hCtx.beginPath();
+      hCtx.ellipse(cx, cy, innerRX, innerRY, 0, Math.PI * 0.14, Math.PI * 0.86);
+      hCtx.stroke();
+      hCtx.restore();
+    }
+
+    // 4. Tiny monolithic dropships silently falling downward out of the Heighliner mouth!
+    var maxShipW = Math.min(hw * 0.015, 20);
+    var shipFadeOut = 1 - smoothstep(0.74, 0.92, progress);
+    if (shipFadeOut > 0.01) {
+      for (var k = 0; k < hlShips.length; k++) {
+        var sh = hlShips[k];
+        var t = clamp((progress - sh.delay) / 0.62, 0, 1);
+        if (t <= 0 || t >= 1) continue;
+        var eased = Math.pow(t, 1.35);
+        var sx = cx + sh.xOff * innerRX * 1.55 + sh.driftX * innerRX * eased;
+        var sy = cy + innerRY * 0.18 + eased * (hh * 0.66 * sh.speed);
+        var persp = 0.48 + eased * 0.72;
+        var w = maxShipW * sh.size * persp * Math.min(scale, 1.45);
+        var h = w * 2.85;
+        var sOp = smoothstep(0.0, 0.14, t) * (1 - smoothstep(0.72, 1.0, t)) * shipFadeOut;
+        var glint = sh.glow * smoothstep(0.04, 0.22, t) * (1 - smoothstep(0.38, 0.72, t));
+        drawMonolithShip(hCtx, sx, sy, w, h, sOp, glint);
+      }
+    }
+
+    // 5. Final seamless dissolve into exact Act I ember-deep (#461303) as camera flies through the mouth
+    var emberFill = smoothstep(0.72, 0.96, progress);
+    if (emberFill > 0.005) {
+      hCtx.fillStyle = "rgba(70, 19, 3, " + emberFill.toFixed(3) + ")";
+      hCtx.fillRect(0, 0, hw, hh);
+    }
   }
 
   function tick() {
@@ -521,6 +771,7 @@
     }
 
     if (prefersReduced) {
+      drawHeighliner(0.45);
       drawTotalEclipse(0.5);
       return;
     }
@@ -530,6 +781,16 @@
       prologueImg.style.transform =
         "scale(" + (1.03 + pRatio * 0.12).toFixed(3) + ")";
       prologueImg.style.opacity = clamp(0.9 - pRatio * 0.45, 0.25, 0.9).toFixed(3);
+    }
+
+    if (hlGate && hlCanvas && hlTitle) {
+      var hp = getProgress(hlGate);
+      drawHeighliner(hp);
+
+      var hlOp = smoothstep(0.24, 0.38, hp) * (1 - smoothstep(0.62, 0.78, hp));
+      hlTitle.style.opacity = hlOp.toFixed(3);
+      hlTitle.style.transform =
+        "translate3d(0," + ((1 - hlOp) * 12).toFixed(1) + "px,0)";
     }
 
     if (eclipseGate && eclipseCanvas && eclipseTitle) {
@@ -613,6 +874,7 @@
   window.addEventListener(
     "resize",
     function () {
+      resizeHeighlinerCanvas();
       resizeEclipseCanvas();
       resizeWormCanvas();
       requestTick();
@@ -620,6 +882,7 @@
     { passive: true }
   );
 
+  resizeHeighlinerCanvas();
   resizeEclipseCanvas();
   resizeWormCanvas();
   tick();
