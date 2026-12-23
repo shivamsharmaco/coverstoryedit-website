@@ -1,0 +1,1100 @@
+/* ==========================================================================
+   folklore & evermore — Standalone Sister-Record Feature
+   Side I: Silver-Halide Mist & Graphite (folklore, Jul 2020)
+   Side II: Pine Shadow, Burnt Wool Plaid & Parchment (evermore, Dec 2020)
+   Type: IM Fell DW Pica Italic · Cormorant Garamond · IBM Plex Mono
+   ========================================================================== */
+
+:root {
+  /* folklore palette — B&W silver gelatin & fog */
+  --mist-paper: #e9e7e2;
+  --mist-soft: #dedbd4;
+  --mist-ink: #1b1b19;
+  --mist-muted: #595853;
+  --mist-rule: rgba(27, 27, 25, 0.16);
+  --darkroom: #10100f;
+
+  /* evermore palette — autumn plaid, pine shadow & winter cloak */
+  --pine-deep: #18201b;
+  --pine: #222d26;
+  --moss: #334337;
+  --rust: #b05626;
+  --rust-deep: #8b3f19;
+  --amber: #d48c46;
+  --parchment: #f0e8d8;
+  --parchment-soft: #e6dcc7;
+  --espresso: #211a14;
+  --espresso-muted: #66584a;
+  --ever-rule: rgba(240, 232, 216, 0.15);
+  --sleeve-rule: rgba(33, 26, 20, 0.15);
+
+  --font-display: "IM Fell DW Pica", Georgia, serif;
+  --font-body: "Cormorant Garamond", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --gutter: clamp(22px, 5vw, 80px);
+  --max-w: 1320px;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--darkroom);
+  color: var(--mist-ink);
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(176, 86, 38, 0.45) var(--darkroom);
+}
+
+::selection {
+  background: var(--rust);
+  color: var(--parchment);
+}
+
+body {
+  background: var(--darkroom);
+  font-family: var(--font-body);
+  font-size: 19px;
+  line-height: 1.68;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 1px solid var(--rust);
+  outline-offset: 4px;
+}
+
+/* Subtle cold-press paper / film grain overlay */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* Minimal translucent return bar (uses difference blend so it reads over B&W, pine, and parchment) */
+.story-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px var(--gutter);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 230, 0.88);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.story-nav a {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  transition: opacity 220ms var(--ease-soft);
+}
+
+.story-nav a:hover {
+  opacity: 0.65;
+}
+
+.story-nav__meta {
+  opacity: 0.72;
+}
+
+/* Shared container */
+.act-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: clamp(88px, 12vw, 152px) var(--gutter);
+}
+
+/* ==========================================================================
+   PROLOGUE — MISTY NEGATIVE SPACE & IM FELL DW PICA ITALIC
+   ========================================================================== */
+.prologue {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 96px var(--gutter) 72px;
+  background: var(--darkroom);
+  color: #f3f1ec;
+  overflow: hidden;
+}
+
+.prologue__backdrop {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+}
+
+.prologue__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  filter: grayscale(1) contrast(1.04) brightness(0.76);
+  transform: scale(1.08);
+  will-change: transform;
+}
+
+.prologue__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(16, 16, 15, 0.08) 0%, rgba(16, 16, 15, 0.62) 100%),
+    linear-gradient(to bottom, rgba(16, 16, 15, 0.35) 0%, rgba(16, 16, 15, 0.14) 48%, rgba(16, 16, 15, 0.72) 100%);
+}
+
+.prologue__content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 820px;
+}
+
+.prologue__kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(243, 241, 236, 0.78);
+  margin-bottom: 24px;
+}
+
+.prologue__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(3.2rem, 8.6vw, 7.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  color: #f7f5f0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.14em 0.24em;
+  text-shadow: 0 12px 42px rgba(0, 0, 0, 0.38);
+}
+
+.prologue__amp {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.56em;
+  opacity: 0.72;
+}
+
+.prologue__subtitle {
+  margin: 28px auto 0;
+  max-width: 46ch;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.08rem, 1.55vw, 1.32rem);
+  line-height: 1.55;
+  color: rgba(243, 241, 236, 0.86);
+}
+
+.prologue__cue {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 24px;
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  opacity: 0.72;
+  transition: opacity 220ms var(--ease-soft);
+}
+
+.prologue__cue:hover {
+  opacity: 1;
+}
+
+.prologue__cue span {
+  display: block;
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, rgba(247, 245, 240, 0), rgba(247, 245, 240, 0.92));
+  animation: breath 2.6s ease-in-out infinite;
+}
+
+@keyframes breath {
+  0%, 100% { transform: scaleY(0.65); opacity: 0.55; transform-origin: top; }
+  50% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+}
+
+/* ==========================================================================
+   SHARED EDITORIAL TYPOGRAPHY & PLATES
+   ========================================================================== */
+.era-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 28px;
+  margin-bottom: clamp(44px, 6vw, 76px);
+}
+
+.era-head--light {
+  border-bottom: 1px solid var(--mist-rule);
+}
+
+.era-head--warm {
+  border-bottom: 1px solid var(--ever-rule);
+}
+
+.era-head__num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 8px;
+}
+
+.era-head h2 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+}
+
+.era-head__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+/* Plate framing */
+.plate-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plate-wrap figcaption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.plate {
+  position: relative;
+  overflow: hidden;
+  background: var(--darkroom);
+}
+
+/* Trims tiny rounded white screenshot corners cleanly */
+.plate--film img,
+.plate--inset img {
+  transform: scale(1.04);
+  transition: transform 900ms var(--ease-soft);
+}
+
+.plate--film:hover img,
+.plate--inset:hover img {
+  transform: scale(1.065);
+}
+
+/* Preserves authentic medium-format rounded black borders */
+.plate--darkroom {
+  background: #0d0d0c;
+  padding: 0;
+}
+
+.plate--darkroom-warm {
+  background: #101411;
+  padding: 0;
+}
+
+.plate--wide-crop img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+/* Prose slots */
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 58ch;
+}
+
+.prose p {
+  font-size: clamp(1.12rem, 1.35vw, 1.24rem);
+  line-height: 1.72;
+}
+
+.prose h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 2.5vw, 2.2rem);
+  line-height: 1.15;
+  margin-top: 12px;
+}
+
+.prose--paper {
+  color: var(--mist-ink);
+}
+
+.prose--parchment {
+  color: var(--parchment);
+}
+
+.slot-note {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.56;
+}
+
+.pull-quote {
+  margin-top: 14px;
+  padding: 20px 0 6px 24px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.38rem, 2.1vw, 1.78rem);
+  line-height: 1.38;
+}
+
+.pull-quote--paper {
+  border-left: 1.5px solid rgba(27, 27, 25, 0.32);
+  color: #171715;
+}
+
+.pull-quote--warm {
+  border-left: 1.5px solid var(--amber);
+  color: #f6efe2;
+}
+
+/* ==========================================================================
+   ACT I — folklore (SILVER-GELATIN MONOCHROME)
+   ========================================================================== */
+.act-folklore {
+  background: var(--mist-paper);
+  color: var(--mist-ink);
+}
+
+.folk-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  margin-bottom: clamp(72px, 9vw, 128px);
+}
+
+.folk-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 3.6vw, 48px);
+  align-items: start;
+  margin-bottom: clamp(72px, 10vw, 132px);
+}
+
+.folk-gallery__stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.6vw, 44px);
+}
+
+.folk-gallery__tall .plate img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+/* Teenage Love Triangle — three-column annotation */
+.triangle-block {
+  padding-top: clamp(44px, 6vw, 72px);
+  border-top: 1px solid var(--mist-rule);
+}
+
+.section-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.section-label h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+
+.section-label span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mist-muted);
+}
+
+.triangle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 44px);
+}
+
+.triangle-card {
+  padding-top: 18px;
+  border-top: 1px solid var(--mist-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.triangle-card__num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mist-muted);
+}
+
+.triangle-card h4 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.4vw, 2.2rem);
+  line-height: 1.08;
+}
+
+.triangle-card__voice {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mist-muted);
+  margin-bottom: 6px;
+}
+
+.slot-copy {
+  font-size: 1.05rem;
+  line-height: 1.62;
+  color: #363532;
+}
+
+/* ==========================================================================
+   SCROLL TRANSITION I — THE FOG WARMS INTO AUTUMN
+   ========================================================================== */
+.season-gate {
+  position: relative;
+  height: 180svh;
+  background: var(--darkroom);
+}
+
+.season-gate__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.season-gate__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.season-gate__fog {
+  background: linear-gradient(180deg, #d7d4cd 0%, #5b5a55 52%, #191917 100%);
+  opacity: 1;
+}
+
+.season-gate__autumn {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(176, 86, 38, 0.38) 0%, rgba(24, 32, 27, 0.92) 66%),
+    linear-gradient(180deg, #1b1713 0%, #2a1c14 48%, var(--pine-deep) 100%);
+  opacity: 0;
+}
+
+.season-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.season-gate__text {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 var(--gutter);
+  color: var(--parchment);
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.season-gate__date {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(240, 232, 216, 0.72);
+  margin-bottom: 14px;
+}
+
+.season-gate__text h2 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5.8vw, 4.8rem);
+  line-height: 1.05;
+  text-shadow: 0 10px 36px rgba(0, 0, 0, 0.42);
+}
+
+/* ==========================================================================
+   ACT II — evermore (PINE, BURNT-ORANGE WOOL & PARCHMENT)
+   ========================================================================== */
+.act-evermore {
+  background:
+    radial-gradient(ellipse at 82% 16%, rgba(176, 86, 38, 0.14) 0%, transparent 48%),
+    var(--pine-deep);
+  color: var(--parchment);
+}
+
+.ever-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  margin-bottom: clamp(72px, 9vw, 128px);
+}
+
+.swatch-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  background: var(--sw);
+  border: 1px solid rgba(240, 232, 216, 0.22);
+}
+
+.ever-wide {
+  margin-bottom: clamp(72px, 9vw, 128px);
+}
+
+.ever-duet {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+
+.margin-note {
+  margin-top: 18px;
+  padding: 20px 22px;
+  background: rgba(240, 232, 216, 0.05);
+  border-left: 2px solid var(--rust);
+}
+
+.margin-note__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+
+.margin-note p {
+  font-size: 1.05rem;
+  line-height: 1.62;
+  color: rgba(240, 232, 216, 0.86);
+}
+
+/* ==========================================================================
+   SCROLL TRANSITION II — SNOW IN THE WILLOW WOODS
+   ========================================================================== */
+.winter-gate {
+  position: relative;
+  height: 170svh;
+  background: #0d1310;
+}
+
+.winter-gate__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.winter-gate__sticky img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 26%;
+  filter: brightness(0.78) contrast(1.04);
+  will-change: transform;
+}
+
+.winter-gate__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(13, 19, 16, 0.14) 0%, rgba(13, 19, 16, 0.62) 100%),
+    linear-gradient(to bottom, rgba(24, 32, 27, 0.55) 0%, rgba(13, 19, 16, 0.18) 45%, rgba(24, 24, 22, 0.66) 100%);
+}
+
+.snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.winter-gate__title {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 var(--gutter);
+  color: #f6f3ed;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.winter-gate__kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.76;
+  margin-bottom: 12px;
+}
+
+.winter-gate__title h2 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5.6vw, 4.6rem);
+  line-height: 1.04;
+  text-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   ACT III — LINEN-SLEEVE DUAL TRACKLIST & SOUND ROOM
+   ========================================================================== */
+.act-sleeve {
+  background: var(--parchment);
+  color: var(--espresso);
+}
+
+.sleeve-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--sleeve-rule);
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+
+.sleeve-head h2 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.8vw, 3.9rem);
+  line-height: 1;
+}
+
+.sleeve-head__sub {
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--espresso-muted);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border: 1px solid rgba(33, 26, 20, 0.22);
+  color: var(--espresso-muted);
+  transition: all 220ms var(--ease-soft);
+}
+
+.filter-btn:hover {
+  border-color: var(--espresso);
+  color: var(--espresso);
+}
+
+.filter-btn.is-active {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--parchment);
+}
+
+.dual-tracklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(36px, 5vw, 84px);
+  margin-bottom: clamp(48px, 6vw, 72px);
+}
+
+.album-col__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+}
+
+.album-col--folk .album-col__head {
+  border-bottom: 1.5px solid var(--mist-ink);
+}
+
+.album-col--ever .album-col__head {
+  border-bottom: 1.5px solid var(--rust);
+}
+
+.album-col__head h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  line-height: 1;
+}
+
+.album-col--ever .album-col__head h3 {
+  color: var(--rust-deep);
+}
+
+.album-col__head span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--espresso-muted);
+}
+
+.track-list {
+  list-style: none;
+}
+
+.track-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 6px;
+  border-bottom: 1px solid rgba(33, 26, 20, 0.1);
+  transition: opacity 280ms var(--ease-soft), background-color 220ms var(--ease-soft);
+}
+
+.track-row .t-num,
+.track-row .t-dur {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--espresso-muted);
+}
+
+.track-row .t-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.25;
+}
+
+.track-row .t-title em {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--espresso-muted);
+}
+
+.track-row--bonus {
+  border-bottom-style: dashed;
+}
+
+.track-row.is-dimmed {
+  opacity: 0.22;
+}
+
+.album-col--folk .track-row.is-highlighted {
+  background: rgba(27, 27, 25, 0.07);
+}
+
+.album-col--ever .track-row.is-highlighted {
+  background: rgba(176, 86, 38, 0.11);
+}
+
+/* Ambient listening strip */
+.ambient-strip {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  background: var(--parchment-soft);
+  border: 1px solid var(--sleeve-rule);
+}
+
+.audio-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--espresso);
+  display: grid;
+  place-items: center;
+  color: var(--espresso);
+  transition: background-color 220ms var(--ease-soft), color 220ms var(--ease-soft);
+}
+
+.audio-btn:hover,
+.audio-btn.is-playing {
+  background: var(--espresso);
+  color: var(--parchment);
+}
+
+.audio-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audio-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.audio-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--espresso);
+}
+
+.mood-toggle {
+  display: flex;
+  gap: 6px;
+}
+
+.mood-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid rgba(33, 26, 20, 0.24);
+  color: var(--espresso-muted);
+  transition: all 200ms var(--ease-soft);
+}
+
+.mood-btn.is-active {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: var(--parchment);
+}
+
+.audio-wave {
+  width: 100%;
+  max-width: 420px;
+  height: 22px;
+  display: block;
+}
+
+.credits-line {
+  margin-top: 28px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--espresso-muted);
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* ==========================================================================
+   EPILOGUE — QUIET RETURN TO COVER STORY EDIT
+   ========================================================================== */
+.epilogue {
+  background: var(--darkroom);
+  color: var(--mist-paper);
+  padding: clamp(88px, 12vw, 148px) var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 36px;
+}
+
+.epilogue__frame {
+  width: min(100%, 420px);
+  overflow: hidden;
+  background: var(--darkroom);
+}
+
+.epilogue__frame img {
+  filter: grayscale(1) contrast(1.04);
+}
+
+.epilogue__close {
+  max-width: 46ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+  line-height: 1.45;
+  color: rgba(233, 231, 226, 0.9);
+}
+
+.epilogue__return {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 12px 22px;
+  border: 1px solid rgba(233, 231, 226, 0.28);
+  transition: all 240ms var(--ease-soft);
+}
+
+.epilogue__return:hover {
+  background: var(--mist-paper);
+  color: var(--darkroom);
+  border-color: var(--mist-paper);
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 920px) {
+  .folk-spread,
+  .folk-gallery,
+  .ever-spread,
+  .ever-duet,
+  .dual-tracklist {
+    grid-template-columns: 1fr;
+  }
+
+  .triangle-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .era-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .era-head__meta {
+    align-items: flex-start;
+  }
+
+  .ever-spread__cover {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .prologue__cue span {
+    animation: none;
+  }
+  .plate img {
+    transition: none;
+  }
+}
