@@ -57,6 +57,7 @@
   var wormCanvas = document.getElementById("worm-canvas");
 
   var sbGate = document.getElementById("stoneburner-gate");
+  var sbWarning = document.getElementById("sb-warning");
   var sbColumn = document.getElementById("sb-column");
   var sbBlind = document.getElementById("sb-blind");
   var sbWhiteout = document.getElementById("sb-whiteout");
@@ -727,37 +728,48 @@
       drawDustWall(wp);
     }
 
-    /* Transition II: Movie-accurate Stoneburner -> luminous warm cream (zero muddy gray dip) */
+    /* Transition II: Dark warning beat -> Movie-accurate Stoneburner -> luminous warm cream */
     if (sbGate && sbColumn && sbBlind && sbWhiteout && sbWarmWash && sbDaylight) {
       var sp = getProgress(sbGate);
 
-      // Phase 1 (0.04 - 0.36): Narrow vertical pillar of pure white light ignites in pitch black, then widens across viewport
-      var colOp = smoothstep(0.04, 0.12, sp) * (1 - smoothstep(0.34, 0.44, sp));
-      var colProgress = clamp((sp - 0.10) / 0.24, 0, 1);
+      // Phase 0 (entry -> 0.26): Quiet lore warning sits in pitch black before the beam slits open
+      if (sbWarning) {
+        var sRect = sbGate.getBoundingClientRect();
+        var sbEnter = smootherstep(window.innerHeight * 0.65, 0, sRect.top);
+        var warnOut = 1 - smootherstep(0.15, 0.26, sp);
+        var warnOp = sbEnter * warnOut;
+        var warnScale = 1.0 - smootherstep(0.15, 0.26, sp) * 0.015;
+        sbWarning.style.opacity = warnOp.toFixed(3);
+        sbWarning.style.transform = "scale(" + warnScale.toFixed(4) + ")";
+      }
+
+      // Phase 1 (0.23 - 0.52): Narrow vertical pillar of pure white light ignites in pitch black, then widens across viewport
+      var colOp = smoothstep(0.23, 0.30, sp) * (1 - smoothstep(0.46, 0.54, sp));
+      var colProgress = clamp((sp - 0.29) / 0.17, 0, 1);
       var colScaleX = 0.15 + Math.pow(colProgress, 2.7) * 98;
       sbColumn.style.opacity = colOp.toFixed(3);
       sbColumn.style.transform =
         "translateX(-50%) scaleX(" + colScaleX.toFixed(2) + ")";
 
-      // Phase 2 (0.22 - 0.72): Pure white flash peaks at 1.0, sealing black completely before warming into Arrakeen cream
-      var burnUp = smoothstep(0.22, 0.34, sp);
-      var burnRelease = 1 - smoothstep(0.42, 0.74, sp);
+      // Phase 2 (0.38 - 0.78): Pure white flash peaks at 1.0, sealing black completely before warming into Arrakeen cream
+      var burnUp = smoothstep(0.38, 0.48, sp);
+      var burnRelease = 1 - smoothstep(0.54, 0.78, sp);
       var whiteOp = burnUp * burnRelease;
       sbWhiteout.style.opacity = whiteOp.toFixed(3);
 
-      // Phase 3 (0.30 - 0.42): Warm cream parchment rises to 1.0 UNDERNEATH the white flash so zero dark background bleeds through
-      var warmOp = smoothstep(0.30, 0.40, sp);
+      // Phase 3 (0.44 - 0.53): Warm cream parchment rises to 1.0 UNDERNEATH the white flash so zero dark background bleeds through
+      var warmOp = smoothstep(0.44, 0.53, sp);
       sbWarmWash.style.opacity = warmOp.toFixed(3);
 
-      // Phase 4 (0.38 - 0.80): High-contrast warm monochrome silhouette echo gently burns into the sunlit cream paper
+      // Phase 4 (0.50 - 0.84): High-contrast warm monochrome silhouette echo gently burns into the sunlit cream paper
       var blindOp =
-        smoothstep(0.38, 0.52, sp) * (1 - smoothstep(0.64, 0.82, sp)) * 0.78;
-      var blindScale = 1.04 - clamp((sp - 0.38) / 0.44, 0, 1) * 0.04;
+        smoothstep(0.50, 0.62, sp) * (1 - smoothstep(0.70, 0.85, sp)) * 0.78;
+      var blindScale = 1.04 - clamp((sp - 0.50) / 0.35, 0, 1) * 0.04;
       sbBlind.style.opacity = blindOp.toFixed(3);
       sbBlind.style.transform = "scale(" + blindScale.toFixed(3) + ")";
 
-      // Phase 5 (0.68 - 0.90): Arrakeen title settles effortlessly on the matched #efe6d2 surface
-      var dayOp = smoothstep(0.68, 0.90, sp);
+      // Phase 5 (0.74 - 0.94): Arrakeen title settles effortlessly on the matched #efe6d2 surface
+      var dayOp = smoothstep(0.74, 0.94, sp);
       var dayY = (1 - dayOp) * 14;
       sbDaylight.style.opacity = dayOp.toFixed(3);
       sbDaylight.style.transform = "translate3d(0," + dayY.toFixed(1) + "px,0)";

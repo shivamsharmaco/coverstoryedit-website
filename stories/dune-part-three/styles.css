@@ -815,7 +815,7 @@ button:focus-visible {
    ========================================================================== */
 .sb-gate {
   position: relative;
-  height: 165vh;
+  height: 220vh;
   background: #030202;
 }
 
@@ -828,6 +828,43 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Quiet lore-friendly warning beat sitting in pitch black before ignition */
+.sb-warning {
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  z-index: 2;
+  opacity: 0;
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+.sb-warning__line {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: rgba(242, 229, 207, 0.9);
+  max-width: 28ch;
+  text-wrap: balance;
+}
+
+.sb-warning__note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(216, 199, 168, 0.48);
 }
 
 /* Narrow blinding vertical pillar of white light (expands horizontally on scroll) */
@@ -1364,7 +1401,7 @@ button:focus-visible {
   }
 
   .sb-gate {
-    height: 130vh;
+    height: 180vh;
   }
 }
 
@@ -1420,6 +1457,7 @@ button:focus-visible {
 
   .worm-canvas,
   .worm-gate__pan,
+  .sb-warning,
   .sb-column,
   .sb-whiteout,
   .sb-blind {

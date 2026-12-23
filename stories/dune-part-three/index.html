@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261223k">
+  <link rel="stylesheet" href="./styles.css?v=20261223l">
 </head>
 <body>
 
@@ -245,6 +245,12 @@
     <!-- Transition II: Stoneburner (movie-accurate: dark -> narrow vertical white column -> full white wash -> extreme B&W sound-film sight -> daylight) -->
     <div id="stoneburner-gate" class="sb-gate" aria-hidden="true">
       <div class="sb-gate__sticky">
+        <!-- Lore-friendly warning sitting in pitch black before the stoneburner ignites -->
+        <div id="sb-warning" class="sb-warning">
+          <p class="sb-warning__line">Cover your eyes before the stone burns.</p>
+          <span class="sb-warning__note">Brief white flash ahead</span>
+        </div>
+
         <!-- Stark extreme high-contrast B&W echo of Linus Sandgren's sound-film blindness stock -->
         <div id="sb-blind" class="sb-blind">
           <img src="./images/frames/sun-standoff-clean.jpg" alt="">
@@ -437,6 +443,6 @@
 
   </main>
 
-  <script src="./story.js?v=20261223k"></script>
+  <script src="./story.js?v=20261223l"></script>
 </body>
 </html>
