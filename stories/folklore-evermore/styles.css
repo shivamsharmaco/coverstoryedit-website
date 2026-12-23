@@ -149,7 +149,8 @@ a:focus-visible {
    ========================================================================== */
 .title-leaf {
   position: relative;
-  min-height: 96svh;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -319,6 +320,52 @@ a:focus-visible {
 .excerpt--warm {
   border-left-color: var(--ochre);
   color: #f0e8d9;
+}
+
+/* Vintage drop cap — JS applies .has-dropcap automatically once real prose replaces [placeholders] */
+.has-dropcap::first-letter {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 400;
+  float: left;
+  font-size: 3.4em;
+  line-height: 0.82;
+  padding: 0.08em 0.14em 0 0;
+  color: var(--graphite);
+}
+
+.manuscript--warm .has-dropcap::first-letter {
+  color: var(--ochre);
+}
+
+/* Quiet typographic fleuron / section ornament between spreads */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: clamp(52px, 7vw, 88px) auto;
+  max-width: 260px;
+  color: rgba(38, 38, 35, 0.42);
+  font-family: var(--font-book);
+  font-size: 1.05rem;
+}
+
+.ornament::before,
+.ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cotton-rule);
+}
+
+.ornament--warm {
+  color: rgba(181, 141, 82, 0.62);
+}
+
+.ornament--warm::before,
+.ornament--warm::after {
+  background: var(--pine-rule);
 }
 
 /* ==========================================================================
@@ -709,6 +756,32 @@ a:focus-visible {
 /* Spotify players framed cleanly in the folded sleeve */
 .record-player {
   margin-top: 26px;
+}
+
+.record-player__label {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--bark);
+  margin-bottom: 10px;
+}
+
+/* Hidden tactile warmth when hovering any echoed track (1-8) or its footnote */
+.sleeve-list li[data-echo],
+.footnotes__list li[data-echo] {
+  transition: background-color 240ms var(--ease), color 240ms var(--ease);
+}
+
+.sleeve-list li[data-echo] {
+  cursor: pointer;
+}
+
+.sleeve-list li.is-echo-warm {
+  background: rgba(143, 73, 39, 0.085);
+}
+
+.footnotes__list li.is-echo-warm {
+  color: var(--rust);
 }
 
 .record-player iframe {

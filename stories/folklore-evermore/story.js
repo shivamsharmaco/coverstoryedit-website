@@ -199,9 +199,9 @@
     const dark = isDark(smoothTipY);
 
     // Matte graphite/linen in folklore -> muted antique gold in evermore (zero glow)
-    const coolCol = dark ? [204, 200, 190] : [78, 76, 70];
-    const warmCol = dark ? [196, 152, 86] : [148, 102, 46];
-    const alpha = dark ? 0.46 : 0.44;
+    const coolCol = dark ? [214, 208, 196] : [64, 62, 57];
+    const warmCol = dark ? [208, 162, 92] : [142, 94, 40];
+    const alpha = dark ? 0.64 : 0.62;
 
     const grad = ctx.createLinearGradient(0, vis[0].y, 0, vis[vis.length - 1].y || 1);
     grad.addColorStop(0, mix(coolCol, warmCol, w0, alpha));
@@ -210,7 +210,7 @@
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.45;
     ctx.strokeStyle = grad;
     ctx.beginPath();
     ctx.moveTo(vis[0].x, vis[0].y);
@@ -223,10 +223,35 @@
     ctx.lineTo(last.x, last.y);
     ctx.stroke();
 
-    // Small un-glowing inked knot/dot at the tip
-    ctx.fillStyle = mix(coolCol, warmCol, w1, 0.72);
+    // Subtle stitched binding tick marks at chapter starts
+    const chapterIds = ["folklore", "season-turn", "evermore", "liner-notes"];
+    ctx.lineWidth = 1.1;
+    chapterIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const yDoc = absRect(el).top + 38;
+      if (yDoc < visTop || yDoc > visBot) return;
+      let nearest = vis[0];
+      let best = Infinity;
+      for (const pt of vis) {
+        const d = Math.abs(pt.docY - yDoc);
+        if (d < best) {
+          best = d;
+          nearest = pt;
+        }
+      }
+      const w = warmthAt(yDoc);
+      ctx.strokeStyle = mix(coolCol, warmCol, w, 0.72);
+      ctx.beginPath();
+      ctx.moveTo(nearest.x - 6, yDoc - sy);
+      ctx.lineTo(nearest.x + 6, yDoc - sy);
+      ctx.stroke();
+    });
+
+    // Small un-glowing inked knot at the tip
+    ctx.fillStyle = mix(coolCol, warmCol, w1, 0.85);
     ctx.beginPath();
-    ctx.arc(last.x, last.y, 2.2, 0, Math.PI * 2);
+    ctx.arc(last.x, last.y, 2.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -266,6 +291,45 @@
     drawTwine();
     if (!prefersReduced) requestAnimationFrame(tick);
   }
+
+  /* ------------------------------------------------------------------------
+     4. Vintage Drop Caps (activates automatically once [placeholders] are replaced)
+     ------------------------------------------------------------------------ */
+  [
+    "#folklore .spread--opener .manuscript p",
+    "#evermore .ever-opening .manuscript p",
+  ].forEach((sel) => {
+    const p = document.querySelector(sel);
+    if (p && !p.textContent.trim().startsWith("[")) {
+      p.classList.add("has-dropcap");
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     5. Hidden Tactile Echo Warmth (hover/tap any track 1-8 or its footnote)
+     ------------------------------------------------------------------------ */
+  const echoItems = document.querySelectorAll("[data-echo]");
+  let lockedEcho = null;
+
+  function setEchoWarm(id) {
+    echoItems.forEach((el) => {
+      el.classList.toggle("is-echo-warm", Boolean(id) && el.dataset.echo === id);
+    });
+  }
+
+  echoItems.forEach((el) => {
+    const id = el.dataset.echo;
+    el.addEventListener("mouseenter", () => {
+      if (!lockedEcho) setEchoWarm(id);
+    });
+    el.addEventListener("mouseleave", () => {
+      if (!lockedEcho) setEchoWarm(null);
+    });
+    el.addEventListener("click", () => {
+      lockedEcho = lockedEcho === id ? null : id;
+      setEchoWarm(lockedEcho);
+    });
+  });
 
   resize();
   onScroll();
