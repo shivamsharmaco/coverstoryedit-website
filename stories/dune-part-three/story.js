@@ -73,25 +73,25 @@
     return (seed - 1) / 2147483646;
   }
 
-  for (var i = 0; i < 220; i++) {
+  for (var i = 0; i < 120; i++) {
     grains.push({
-      xOff: (rand() - 0.5) * 0.85,
+      xOff: (rand() - 0.5) * 0.96,
       y: rand(),
-      len: 12 + rand() * 110,
-      thick: 0.6 + rand() * 2.1,
-      alpha: 0.08 + rand() * 0.36,
-      drift: 0.65 + rand() * 0.75,
-      warm: rand() > 0.28
+      len: 44 + rand() * 165,
+      thick: 1.0 + rand() * 3.4,
+      alpha: 0.025 + rand() * 0.075,
+      drift: 0.6 + rand() * 0.8,
+      warm: rand() > 0.25
     });
   }
 
-  for (var j = 0; j < 44; j++) {
+  for (var j = 0; j < 64; j++) {
     plumes.push({
-      xOff: (rand() - 0.5) * 0.58,
+      xOff: (rand() - 0.5) * 0.72,
       y: rand(),
-      rad: 0.18 + rand() * 0.34,
+      rad: 0.22 + rand() * 0.42,
       tone: rand(),
-      alpha: 0.22 + rand() * 0.44
+      alpha: 0.16 + rand() * 0.34
     });
   }
 
@@ -109,36 +109,43 @@
     wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     wCtx.clearRect(0, 0, cw, ch);
 
-    var frontX = (-0.28 + progress * 1.56) * cw;
+    var frontX = (-0.36 + progress * 1.72) * cw;
     var intensity =
-      smoothstep(0.0, 0.16, progress) * (1 - smoothstep(0.84, 1.0, progress));
+      smoothstep(0.0, 0.2, progress) * (1 - smoothstep(0.8, 1.0, progress));
     if (intensity <= 0.004) return;
 
-    // 1. Broad soft sandstorm veil sweeping left -> right
-    var curtain = wCtx.createLinearGradient(frontX - cw * 0.55, 0, frontX + cw * 0.32, 0);
-    curtain.addColorStop(0.0, "rgba(13, 10, 7, 0)");
-    curtain.addColorStop(0.28, "rgba(92, 42, 16, " + (0.48 * intensity).toFixed(3) + ")");
-    curtain.addColorStop(0.56, "rgba(176, 98, 38, " + (0.72 * intensity).toFixed(3) + ")");
-    curtain.addColorStop(0.78, "rgba(222, 168, 92, " + (0.58 * intensity).toFixed(3) + ")");
+    // 1. Ultra-broad soft bell-curve sandstorm veil (zero sharp leading or trailing edge)
+    var curtain = wCtx.createLinearGradient(
+      frontX - cw * 0.82,
+      0,
+      frontX + cw * 0.62,
+      0
+    );
+    curtain.addColorStop(0.0, "rgba(7, 5, 4, 0)");
+    curtain.addColorStop(0.18, "rgba(62, 28, 12, " + (0.28 * intensity).toFixed(3) + ")");
+    curtain.addColorStop(0.38, "rgba(116, 56, 22, " + (0.58 * intensity).toFixed(3) + ")");
+    curtain.addColorStop(0.56, "rgba(176, 102, 42, " + (0.76 * intensity).toFixed(3) + ")");
+    curtain.addColorStop(0.74, "rgba(218, 168, 98, " + (0.52 * intensity).toFixed(3) + ")");
+    curtain.addColorStop(0.89, "rgba(232, 206, 158, " + (0.2 * intensity).toFixed(3) + ")");
     curtain.addColorStop(1.0, "rgba(239, 230, 210, 0)");
     wCtx.fillStyle = curtain;
     wCtx.fillRect(0, 0, cw, ch);
 
-    // 2. Layered billowing clouds of backlit desert dust (no solid shapes)
+    // 2. Dense layered billowing dust clouds (soft overlapping radial gradients)
     for (var p = 0; p < plumes.length; p++) {
       var pl = plumes[p];
       var px = frontX + pl.xOff * cw;
-      var py = pl.y * ch + Math.sin(progress * Math.PI * 3 + p) * 14 * intensity;
-      var r = pl.rad * Math.max(cw, ch) * 0.72;
-      var g = wCtx.createRadialGradient(px, py, r * 0.04, px, py, r);
+      var py = pl.y * ch + Math.sin(progress * Math.PI * 2.5 + p) * 18 * intensity;
+      var r = pl.rad * Math.max(cw, ch) * 0.78;
+      var g = wCtx.createRadialGradient(px, py, r * 0.02, px, py, r);
 
-      if (pl.tone > 0.52) {
-        g.addColorStop(0, "rgba(234, 184, 108, " + (pl.alpha * 0.48 * intensity).toFixed(3) + ")");
-        g.addColorStop(0.45, "rgba(168, 86, 30, " + (pl.alpha * 0.24 * intensity).toFixed(3) + ")");
-        g.addColorStop(1, "rgba(168, 86, 30, 0)");
+      if (pl.tone > 0.5) {
+        g.addColorStop(0, "rgba(236, 188, 114, " + (pl.alpha * 0.42 * intensity).toFixed(3) + ")");
+        g.addColorStop(0.45, "rgba(164, 86, 32, " + (pl.alpha * 0.2 * intensity).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(164, 86, 32, 0)");
       } else {
-        g.addColorStop(0, "rgba(28, 15, 8, " + (pl.alpha * 0.52 * intensity).toFixed(3) + ")");
-        g.addColorStop(0.5, "rgba(74, 34, 12, " + (pl.alpha * 0.26 * intensity).toFixed(3) + ")");
+        g.addColorStop(0, "rgba(28, 15, 8, " + (pl.alpha * 0.46 * intensity).toFixed(3) + ")");
+        g.addColorStop(0.5, "rgba(74, 34, 12, " + (pl.alpha * 0.22 * intensity).toFixed(3) + ")");
         g.addColorStop(1, "rgba(13, 10, 7, 0)");
       }
       wCtx.fillStyle = g;
@@ -147,20 +154,25 @@
       wCtx.fill();
     }
 
-    // 3. Fine high-velocity horizontal sand streaks
+    // 3. Soft feathered windblown sand wisps (gradient alpha on both ends — ZERO hard line dashes!)
     for (var s = 0; s < grains.length; s++) {
       var gr = grains[s];
+      var len = gr.len * (0.65 + intensity * 0.75);
       var gx = frontX + gr.xOff * cw * gr.drift;
-      var gy = gr.y * ch + Math.sin(progress * 5 + s) * 3;
+      var gy = gr.y * ch + Math.sin(progress * 4.5 + s) * 6;
       var ga = gr.alpha * intensity;
-      wCtx.strokeStyle = gr.warm
-        ? "rgba(244, 212, 156, " + ga.toFixed(3) + ")"
-        : "rgba(38, 18, 9, " + (ga * 0.65).toFixed(3) + ")";
-      wCtx.lineWidth = gr.thick;
-      wCtx.beginPath();
-      wCtx.moveTo(gx - gr.len * (0.5 + intensity * 0.8), gy);
-      wCtx.lineTo(gx, gy);
-      wCtx.stroke();
+      var sg = wCtx.createLinearGradient(gx - len, gy, gx, gy);
+      if (gr.warm) {
+        sg.addColorStop(0, "rgba(244, 212, 156, 0)");
+        sg.addColorStop(0.5, "rgba(244, 212, 156, " + ga.toFixed(3) + ")");
+        sg.addColorStop(1, "rgba(244, 212, 156, 0)");
+      } else {
+        sg.addColorStop(0, "rgba(42, 20, 9, 0)");
+        sg.addColorStop(0.5, "rgba(42, 20, 9, " + (ga * 0.8).toFixed(3) + ")");
+        sg.addColorStop(1, "rgba(42, 20, 9, 0)");
+      }
+      wCtx.fillStyle = sg;
+      wCtx.fillRect(gx - len, gy - gr.thick * 0.5, len, gr.thick);
     }
   }
 
@@ -355,7 +367,7 @@
     bakeEclipseTextures();
   }
 
-  function drawTotalEclipse(progress) {
+  function drawTotalEclipse(progress, alphaOverride) {
     if (!eCtx || ew === 0 || eh === 0) return;
     if (!eclipseCoronaCanvas || !eclipseFlareCanvas) bakeEclipseTextures();
     if (!eclipseCompCanvas || !eclipseCompCtx) {
@@ -371,7 +383,9 @@
     eCtx.imageSmoothingQuality = "high";
 
     var gateAlpha =
-      smoothstep(0.0, 0.14, progress) * (1 - smoothstep(0.86, 1.0, progress));
+      typeof alphaOverride === "number"
+        ? alphaOverride
+        : smoothstep(0.0, 0.14, progress) * (1 - smoothstep(0.84, 1.0, progress));
     if (gateAlpha <= 0.004) return;
 
     var cx = ew * 0.5;
@@ -508,19 +522,20 @@
     });
   }
 
-  // 11 deterministic monolithic dropships (tiny Villeneuve scale — max width ~1.45% of viewport)
+  // 12 deterministic monolithic dropships (negative delays ensure fleet is visibly dropping right from frame 0!)
   var hlShips = [
-    { xOff: -0.02, delay: 0.04, speed: 1.05, size: 1.0, driftX: -0.05, glow: 0.55 },
-    { xOff: 0.11, delay: 0.09, speed: 0.88, size: 0.78, driftX: 0.07, glow: 0.3 },
-    { xOff: -0.17, delay: 0.13, speed: 0.74, size: 0.62, driftX: -0.08, glow: 0.0 },
-    { xOff: 0.04, delay: 0.16, speed: 1.18, size: 1.08, driftX: 0.03, glow: 0.65 },
-    { xOff: -0.09, delay: 0.21, speed: 0.82, size: 0.72, driftX: -0.03, glow: 0.22 },
-    { xOff: 0.22, delay: 0.24, speed: 0.66, size: 0.52, driftX: 0.09, glow: 0.0 },
-    { xOff: -0.26, delay: 0.27, speed: 0.61, size: 0.46, driftX: -0.07, glow: 0.0 },
-    { xOff: 0.14, delay: 0.31, speed: 0.96, size: 0.86, driftX: 0.05, glow: 0.42 },
-    { xOff: -0.12, delay: 0.35, speed: 1.08, size: 0.92, driftX: -0.04, glow: 0.0 },
-    { xOff: 0.01, delay: 0.39, speed: 0.72, size: 0.56, driftX: 0.02, glow: 0.0 },
-    { xOff: -0.05, delay: 0.44, speed: 0.65, size: 0.42, driftX: -0.01, glow: 0.0 }
+    { xOff: -0.05, delay: -0.26, speed: 1.0, size: 1.02, driftX: -0.02, glow: 0.45 },
+    { xOff: 0.14, delay: -0.20, speed: 0.88, size: 0.82, driftX: 0.03, glow: 0.0 },
+    { xOff: -0.21, delay: -0.15, speed: 0.78, size: 0.68, driftX: -0.04, glow: 0.0 },
+    { xOff: 0.05, delay: -0.10, speed: 1.12, size: 1.1, driftX: 0.01, glow: 0.55 },
+    { xOff: -0.12, delay: -0.04, speed: 0.84, size: 0.74, driftX: -0.02, glow: 0.2 },
+    { xOff: 0.24, delay: 0.02, speed: 0.72, size: 0.58, driftX: 0.04, glow: 0.0 },
+    { xOff: -0.01, delay: 0.08, speed: 0.98, size: 0.9, driftX: 0.0, glow: 0.35 },
+    { xOff: -0.28, delay: 0.12, speed: 0.66, size: 0.52, driftX: -0.05, glow: 0.0 },
+    { xOff: 0.17, delay: 0.17, speed: 0.94, size: 0.86, driftX: 0.02, glow: 0.0 },
+    { xOff: -0.08, delay: 0.22, speed: 1.06, size: 0.94, driftX: -0.01, glow: 0.4 },
+    { xOff: 0.08, delay: 0.28, speed: 0.76, size: 0.62, driftX: 0.02, glow: 0.0 },
+    { xOff: -0.16, delay: 0.34, speed: 0.68, size: 0.48, driftX: -0.02, glow: 0.0 }
   ];
 
   function resizeHeighlinerCanvas() {
@@ -549,29 +564,29 @@
     ctx.closePath();
 
     var hull = ctx.createLinearGradient(-hwS, 0, hwS, 0);
-    hull.addColorStop(0.0, "#050404");
-    hull.addColorStop(0.72, "#140f0c");
-    hull.addColorStop(1.0, "#332115");
+    hull.addColorStop(0.0, "#2f241c");
+    hull.addColorStop(0.32, "#130e0b");
+    hull.addColorStop(1.0, "#040303");
     ctx.fillStyle = hull;
     ctx.fill();
 
-    // Whisper-thin sunlit bronze edge on right rim
-    ctx.strokeStyle = "rgba(232, 168, 102, 0.34)";
+    // Subtle sunlit grazing edge on upper-left side (matching the Heighliner key light!)
+    ctx.strokeStyle = "rgba(232, 188, 136, 0.36)";
     ctx.lineWidth = 0.65;
     ctx.beginPath();
-    ctx.moveTo(hwS * 0.14, -hhS * 0.92);
-    ctx.bezierCurveTo(hwS * 0.86, -hhS * 0.72, hwS * 1.0, hhS * 0.22, hwS * 0.52, hhS * 0.92);
+    ctx.moveTo(-hwS * 0.14, -hhS * 0.92);
+    ctx.bezierCurveTo(-hwS * 0.86, -hhS * 0.72, -hwS * 1.0, hhS * 0.22, -hwS * 0.52, hhS * 0.92);
     ctx.stroke();
 
     // Restrained vertical amber slipstream glint centered cleanly on departure
     if (glint > 0.05) {
-      var gh = h * 0.55;
+      var gh = h * 0.5;
       var gg = ctx.createLinearGradient(0, -hhS, 0, -hhS - gh);
-      gg.addColorStop(0, "rgba(248, 200, 128, " + (0.42 * glint).toFixed(3) + ")");
-      gg.addColorStop(0.4, "rgba(196, 92, 26, " + (0.16 * glint).toFixed(3) + ")");
+      gg.addColorStop(0, "rgba(248, 204, 136, " + (0.38 * glint).toFixed(3) + ")");
+      gg.addColorStop(0.42, "rgba(196, 92, 26, " + (0.14 * glint).toFixed(3) + ")");
       gg.addColorStop(1, "rgba(196, 92, 26, 0)");
       ctx.fillStyle = gg;
-      ctx.fillRect(-w * 0.16, -hhS - gh, w * 0.32, gh);
+      ctx.fillRect(-w * 0.14, -hhS - gh, w * 0.28, gh);
     }
 
     ctx.restore();
@@ -582,25 +597,32 @@
     hCtx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
     hCtx.clearRect(0, 0, hw, hh);
 
-    var cx = hw * 0.5;
-    var cy = hh * 0.45;
-    var baseR = Math.min(hw, hh) * 0.34;
-
-    // Gentle approach into the mouth, then exponential push straight through into Act I
-    var approach = 0.9 + smoothstep(0.0, 0.64, progress) * 0.36;
-    var dive = Math.pow(smoothstep(0.58, 1.0, progress), 2.35) * 4.9;
+    // Gentle approach into the mouth, then exponential push straight through into Act I ember
+    var approach = 0.94 + smoothstep(0.0, 0.62, progress) * 0.28;
+    var dive = Math.pow(smoothstep(0.56, 1.0, progress), 2.35) * 5.2;
     var scale = approach + dive;
 
-    var outerRX = baseR * 1.2 * scale;
-    var outerRY = baseR * 0.72 * scale;
-    var innerRX = outerRX * 0.65;
-    var innerRY = outerRY * 0.67;
+    // Three-quarter monumental horizontal cigar-cylinder geometry (NOT a flat vertical donut!)
+    var baseH = Math.min(hw * 0.22, hh * 0.24);
+    var mouthCX = hw * 0.5 + (1 - smoothstep(0.55, 0.96, progress)) * (baseH * 0.14);
+    var mouthCY = hh * 0.44;
+    var outerRY = baseH * scale;
+    var outerRX = outerRY * 0.68; // foreshortened ovoid mouth facing slightly right-front
+    var innerRY = outerRY * 0.72;
+    var innerRX = outerRX * 0.72;
+
+    // Far cylindrical body extending massively back to the left (miles-long Guild megastructure!)
+    var barrelLen = baseH * 4.4 * Math.min(scale, 1.85);
+    var rearCX = mouthCX - barrelLen;
+    var rearCY = mouthCY - baseH * 0.18 * scale;
+    var rearRY = outerRY * 0.88;
+    var rearRX = outerRX * 0.78;
 
     // 1. Deep austere orbital silence + whisper-faint star dust
     hCtx.fillStyle = "#030202";
     hCtx.fillRect(0, 0, hw, hh);
 
-    var starOp = 1 - smoothstep(0.65, 0.95, progress);
+    var starOp = 1 - smoothstep(0.62, 0.92, progress);
     if (starOp > 0.01) {
       hCtx.fillStyle = "rgba(242, 229, 207, 1)";
       for (var i = 0; i < hlStars.length; i++) {
@@ -613,148 +635,209 @@
       hCtx.globalAlpha = 1;
     }
 
-    // 2. Massive recessed cylindrical hull (layered dark silhouettes suggest miles of fuselage!)
-    var cylFade = 1 - smoothstep(0.76, 0.96, progress);
-    if (cylFade > 0.01) {
+    var hullFade = 1 - smoothstep(0.76, 0.96, progress);
+    if (hullFade > 0.01) {
       hCtx.save();
-      hCtx.globalAlpha = cylFade;
-      for (var bi = 4; bi >= 1; bi--) {
-        var step = bi / 4;
-        var bOffX = -outerRX * 0.06 * step;
-        var bOffY = -outerRY * 0.36 * step;
-        var bScale = 1 + step * 0.08;
-        var shade = Math.round(18 - step * 12);
-        hCtx.fillStyle = "rgb(" + shade + "," + Math.round(shade * 0.78) + "," + Math.round(shade * 0.64) + ")";
+      hCtx.globalAlpha = hullFade;
+
+      // 2. Massive cylindrical fuselage receding left with stark Dune directional starlight (top lit, bottom shadow)
+      hCtx.beginPath();
+      hCtx.moveTo(rearCX, rearCY - rearRY);
+      hCtx.lineTo(mouthCX, mouthCY - outerRY);
+      hCtx.ellipse(mouthCX, mouthCY, outerRX, outerRY, 0, -Math.PI * 0.5, Math.PI * 0.5, false);
+      hCtx.lineTo(rearCX, rearCY + rearRY);
+      hCtx.ellipse(rearCX, rearCY, rearRX, rearRY, 0, Math.PI * 0.5, -Math.PI * 0.5, false);
+      hCtx.closePath();
+
+      var cylGrad = hCtx.createLinearGradient(
+        mouthCX,
+        mouthCY - outerRY,
+        mouthCX,
+        mouthCY + outerRY
+      );
+      cylGrad.addColorStop(0.0, "#463a31"); // stark sunlit upper stone-steel armor
+      cylGrad.addColorStop(0.18, "#2b231d");
+      cylGrad.addColorStop(0.42, "#15110e"); // brutalist shadow terminator
+      cylGrad.addColorStop(0.72, "#070606");
+      cylGrad.addColorStop(1.0, "#040303");
+      hCtx.fillStyle = cylGrad;
+      hCtx.fill();
+
+      // Clip ribs & structural armor plating cleanly onto the cylinder body
+      hCtx.save();
+      hCtx.clip();
+
+      // Longitudinal fluted plating grooves receding toward the rear end
+      for (var ri = -5; ri <= 5; ri++) {
+        var frac = ri / 5.5;
+        var yRear = rearCY + frac * rearRY;
+        var yMouth = mouthCY + frac * outerRY;
+        var isLit = frac < -0.1;
+        hCtx.strokeStyle = isLit
+          ? "rgba(220, 190, 152, " + (0.14 - Math.abs(frac) * 0.08).toFixed(3) + ")"
+          : "rgba(0, 0, 0, 0.45)";
+        hCtx.lineWidth = Math.max(0.8, baseH * 0.015 * Math.min(scale, 1.5));
         hCtx.beginPath();
-        hCtx.ellipse(cx + bOffX, cy + bOffY, outerRX * bScale, outerRY * bScale, 0, 0, Math.PI * 2);
-        hCtx.fill();
+        hCtx.moveTo(rearCX - rearRX, yRear);
+        hCtx.lineTo(mouthCX + outerRX, yMouth);
+        hCtx.stroke();
       }
 
-      // Main dark metallic face ring
-      var faceGrad = hCtx.createRadialGradient(
-        cx - outerRX * 0.25,
-        cy - outerRY * 0.45,
-        innerRX * 0.85,
-        cx,
-        cy,
-        outerRX * 1.06
+      // Vertical circumferential armor bulkhead bands (iconic Dune industrial banding!)
+      for (var bi = 1; bi <= 7; bi++) {
+        var bt = bi / 8;
+        var bx = rearCX + (mouthCX - rearCX) * bt;
+        var by = rearCY + (mouthCY - rearCY) * bt;
+        var brx = rearRX + (outerRX - rearRX) * bt;
+        var bry = rearRY + (outerRY - rearRY) * bt;
+
+        hCtx.strokeStyle = "rgba(5, 4, 4, 0.58)";
+        hCtx.lineWidth = Math.max(1.2, baseH * 0.022 * Math.min(scale, 1.6));
+        hCtx.beginPath();
+        hCtx.ellipse(bx, by, brx, bry, 0, -Math.PI * 0.5, Math.PI * 0.5, false);
+        hCtx.stroke();
+
+        hCtx.strokeStyle = "rgba(222, 188, 146, 0.09)";
+        hCtx.lineWidth = Math.max(0.7, baseH * 0.008);
+        hCtx.beginPath();
+        hCtx.ellipse(bx + 2, by, brx, bry, 0, -Math.PI * 0.48, Math.PI * 0.04, false);
+        hCtx.stroke();
+      }
+
+      // Deep distance fade pulling the far rear of the cylinder into orbital black
+      var rearFade = hCtx.createLinearGradient(rearCX - rearRX, 0, mouthCX - outerRX * 0.5, 0);
+      rearFade.addColorStop(0.0, "rgba(3, 2, 2, 0.96)");
+      rearFade.addColorStop(0.45, "rgba(3, 2, 2, 0.45)");
+      rearFade.addColorStop(1.0, "rgba(3, 2, 2, 0)");
+      hCtx.fillStyle = rearFade;
+      hCtx.fillRect(0, 0, hw, hh);
+      hCtx.restore();
+
+      // Razor-sharp sunlit grazing rim along the top ridge of the cylinder
+      hCtx.strokeStyle = "rgba(236, 204, 166, 0.34)";
+      hCtx.lineWidth = Math.max(0.9, 1.3 * Math.min(scale, 1.4));
+      hCtx.beginPath();
+      hCtx.moveTo(rearCX + barrelLen * 0.22, rearCY - rearRY + (mouthCY - outerRY - (rearCY - rearRY)) * 0.22);
+      hCtx.lineTo(mouthCX, mouthCY - outerRY);
+      hCtx.stroke();
+
+      // 3. Heavy beveled front bulkhead ring framing the recessed portal mouth
+      var faceGrad = hCtx.createLinearGradient(
+        mouthCX,
+        mouthCY - outerRY,
+        mouthCX,
+        mouthCY + outerRY
       );
-      faceGrad.addColorStop(0.0, "#17110e");
-      faceGrad.addColorStop(0.55, "#090706");
-      faceGrad.addColorStop(0.92, "#1a110a");
+      faceGrad.addColorStop(0.0, "#332820");
+      faceGrad.addColorStop(0.26, "#181310");
+      faceGrad.addColorStop(0.65, "#090707");
       faceGrad.addColorStop(1.0, "#050404");
       hCtx.fillStyle = faceGrad;
       hCtx.beginPath();
-      hCtx.ellipse(cx, cy, outerRX, outerRY, 0, 0, Math.PI * 2);
+      hCtx.ellipse(mouthCX, mouthCY, outerRX, outerRY, 0, 0, Math.PI * 2);
       hCtx.fill();
 
-      // Razor-thin grazing sunlight along upper-left rim
-      hCtx.strokeStyle = "rgba(218, 178, 134, 0.24)";
-      hCtx.lineWidth = Math.max(0.8, 1.2 * Math.min(scale, 1.4));
+      // Subtle bevel highlight separating front rim from barrel
+      hCtx.strokeStyle = "rgba(232, 198, 156, 0.26)";
+      hCtx.lineWidth = Math.max(0.8, 1.1 * Math.min(scale, 1.4));
       hCtx.beginPath();
-      hCtx.ellipse(cx, cy, outerRX, outerRY, 0, Math.PI * 1.06, Math.PI * 1.6);
+      hCtx.ellipse(mouthCX, mouthCY, outerRX, outerRY, 0, Math.PI * 0.92, Math.PI * 1.65);
       hCtx.stroke();
 
-      // Ultra-subtle concentric matte structural seams
-      hCtx.strokeStyle = "rgba(255, 226, 186, 0.045)";
-      hCtx.lineWidth = 1;
-      for (var ri = 1; ri <= 2; ri++) {
-        var f = 0.76 + ri * 0.08;
-        hCtx.beginPath();
-        hCtx.ellipse(cx, cy, outerRX * f, outerRY * f, 0, 0, Math.PI * 2);
-        hCtx.stroke();
-      }
+      // Recessed dark throat lip inside the bulkhead
+      hCtx.fillStyle = "#040303";
+      hCtx.beginPath();
+      hCtx.ellipse(mouthCX - outerRX * 0.04, mouthCY, innerRX * 1.07, innerRY * 1.06, 0, 0, Math.PI * 2);
+      hCtx.fill();
+
       hCtx.restore();
     }
 
-    // 3. Fold-Space Window (clipped strictly inside the Heighliner's bore -> sunlit Arrakis limb!)
+    // 4. Fold-Space Window (clipped inside the mouth -> calm hazy Arrakis world visible through the tunnel!)
     hCtx.save();
     hCtx.beginPath();
-    hCtx.ellipse(cx, cy, innerRX, innerRY, 0, 0, Math.PI * 2);
+    hCtx.ellipse(mouthCX + innerRX * 0.02, mouthCY, innerRX, innerRY, 0, 0, Math.PI * 2);
     hCtx.clip();
 
-    // Rich sunlit scorched Arrakis desert haze glowing inside the portal (matches Act I ember #461303 / #862706!)
-    var portalGrad = hCtx.createRadialGradient(
-      cx + innerRX * 0.06,
-      cy + innerRY * 0.42,
-      innerRY * 0.08,
-      cx,
-      cy,
-      Math.max(innerRX, innerRY) * 1.25
+    // Pale atmospheric Arrakis daylight-to-amber sky inside the bore (feels like another planet!)
+    var skyGrad = hCtx.createLinearGradient(
+      mouthCX,
+      mouthCY - innerRY,
+      mouthCX,
+      mouthCY + innerRY
     );
-    portalGrad.addColorStop(0.0, "#f29a4b");
-    portalGrad.addColorStop(0.28, "#c24c12");
-    portalGrad.addColorStop(0.62, "#6c1d05");
-    portalGrad.addColorStop(1.0, "#1c0903");
-    hCtx.fillStyle = portalGrad;
-    hCtx.fillRect(cx - innerRX, cy - innerRY, innerRX * 2, innerRY * 2);
+    skyGrad.addColorStop(0.0, "#1c0b05");
+    skyGrad.addColorStop(0.32, "#74260a");
+    skyGrad.addColorStop(0.58, "#c86220");
+    skyGrad.addColorStop(0.76, "#eab26d");
+    skyGrad.addColorStop(1.0, "#5c1b06");
+    hCtx.fillStyle = skyGrad;
+    hCtx.fillRect(mouthCX - innerRX * 1.1, mouthCY - innerRY * 1.1, innerRX * 2.2, innerRY * 2.2);
 
-    // Curved sunlit planetary horizon arc inside the lower bore
-    var pR = innerRY * 2.15;
-    var pY = cy + pR + innerRY * 0.22;
-    var horizonGlow = hCtx.createRadialGradient(cx, pY - pR, 0, cx, pY, pR * 1.15);
-    horizonGlow.addColorStop(0.0, "rgba(255, 224, 168, 0.34)");
-    horizonGlow.addColorStop(0.18, "rgba(182, 68, 16, 0.28)");
-    horizonGlow.addColorStop(1.0, "rgba(70, 19, 3, 0)");
-    hCtx.fillStyle = horizonGlow;
+    // Distant curved Arrakis desert surface sitting calmly in the lower third of the fold-space window
+    var pR = innerRY * 2.4;
+    var pY = mouthCY + pR + innerRY * 0.34;
+    hCtx.fillStyle = "#481404";
     hCtx.beginPath();
-    hCtx.arc(cx, pY - pR * 0.85, pR * 0.9, 0, Math.PI * 2);
+    hCtx.arc(mouthCX, pY, pR, 0, Math.PI * 2);
     hCtx.fill();
 
-    hCtx.fillStyle = "#3a1003";
+    // Subtle atmospheric haze strip hugging the curved desert horizon
+    hCtx.strokeStyle = "rgba(255, 226, 174, 0.36)";
+    hCtx.lineWidth = Math.max(1.5, innerRY * 0.045);
     hCtx.beginPath();
-    hCtx.arc(cx, pY, pR, 0, Math.PI * 2);
-    hCtx.fill();
+    hCtx.arc(mouthCX, pY, pR, -Math.PI * 0.72, -Math.PI * 0.28);
+    hCtx.stroke();
 
-    // Inner bore rim shadow for deep cylindrical tunnel depth
+    // Recessed inner cylindrical shadow ring along mouth edge
     var throat = hCtx.createRadialGradient(
-      cx,
-      cy,
-      Math.min(innerRX, innerRY) * 0.52,
-      cx,
-      cy,
-      Math.max(innerRX, innerRY) * 1.04
+      mouthCX + innerRX * 0.05,
+      mouthCY,
+      Math.min(innerRX, innerRY) * 0.48,
+      mouthCX,
+      mouthCY,
+      Math.max(innerRX, innerRY) * 1.06
     );
     throat.addColorStop(0.0, "rgba(0,0,0,0)");
-    throat.addColorStop(0.75, "rgba(10, 4, 2, 0.32)");
-    throat.addColorStop(1.0, "rgba(4, 2, 2, 0.82)");
+    throat.addColorStop(0.72, "rgba(12, 6, 3, 0.28)");
+    throat.addColorStop(1.0, "rgba(4, 2, 2, 0.86)");
     hCtx.fillStyle = throat;
-    hCtx.fillRect(cx - innerRX, cy - innerRY, innerRX * 2, innerRY * 2);
+    hCtx.fillRect(mouthCX - innerRX * 1.1, mouthCY - innerRY * 1.1, innerRX * 2.2, innerRY * 2.2);
     hCtx.restore();
 
-    // Razor-thin sunlit amber lip hugging the bottom inside curve of the Heighliner mouth
-    if (cylFade > 0.01) {
+    // Subtle sunlit inner rim edge reflecting warm Arrakis desert upward onto the lower tunnel lip
+    if (hullFade > 0.01) {
       hCtx.save();
-      hCtx.globalAlpha = cylFade * 0.5;
-      hCtx.strokeStyle = "rgba(244, 168, 92, 0.42)";
-      hCtx.lineWidth = Math.max(0.8, 1.15 * Math.min(scale, 1.5));
+      hCtx.globalAlpha = hullFade * 0.45;
+      hCtx.strokeStyle = "rgba(238, 162, 90, 0.44)";
+      hCtx.lineWidth = Math.max(0.8, 1.1 * Math.min(scale, 1.4));
       hCtx.beginPath();
-      hCtx.ellipse(cx, cy, innerRX, innerRY, 0, Math.PI * 0.14, Math.PI * 0.86);
+      hCtx.ellipse(mouthCX + innerRX * 0.02, mouthCY, innerRX, innerRY, 0, Math.PI * 0.12, Math.PI * 0.82);
       hCtx.stroke();
       hCtx.restore();
     }
 
-    // 4. Tiny monolithic dropships silently falling downward out of the Heighliner mouth!
-    var maxShipW = Math.min(hw * 0.015, 20);
-    var shipFadeOut = 1 - smoothstep(0.74, 0.92, progress);
+    // 5. Tiny monolithic dropships dropping silently downward out of the Heighliner's mouth!
+    var maxShipW = Math.min(hw * 0.016, 21);
+    var shipFadeOut = 1 - smoothstep(0.72, 0.9, progress);
     if (shipFadeOut > 0.01) {
       for (var k = 0; k < hlShips.length; k++) {
         var sh = hlShips[k];
-        var t = clamp((progress - sh.delay) / 0.62, 0, 1);
+        var t = clamp((progress - sh.delay) / 0.72, 0, 1);
         if (t <= 0 || t >= 1) continue;
-        var eased = Math.pow(t, 1.35);
-        var sx = cx + sh.xOff * innerRX * 1.55 + sh.driftX * innerRX * eased;
-        var sy = cy + innerRY * 0.18 + eased * (hh * 0.66 * sh.speed);
-        var persp = 0.48 + eased * 0.72;
-        var w = maxShipW * sh.size * persp * Math.min(scale, 1.45);
-        var h = w * 2.85;
-        var sOp = smoothstep(0.0, 0.14, t) * (1 - smoothstep(0.72, 1.0, t)) * shipFadeOut;
-        var glint = sh.glow * smoothstep(0.04, 0.22, t) * (1 - smoothstep(0.38, 0.72, t));
+        var eased = Math.pow(t, 1.25);
+        var sx = mouthCX + sh.xOff * innerRX * 1.45 + sh.driftX * innerRX * eased;
+        var sy = mouthCY + innerRY * 0.22 + eased * (hh * 0.62 * sh.speed);
+        var persp = 0.5 + eased * 0.68;
+        var w = maxShipW * sh.size * persp * Math.min(scale, 1.38);
+        var h = w * 2.9;
+        var sOp = smoothstep(0.0, 0.1, t) * (1 - smoothstep(0.76, 1.0, t)) * shipFadeOut;
+        var glint = sh.glow * smoothstep(0.02, 0.18, t) * (1 - smoothstep(0.36, 0.7, t));
         drawMonolithShip(hCtx, sx, sy, w, h, sOp, glint);
       }
     }
 
-    // 5. Final seamless dissolve into exact Act I ember-deep (#461303) as camera flies through the mouth
+    // 6. Final seamless dissolve into exact Act I ember-deep (#461303) as camera flies through the mouth
     var emberFill = smoothstep(0.72, 0.96, progress);
     if (emberFill > 0.005) {
       hCtx.fillStyle = "rgba(70, 19, 3, " + emberFill.toFixed(3) + ")";
@@ -771,8 +854,8 @@
     }
 
     if (prefersReduced) {
-      drawHeighliner(0.45);
-      drawTotalEclipse(0.5);
+      drawHeighliner(0.42);
+      drawTotalEclipse(0.5, 1);
       return;
     }
 
@@ -795,7 +878,11 @@
 
     if (eclipseGate && eclipseCanvas && eclipseTitle) {
       var ep = getProgress(eclipseGate);
-      drawTotalEclipse(ep);
+      // Smooth viewport pre-entry fade so the eclipse blooms in organically BEFORE pinning sticky
+      var eRect = eclipseGate.getBoundingClientRect();
+      var enterFade = smoothstep(window.innerHeight * 0.76, window.innerHeight * 0.04, eRect.top);
+      var exitFade = 1 - smoothstep(0.76, 1.0, ep);
+      drawTotalEclipse(ep, enterFade * exitFade);
 
       var tOp = smoothstep(0.32, 0.46, ep) * (1 - smoothstep(0.62, 0.78, ep));
       eclipseTitle.style.opacity = tOp.toFixed(3);
@@ -805,15 +892,24 @@
 
     if (wormGate && wormReveal) {
       var wp = getProgress(wormGate);
-      var revealed = clamp((-0.05 + wp * 1.12) * 100, 0, 100);
-      wormReveal.style.clipPath =
-        "inset(0 " + (100 - revealed).toFixed(2) + "% 0 0)";
+      // Soft 34% feathered horizontal mask wipe (ZERO hard vertical seam behind the sandstorm!)
+      var lead = -26 + wp * 162;
+      var wMask =
+        "linear-gradient(90deg, #000 " +
+        (lead - 34).toFixed(1) +
+        "%, rgba(0,0,0,0.62) " +
+        (lead - 14).toFixed(1) +
+        "%, transparent " +
+        lead.toFixed(1) +
+        "%)";
+      wormReveal.style.webkitMaskImage = wMask;
+      wormReveal.style.maskImage = wMask;
 
       if (wormPanImg) {
-        // Real worm-rider photograph sweeps deliberately across the entire screen over 270vh scroll travel
+        // Real worm-rider photograph sweeps smoothly across the storm over 270vh scroll travel
         var panX = -82 + wp * 164;
         var panOp =
-          smoothstep(0.05, 0.18, wp) * (1 - smoothstep(0.80, 0.95, wp)) * 0.94;
+          smoothstep(0.04, 0.18, wp) * (1 - smoothstep(0.8, 0.96, wp)) * 0.92;
         wormPanImg.style.transform =
           "translate3d(" + panX.toFixed(2) + "%, 0, 0) scale(1.06)";
         wormPanImg.style.opacity = panOp.toFixed(3);
