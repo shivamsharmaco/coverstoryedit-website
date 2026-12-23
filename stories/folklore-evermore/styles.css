@@ -844,6 +844,37 @@ button:focus-visible {
   color: var(--espresso-muted);
 }
 
+.spotify-embed {
+  margin-top: 26px;
+}
+
+.spotify-embed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--darkroom);
+  transition: filter 320ms var(--ease-soft), opacity 320ms var(--ease-soft);
+}
+
+.spotify-embed--folk iframe {
+  filter: grayscale(0.88) contrast(1.04);
+}
+
+.spotify-embed--folk:hover iframe,
+.spotify-embed--folk:focus-within iframe {
+  filter: grayscale(0.45) contrast(1.03);
+}
+
+.spotify-embed--ever iframe {
+  filter: saturate(0.92) contrast(1.02);
+}
+
+.spotify-embed--ever:hover iframe,
+.spotify-embed--ever:focus-within iframe {
+  filter: saturate(1.02) contrast(1.02);
+}
+
 .track-list {
   list-style: none;
 }
