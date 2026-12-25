@@ -314,6 +314,27 @@
     return out;
   }
 
+  // Keeps a whole card inside the section: a throw that reaches the edge bounces back softly
+  function keepCardInside(card) {
+    var gap = 14;
+    var area = currentlySection.getBoundingClientRect();
+    var stage = currentlyStage.getBoundingClientRect();
+    var depth = Math.abs(parseFloat(card.getAttribute("data-depth")) || 0);
+    var x = stage.left - area.left + card.offsetLeft;
+    var y = stage.top - area.top + card.offsetTop;
+    var mx = clamp(card.mx, gap - x, currentlySection.clientWidth - gap - card.offsetWidth - x);
+    var my = clamp(card.my, gap + depth - y, currentlySection.clientHeight - gap - depth - card.offsetHeight - y);
+    if (mx !== card.mx) card.vx *= -0.35;
+    if (my !== card.my) card.vy *= -0.35;
+    card.mx = mx;
+    card.my = my;
+    // How far it may tilt here before a corner would cross the edge
+    var roomX = Math.min(x + mx, currentlySection.clientWidth - card.offsetWidth - x - mx);
+    var roomY = Math.min(y + my, currentlySection.clientHeight - card.offsetHeight - y - my) - depth;
+    var most = Math.min((2 * roomX) / card.offsetHeight, (2 * roomY) / card.offsetWidth);
+    card.maxLean = (Math.asin(clamp(most, 0, 0.156)) * 180) / Math.PI;
+  }
+
   // Pick a card up and leave it somewhere else (mouse only, so it never fights with touch scrolling)
   function makeCardsMovable() {
     var top = 4;
@@ -339,11 +360,17 @@
           }
           var nx = ev.clientX - sx;
           var ny = ev.clientY - sy;
-          card.vx = (nx - card.mx) * 0.6 + card.vx * 0.4;
-          card.vy = (ny - card.my) * 0.6 + card.vy * 0.4;
+          var px = card.mx;
+          var py = card.my;
+          var vx = card.vx;
+          var vy = card.vy;
           card.mx = nx;
           card.my = ny;
-          if (REDUCED_MOTION) card.style.transform = "translate(" + nx + "px," + ny + "px)";
+          keepCardInside(card);
+          // Speed of the card itself, not of a cursor that has gone past the edge
+          card.vx = (card.mx - px) * 0.6 + vx * 0.4;
+          card.vy = (card.my - py) * 0.6 + vy * 0.4;
+          if (REDUCED_MOTION) card.style.transform = "translate(" + card.mx + "px," + card.my + "px)";
         }
         function up() {
           card.held = false;
@@ -378,6 +405,7 @@
         card.my += card.vy;
         card.vx *= 0.9;
         card.vy *= 0.9;
+        keepCardInside(card);
         if (Math.abs(card.vx) + Math.abs(card.vy) < 0.1) card.vx = card.vy = 0;
       }
       if (!wide) {
@@ -385,7 +413,7 @@
         return;
       }
       var depth = parseFloat(card.getAttribute("data-depth")) || 0;
-      card.style.transform = "translate3d(" + card.mx.toFixed(1) + "px," + (norm * depth + card.my).toFixed(1) + "px,0) rotate(" + clamp(card.vx * 0.35, -9, 9).toFixed(2) + "deg)";
+      card.style.transform = "translate3d(" + card.mx.toFixed(1) + "px," + (norm * depth + card.my).toFixed(1) + "px,0) rotate(" + clamp(card.vx * 0.35, -(card.maxLean || 0), card.maxLean || 0).toFixed(2) + "deg)";
     });
   }
 
@@ -1516,6 +1544,13 @@
     window.addEventListener("resize", function () {
       fitMasthead();
       matchWheelToGrid();
+      if (window.innerWidth > 920) {
+        currentlyCards.forEach(function (card) {
+          if (!card.mx && !card.my) return;
+          keepCardInside(card);
+          if (REDUCED_MOTION) card.style.transform = "translate(" + card.mx + "px," + card.my + "px)";
+        });
+      }
       if (REDUCED_MOTION) renderOrbitFrame(0, 0);
     });
 
