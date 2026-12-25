@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Kiss Land magazine feature</title>
-<meta name="claude:search" content="A magazine-style story page draft about the album Kiss Land. Long text chapters and the album cover, video stills and 2013 tour frames, joined by scroll transitions: a title cut out of a photo, a push into a Tokyo billboard until it becomes LED lights, a red double exposure, VHS tracking between the ten songs, and a last photo drawn out into streaks of light.">
+<title>Kiss Land · cover story edit</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +64,7 @@ footer{padding:0 var(--g) 60px;text-align:center}
 </style>
 </head>
 <body>
-<a class="back" href="https://coverstoryedit.com">← Cover Story Edit</a>
+<a class="back" href="../../index.html">← Cover Story Edit</a>
 
 <section id="open" class="pin"><div><canvas aria-hidden="true"></canvas><div id="bill"><h1>Kiss Land</h1><p>The Weeknd<br>2013</p></div><p id="deck" class="say">[One line in your voice.]</p></div></section>
 
@@ -96,11 +95,11 @@ footer{padding:0 var(--g) 60px;text-align:center}
 <section id="songs"><div id="tape"><canvas aria-hidden="true"></canvas></div><div id="arts"></div></section>
 
 <section id="melt" class="pin"><div><p class="say">[Your last line.]</p><canvas aria-hidden="true"></canvas></div></section>
-<footer><a href="https://coverstoryedit.com">← Cover Story Edit</a></footer>
+<footer><a href="../../index.html">← Cover Story Edit</a></footer>
 
 <script>
 {
-// PHOTOS live in kiss-land-photos/. To swap one, change the name here. The two numbers after it are the part of the picture to keep in view (0 to 1, across and down).
+// PHOTOS live in images/. To swap one, change the name here. The two numbers after it are the part of the picture to keep in view (0 to 1, across and down).
 // Sources: cover from Apple Music; stills from the official videos for Live For, Pretty, Kiss Land and Belong to the World; 2013 tour frames from fan uploads on YouTube (Mod Club Toronto, London O2, Seattle).
 const PHOTOS={1:['cover'],2:['live-for',.44,.3,'The Weeknd standing in the dark'],3:['kiss-land-type-2',.5,.5,'Layers of bright Japanese lettering from the Kiss Land video'],4:['belong-close',.33,.4,'The Weeknd in low light, from the Belong to the World video'],5:['belong-tokyo',.16,.5],
 6:['pretty',.4,.3,'The Weeknd looking down, close up'],7:['belong-single',.5,.5,'Belong to the World single cover'],8:['london-stage',.4,.4,'The Weeknd on stage in smoke, arm raised'],9:['kiss-land-cat',.47,.5,'The green cat mascot from the Kiss Land video'],10:['pretty-profile',.25,.4],
@@ -130,7 +129,7 @@ function stand(n,k,ra,label){const W=ra>=1?1100:Math.round(1100*ra),H=Math.round
   y.globalCompositeOperation='screen';for(let i=0;i<(k==='face'?13:30);i++){const q=R(.008,.036)*u,X=R(0,1)*W,Y=R(0,k==='face'?.5:.7)*H;y.globalAlpha=R(.08,.34);y.fillStyle=T[2+(r()*3|0)];y.beginPath();y.arc(X,Y,q,0,7);y.fill()}
   y.globalCompositeOperation='source-over';y.globalAlpha=.055;for(let i=0;i<9000;i++){y.fillStyle=r()<.5?'#fff':'#000';y.fillRect(r()*W,r()*H,2,2)}
   y.globalAlpha=1;y.fillStyle='#fff';y.shadowColor='#000';y.shadowBlur=14;y.font=`700 ${Math.round(Math.max(26,u*.026))}px "Inter Tight",sans-serif`;y.textAlign='center';y.fillText(`Photo ${n}${label?', '+label:''}`,W/2,H-u*.035);return c.toDataURL('image/jpeg',.84)}
-const img={},load=(n,k,ra,l)=>new Promise(f=>{const own=PHOTOS[n]?.[0],i=img[n]=new Image();i.alt=PHOTOS[n]?.[3]||l||'';i.fx=PHOTOS[n]?.[1]??.5;i.fy=PHOTOS[n]?.[2]??.5;i.style.objectPosition=i.fx*100+'% '+i.fy*100+'%';i.onload=()=>f(i);i.onerror=()=>{if(own&&!i.dataset.x){i.dataset.x=1;i.src=stand(n,k,ra,l)}else f(i)};i.src=own?`kiss-land-photos/${own}.jpg`:stand(n,k,ra,l)});
+const img={},load=(n,k,ra,l)=>new Promise(f=>{const own=PHOTOS[n]?.[0],i=img[n]=new Image();i.alt=PHOTOS[n]?.[3]||l||'';i.fx=PHOTOS[n]?.[1]??.5;i.fy=PHOTOS[n]?.[2]??.5;i.style.objectPosition=i.fx*100+'% '+i.fy*100+'%';i.onload=()=>f(i);i.onerror=()=>{if(own&&!i.dataset.x){i.dataset.x=1;i.src=stand(n,k,ra,l)}else f(i)};i.src=own?`images/${own}.jpg`:stand(n,k,ra,l)});
 const ok=i=>i&&i.complete&&i.naturalWidth;
 const cov=(x,i,X,Y,W,H,z=1)=>{if(!ok(i))return;const s=Math.max(W/i.naturalWidth,H/i.naturalHeight)*z,w=W/s,h=H/s;x.drawImage(i,clamp(i.naturalWidth*i.fx-w/2,0,i.naturalWidth-w),clamp(i.naturalHeight*i.fy-h/2,0,i.naturalHeight-h),w,h,X,Y,W,H)};
 // A canvas scene that only draws while it is on screen
