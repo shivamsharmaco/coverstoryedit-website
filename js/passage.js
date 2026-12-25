@@ -13,10 +13,14 @@
   var STORIES = {
     "dune-part-three": {
       frame: "stories/dune-part-three/images/frames/solar-eclipse-pure.jpg",
+      // Same picture with its black made transparent, so it can lie over anything cheaply
+      light: "stories/dune-part-three/images/eclipse-light.webp",
       size: [1945, 809],
       ring: { x: 0.5083, y: 0.4849, r: 0.1711 },
-      hero: { x: 0.5004, y: 0.9947, r: 0.3002, horizon: 0.963 },
-      cover: { x: 0.5217, y: 0.574, r: 0.05 }
+      hero: { x: 0.5004, y: 0.9947, r: 0.3002, horizon: 0.98 },
+      cover: { x: 0.5109, y: 0.6991, r: 0.2261, horizon: 0.679 },
+      // The two figures and the ground on the poster, cut out in black
+      figures: "stories/dune-part-three/images/poster-front.webp"
     }
   };
 
@@ -33,12 +37,22 @@
     return t * t * t * (t * (t * 6 - 15) + 10);
   }
 
+  // Layers that can't be seen are left out of the drawing altogether
+  function show(el, v) {
+    el.style.opacity = v.toFixed(4);
+    el.style.visibility = v < 0.002 ? "hidden" : "visible";
+  }
+
   function has(slug) { return !REDUCED && !!STORIES[slug]; }
 
   function warm(slug, url) {
     if (!has(slug) || warmed[slug]) return;
     warmed[slug] = new Image();
     warmed[slug].src = STORIES[slug].frame;
+    ["light", "figures"].forEach(function (k) {
+      warmed[slug + k] = new Image();
+      warmed[slug + k].src = STORIES[slug][k];
+    });
     if (warmed[slug].decode) warmed[slug].decode().catch(function () {});
     var link = document.createElement("link");
     link.rel = "prefetch";
@@ -59,6 +73,20 @@
     img.src = src;
     img.style.cssText = "left:" + box.x + "px;top:" + box.y + "px;width:" + box.w + "px;height:" + box.h + "px";
     return img;
+  }
+
+  // The same shape in solid black, drawn once
+  function silhouette(parent, img, box) {
+    var c = add(parent, "passage__pic", "canvas");
+    var k = Math.min(window.devicePixelRatio || 1, 2, (img.naturalWidth || box.w) / box.w);
+    c.width = Math.round(box.w * k);
+    c.height = Math.round(box.h * k);
+    c.style.cssText = "left:" + box.x + "px;top:" + box.y + "px;width:" + box.w + "px;height:" + box.h + "px";
+    var g = c.getContext("2d");
+    g.drawImage(img, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = "source-in";
+    g.fillRect(0, 0, c.width, c.height);
+    return c;
   }
 
   // The whole picture's box on screen, including what object-fit crops away
@@ -87,6 +115,8 @@
     var k = Math.max(w / story.size[0], fh / story.size[1]);
     return {
       x: (W - w) / 2, y: (h - fh) / 2, w: w, h: fh, stageH: h,
+      // The whole picture at the same scale, before the page crops its sides
+      full: { x: (W - story.size[0] * k) / 2, y: (h - story.size[1] * k) / 2, w: story.size[0] * k, h: story.size[1] * k },
       ring: {
         x: W / 2 + (story.ring.x - 0.5) * story.size[0] * k,
         y: h / 2 + (story.ring.y - 0.5) * story.size[1] * k,
@@ -106,21 +136,33 @@
     var scrim = add(root, "passage__scrim");
     var draw;
 
+    // Small and moving, the eclipse is the uncropped picture; at full size it becomes the
+    // story page's own crop, which on a phone is much narrower
     function eclipse(parent) {
       var disc = add(parent, "passage__disc");
-      var frame = add(parent, "passage__frame");
-      frame.style.cssText = "left:" + end.x + "px;top:" + end.y + "px;width:" + end.w + "px;height:" + end.h + "px";
-      picture(frame, "passage__eclipse", story.frame, { x: 0, y: 0, w: end.w, h: end.h });
-      frame.style.transformOrigin = (end.ring.x - end.x) + "px " + (end.ring.y - end.y) + "px";
+      var wide = picture(parent, "passage__light", story.light, end.full);
+      var last = picture(parent, "passage__eclipse passage__eclipse--last", story.frame, end);
+      origin(wide, end.full, end.ring.x, end.ring.y);
+      origin(last, end, end.ring.x, end.ring.y);
       return function (c, alpha, discAlpha, p) {
-        var k = c.r / end.ring.r;
-        // The picture's own top and bottom edges are only off screen at full size
-        frame.style.setProperty("--edge", (7 * (1 - ease(0.8, 1, p))).toFixed(2) + "%");
-        frame.style.opacity = (alpha * 0.9).toFixed(4);
-        frame.style.transform = "translate(" + (c.x - end.ring.x).toFixed(2) + "px," + (c.y - end.ring.y).toFixed(2) + "px) scale(" + k.toFixed(5) + ")";
-        disc.style.opacity = discAlpha.toFixed(4);
-        disc.style.transform = "translate(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px) scale(" + (c.r / 100).toFixed(5) + ")";
+        var move = "translate3d(" + (c.x - end.ring.x).toFixed(2) + "px," + (c.y - end.ring.y).toFixed(2) + "px,0) scale(" + (c.r / end.ring.r).toFixed(5) + ")";
+        wide.style.transform = last.style.transform = move;
+        show(wide, alpha * 0.9 * (1 - ease(0.93, 1, p)));
+        show(last, 0.9 * ease(0.84, 0.95, p));
+        show(disc, discAlpha * (1 - ease(0.8, 0.95, p)));
+        disc.style.transform = "translate3d(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px,0) scale(" + (c.r / 100).toFixed(5) + ")";
       };
+    }
+    // A sun with a moon to cross it, cut off where the ground starts
+    function makeSun(parent, x, y, r, horizon) {
+      var hole = add(parent, "passage__sun");
+      hole.style.cssText = "left:" + (x - r) + "px;top:" + (y - r) + "px;width:" + r * 2 + "px;height:" + r * 2 + "px";
+      hole.style.clipPath = "inset(0 0 " + (clamp(1 - (horizon - (y - r)) / (r * 2), 0, 1) * 100).toFixed(2) + "% 0)";
+      return { hole: hole, moon: add(hole, "passage__moon") };
+    }
+    function cross(moon, bite) {
+      // Only seen where it covers the sun, coming in from the upper right
+      moon.style.transform = "translate3d(" + ((1 - bite) * 86).toFixed(3) + "%," + ((1 - bite) * -60).toFixed(3) + "%,0)";
     }
     // Scales around the ring itself, so ring and disc always share a centre
     function origin(el, box, x, y) { el.style.transformOrigin = (x - box.x) + "px " + (y - box.y) + "px"; }
@@ -149,8 +191,8 @@
       var art = add(plate, "issue__art");
       var mast = issue.querySelector(".issue__mast").cloneNode(true);
       art.appendChild(mast);
-      var hole = add(group, "passage__sun");
-      var moon = add(hole, "passage__moon");
+      var star = makeSun(group, sun.x, sun.y, sun.r, box.y + box.h * story.hero.horizon);
+      var hole = star.hole;
       var amber = add(group, "passage__dusk passage__dusk--amber");
       var dusk = add(group, "passage__dusk");
       var night = add(group, "passage__night");
@@ -161,7 +203,7 @@
       if (imgs[1]) {
         figures = add(group, "passage__figures");
         lit = picture(figures, "passage__pic", imgs[1].currentSrc || imgs[1].src, box);
-        shadow = picture(figures, "passage__pic passage__pic--dark", imgs[1].currentSrc || imgs[1].src, box);
+        shadow = silhouette(figures, imgs[1], box);
         figures.style.transformOrigin = sun.x + "px " + sun.y + "px";
       }
       var bandPlate = plate.cloneNode(false);
@@ -170,101 +212,111 @@
       band.style.transition = "none";
       bandPlate.appendChild(band);
       origin(sky, box, sun.x, sun.y);
-      hole.style.cssText = "left:" + (sun.x - sun.r) + "px;top:" + (sun.y - sun.r) + "px;width:" + sun.r * 2 + "px;height:" + sun.r * 2 + "px";
-      // The ground stays in front of the sun
-      var ground = (box.y + box.h * story.hero.horizon - (sun.y - sun.r)) / (sun.r * 2);
-      hole.style.clipPath = "inset(0 0 " + (clamp(1 - ground, 0, 1) * 100).toFixed(2) + "% 0)";
 
       draw = function (p) {
-        var push = ease(0, 0.66, p);
+        var push = ease(0, 0.46, p);
         var s = mix(1, grow, push);
         var y = drop * push;
         var move = "translate3d(0," + y.toFixed(2) + "px,0) scale(" + s.toFixed(5) + ")";
         var bite = ease(0.05, 0.5, p);
         var rise = ease(0.46, 1, p);
+        // The view tilts up: figures and ground leave through the bottom, still solid
+        var sink = ease(0.54, 0.96, p);
         group.style.clipPath = covered ? "inset(0 0 " + (covered * (1 - ease(0, 0.24, p))).toFixed(2) + "% 0)" : "";
         scrim.style.opacity = covered ? ease(0, 0.24, p).toFixed(4) : "1";
-        art.style.opacity = (1 - ease(0, 0.24, p)).toFixed(4);
+        show(art, 1 - ease(0, 0.24, p));
         band.style.transform = "translate3d(0," + (ease(0, 0.28, p) * 100).toFixed(2) + "%,0)";
+        show(sky, p < 0.63 ? 1 : 0);
         sky.style.transform = move;
         hole.style.transform = move;
-        // The moon is only seen where it crosses the sun, coming in from the upper right
-        moon.style.transform = "translate3d(" + ((1 - bite) * 86).toFixed(3) + "%," + ((1 - bite) * -60).toFixed(3) + "%,0)";
-        amber.style.opacity = ease(0.04, 0.34, p).toFixed(4);
-        dusk.style.opacity = ease(0.2, 0.5, p).toFixed(4);
-        night.style.opacity = ease(0.34, 0.62, p).toFixed(4);
+        cross(star.moon, bite);
+        show(amber, p < 0.63 ? ease(0.04, 0.34, p) : 0);
+        show(dusk, p < 0.63 ? ease(0.2, 0.5, p) : 0);
+        show(night, ease(0.34, 0.62, p));
         var c = {
           x: mix(sun.x, end.ring.x, rise),
           y: mix(sun.y + y, end.ring.y, rise),
           r: mixLog(sun.r * s, end.ring.r, rise)
         };
-        ringDraw(c, ease(0.38, 0.56, p), 0, p);
-        hole.style.opacity = (1 - ease(0.44, 0.56, p)).toFixed(4);
+        ringDraw(c, ease(0.38, 0.56, p), ease(0.4, 0.5, p), p);
+        show(hole, 1 - ease(0.44, 0.56, p));
         if (figures) {
-          figures.style.transform = "translate3d(0," + (y + H * 0.16 * rise).toFixed(2) + "px,0) scale(" + (s + 0.1 * rise).toFixed(5) + ")";
-          figures.style.opacity = (1 - ease(0.62, 0.86, p)).toFixed(4);
-          shadow.style.opacity = ease(0.12, 0.46, p).toFixed(4);
+          figures.style.transform = "translate3d(0," + (y + H * 0.95 * sink).toFixed(2) + "px,0) scale(" + (s + 0.1 * rise).toFixed(5) + ")";
+          show(figures, 1 - ease(0.84, 0.95, p));
+          show(shadow, ease(0.1, 0.4, p));
           // Fully dark by now: without the lit copy underneath there is no bright rim
-          lit.style.opacity = (1 - ease(0.44, 0.52, p)).toFixed(4);
+          show(lit, 1 - ease(0.37, 0.44, p));
         }
       };
     } else {
-      var light = { x: end.ring.x, y: end.ring.y, r: end.ring.r * 0.4 };
       var shot = null;
-      var tint = null;
-      var from = null;
-      var big = null;
-      var lx = 0;
-      var ly = 0;
-      var lift = 1;
+      var from, big, tint, spot, front, dim, red, dark;
+      // Where the poster's sun comes to rest: low enough to keep the figures and sky in view
+      var rest = { x: W / 2, y: H * 0.66 };
       if (source.kind === "shot") {
+        var L = story.cover;
         from = fullBox(source.el);
-        lx = story.cover.x;
-        ly = story.cover.y;
-        // Large enough to fill the screen once its light reaches the middle
-        var bw = Math.max(end.ring.x / lx, (W - end.ring.x) / (1 - lx),
-          (end.ring.y / ly) * (from.w / from.h), ((H - end.ring.y) / (1 - ly)) * (from.w / from.h)) * 1.02;
-        big = { w: bw, h: bw * from.h / from.w };
-        big.x = end.ring.x - big.w * lx;
-        big.y = end.ring.y - big.h * ly;
-        shot = add(root, "passage__shot");
-        shot.style.cssText = "left:" + big.x + "px;top:" + big.y + "px;width:" + big.w + "px;height:" + big.h + "px";
-        origin(shot, big, end.ring.x, end.ring.y);
-        var src = source.el.currentSrc || source.el.src;
+        var tall = from.h / from.w;
+        var bw = Math.max(rest.x / L.x, (W - rest.x) / (1 - L.x), rest.y / L.y / tall, (H - rest.y) / (1 - L.y) / tall) * 1.03;
+        big = { w: bw, h: bw * tall };
+        big.x = rest.x - big.w * L.x;
+        big.y = rest.y - big.h * L.y;
         var all = { x: 0, y: 0, w: big.w, h: big.h };
+        var src = source.el.currentSrc || source.el.src;
+        var place = function (el) {
+          el.style.cssText = "left:" + big.x + "px;top:" + big.y + "px;width:" + big.w + "px;height:" + big.h + "px";
+          origin(el, big, rest.x, rest.y);
+        };
+        shot = add(root, "passage__shot");
+        place(shot);
         picture(shot, "passage__pic", src, all);
+        spot = makeSun(shot, big.w * L.x, big.h * L.y, big.w * L.r, big.h * L.horizon);
+        dim = add(shot, "passage__dusk passage__dusk--amber");
+        red = add(shot, "passage__dusk");
+        dark = add(shot, "passage__night");
         tint = picture(shot, "passage__pic", src, all);
         tint.style.filter = getComputedStyle(source.el).filter;
-        lift = source.lift === undefined ? 1 : source.lift;
         source.el.style.visibility = "hidden";
       }
       var smallRing = eclipse(root);
+      if (shot) {
+        front = add(root, "passage__shot");
+        place(front);
+        picture(front, "passage__pic", story.figures, { x: 0, y: 0, w: big.w, h: big.h });
+      }
 
       draw = function (p) {
-        scrim.style.opacity = ease(0, 0.36, p).toFixed(4);
-        var c = light;
-        if (shot) {
-          var go = ease(0, 0.6, p);
-          var k = mixLog(from.w / big.w, 1, go);
-          var x = mix(from.x + from.w * lx, end.ring.x, go);
-          var y = mix(from.y + from.h * ly, end.ring.y, go);
-          shot.style.transform = "translate3d(" + (x - end.ring.x).toFixed(2) + "px," + (y - end.ring.y).toFixed(2) + "px,0) scale(" + k.toFixed(5) + ")";
-          // The crop opens until the whole picture shows
-          var open = 1 - ease(0, 0.4, p);
-          var f = big.w / from.w;
-          var r = from.crop;
-          shot.style.clipPath = "inset(" + [
-            Math.max(0, r.top - from.y), Math.max(0, from.x + from.w - r.right),
-            Math.max(0, from.y + from.h - r.bottom), Math.max(0, r.left - from.x)
-          ].map(function (v) { return (v * f * open).toFixed(2) + "px"; }).join(" ") + ")";
-          shot.style.opacity = (mix(lift, 1, ease(0, 0.12, p)) * (1 - ease(0.44, 0.72, p))).toFixed(4);
-          tint.style.opacity = (1 - ease(0, 0.24, p)).toFixed(4);
-          c = { x: x, y: y, r: big.w * story.cover.r * k };
+        show(scrim, ease(0, 0.34, p));
+        var up = ease(0.56, 1, p);
+        if (!shot) {
+          smallRing({ x: end.ring.x, y: end.ring.y, r: mixLog(end.ring.r * 0.5, end.ring.r, ease(0.1, 1, p)) }, ease(0.2, 0.6, p), 0, p);
+          return;
         }
-        var spread = ease(0.4, 1, p);
+        var go = ease(0, 0.52, p);
+        var k = mixLog(from.w / big.w, 1, go);
+        var x = mix(from.x + from.w * L.x, rest.x, go);
+        var y = mix(from.y + from.h * L.y, rest.y, go);
+        var at = "translate3d(" + (x - rest.x).toFixed(2) + "px," + (y - rest.y).toFixed(2) + "px,0) scale(";
+        shot.style.transform = at + k.toFixed(5) + ")";
+        // The crop opens until the whole picture shows
+        var open = 1 - ease(0, 0.36, p);
+        var f = big.w / from.w;
+        var r = from.crop;
+        shot.style.clipPath = open ? "inset(" + [
+          Math.max(0, r.top - from.y), Math.max(0, from.x + from.w - r.right),
+          Math.max(0, from.y + from.h - r.bottom), Math.max(0, r.left - from.x)
+        ].map(function (v) { return (v * f * open).toFixed(2) + "px"; }).join(" ") + ")" : "";
+        show(shot, mix(source.lift === undefined ? 1 : source.lift, 1, ease(0, 0.12, p)) * (1 - ease(0.66, 0.74, p)));
+        show(tint, 1 - ease(0, 0.24, p));
+        cross(spot.moon, ease(0.2, 0.58, p));
+        show(dim, ease(0.2, 0.44, p) * 0.7);
+        show(red, ease(0.32, 0.58, p));
+        show(dark, ease(0.46, 0.66, p));
+        front.style.transform = "translate3d(" + (x - rest.x).toFixed(2) + "px," + (y - rest.y + H * 0.8 * ease(0.62, 0.98, p)).toFixed(2) + "px,0) scale(" + (k + 0.1 * up).toFixed(5) + ")";
+        show(front, ease(0.34, 0.5, p) * (1 - ease(0.86, 0.96, p)));
         smallRing(
-          { x: mix(c.x, end.ring.x, spread), y: mix(c.y, end.ring.y, spread), r: mixLog(c.r, end.ring.r, spread) },
-          ease(0.38, 0.62, p), ease(0.36, 0.56, p), p
+          { x: mix(x, end.ring.x, up), y: mix(y, end.ring.y, up), r: mixLog(big.w * L.r * k, end.ring.r, up) },
+          ease(0.48, 0.64, p), ease(0.52, 0.6, p), p
         );
       };
     }
@@ -274,7 +326,7 @@
     veil.style.height = end.stageH + "px";
     P.draw = function (p) {
       P.p = p;
-      veil.style.opacity = ease(0.6, 0.96, p).toFixed(4);
+      show(veil, ease(0.6, 0.96, p));
       draw(p);
     };
     root.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
@@ -311,7 +363,7 @@
     now = build(slug, source);
     now.draw(0);
     document.documentElement.classList.add("is-passing");
-    play(now, 1, source.kind === "cover" ? 2300 : 2000, function () {
+    play(now, 1, source.kind === "none" ? 1500 : 2300, function () {
       try {
         sessionStorage.setItem("cse-from", JSON.stringify(record));
         sessionStorage.setItem("cse-arrive", slug);
@@ -326,11 +378,19 @@
     P.draw(1);
     // The navigation returns with the page, not after it
     setTimeout(function () { document.documentElement.classList.remove("is-passing"); }, 850);
-    play(P, 0, P.source.kind === "cover" ? 1500 : 1300, function () {
+    play(P, 0, P.source.kind === "none" ? 1000 : 1500, function () {
       // The list preview isn't there any more, so its picture fades instead of landing
       if (P.source.fade) {
         P.root.classList.add("is-fading");
         setTimeout(clear, 260);
+      } else if (P.source.kind === "cover") {
+        // The cover underneath has to be drawn before it is uncovered
+        var imgs = [].slice.call(P.source.el.querySelectorAll(".issue__move img"));
+        var ready = Promise.all(imgs.map(function (i) {
+          i.decoding = "sync";
+          return i.decode ? i.decode().catch(function () {}) : null;
+        }));
+        ready.then(function () { requestAnimationFrame(function () { requestAnimationFrame(clear); }); });
       } else clear();
     });
   }

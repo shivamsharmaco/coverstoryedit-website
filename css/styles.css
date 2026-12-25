@@ -2088,21 +2088,22 @@ html.is-passing .scroll-progress {
   background: #f0902c;
 }
 
-.passage__group {
+.passage__group,
+.passage__shot {
   isolation: isolate;
 }
 
+.passage__group {
+  background: #070504;
+}
+
 .passage__pic,
+.passage__light,
 .passage__shot,
-.passage__frame,
 .passage__sun {
   position: absolute;
   max-width: none;
   will-change: transform, opacity;
-}
-
-.passage__pic--dark {
-  filter: brightness(0);
 }
 
 .passage__plate {
@@ -2127,6 +2128,7 @@ html.is-passing .scroll-progress {
 }
 
 .passage__disc {
+  will-change: transform, opacity;
   position: absolute;
   left: -100px;
   top: -100px;
@@ -2136,18 +2138,17 @@ html.is-passing .scroll-progress {
   background: radial-gradient(closest-side, #070504 82%, rgba(7, 5, 4, 0));
 }
 
-/* The next two repeat .prologue__eclipse and .prologue__vignette on the Dune page */
-.passage__frame {
-  mix-blend-mode: screen;
-  -webkit-mask-image: linear-gradient(transparent, #000 var(--edge, 0%), #000 calc(100% - var(--edge, 0%)), transparent);
-  mask-image: linear-gradient(transparent, #000 var(--edge, 0%), #000 calc(100% - var(--edge, 0%)), transparent);
-}
-
 .passage__eclipse {
   position: absolute;
   max-width: none;
   object-fit: cover;
   filter: contrast(1.1) saturate(1.12);
+  will-change: transform, opacity;
+}
+
+/* The next two repeat .prologue__eclipse and .prologue__vignette on the Dune page */
+.passage__eclipse--last {
+  mix-blend-mode: lighten;
   -webkit-mask-image: radial-gradient(ellipse 64% 70% at 50% 50%, #000 40%, transparent 88%);
   mask-image: radial-gradient(ellipse 64% 70% at 50% 50%, #000 40%, transparent 88%);
 }

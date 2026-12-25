@@ -1765,7 +1765,8 @@
     updateScrollProgress();
     if (rec.from === "list") listPeek.src = findEntry(rec.slug).orbitCover || findEntry(rec.slug).cover;
     var source = passageSource(rec.from, rec.slug);
-    waitForImageDecode(source.kind === "cover" ? source.el.querySelector("img") : source.el).then(function () {
+    var pics = source.kind === "cover" ? [].slice.call(source.el.querySelectorAll(".issue__move img")) : [source.el];
+    Promise.all(pics.map(waitForImageDecode)).then(function () {
       window.scrollTo({ top: rec.y, behavior: "auto" });
       PASSAGE.restore(rec.slug, source);
       html.classList.remove("is-returning");
