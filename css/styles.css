@@ -794,28 +794,14 @@ html.hero-intro-pending .rack {
   color: var(--ink-secondary);
 }
 
-/* Light on the dark letters: follows the cursor, or the scroll on touch screens */
-.currently__bg-word {
-  color: transparent;
-  background: radial-gradient(circle clamp(240px, 34vw, 520px) at var(--lx, 50%) var(--ly, 50%), var(--accent), color-mix(in srgb, var(--accent) 34%, #161616) 38%, #161616);
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-
-.currently__bg-word--top { line-height: 1.1; margin-top: -0.12em; }
-.currently__bg-word--bottom { line-height: 1.1; }
-
 .artifact-card {
-  --glow: 0.2;
-  box-shadow: 0 0 110px -10px color-mix(in srgb, var(--own) calc(var(--glow) * 100%), transparent);
   touch-action: pan-y;
   user-select: none;
-  transition: border-color var(--dur-med) var(--ease-editorial), box-shadow 600ms var(--ease-editorial);
+  transition: border-color var(--dur-med) var(--ease-editorial);
 }
 
 .artifact-card:hover,
 .artifact-card.is-held {
-  --glow: 0.5;
   border-color: color-mix(in srgb, var(--own) 60%, transparent);
 }
 
@@ -829,43 +815,10 @@ html.hero-intro-pending .rack {
 .artifact-card__media--mono img { transition: transform 560ms var(--ease-editorial), filter 700ms var(--ease-editorial); }
 .artifact-card:hover .artifact-card__media--mono img { filter: none; }
 
-.currently__card--listening {
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 110px -10px color-mix(in srgb, var(--own) calc(var(--glow) * 100%), transparent);
-}
-
 @media (hover: hover) and (min-width: 921px) {
   .artifact-card { cursor: grab; }
   .artifact-card.is-held { cursor: grabbing; }
 }
-
-/* Film edge on the thing being watched */
-.perfs {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 9px;
-  background: radial-gradient(circle at 50% 50%, transparent 0, transparent 0) #050505;
-  background-image: repeating-linear-gradient(#050505 0 4px, #6d6d6d 4px 8px, #050505 8px 11px);
-  border-inline: 2.5px solid #050505;
-}
-
-.artifact-card__media { position: relative; }
-
-/* Bookmark ribbon on the thing being read */
-.ribbon {
-  position: absolute;
-  z-index: 2;
-  top: -1px;
-  right: 22px;
-  width: 9px;
-  height: 34px;
-  background: var(--own);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
-  transition: height 480ms var(--ease-editorial);
-}
-
-.artifact-card:hover .ribbon { height: 52px; }
 
 /* Sound of the thing being listened to */
 .wave {
@@ -892,110 +845,36 @@ html.hero-intro-pending .rack {
 }
 
 /* ==========================================================================
-   03b. Trinkets: very small things
+   03b. Trinkets: small real things that turn as the page moves
    ========================================================================== */
 
-.glyph {
-  width: 11px;
-  height: 11px;
-  display: inline-block;
-  vertical-align: -1px;
-  margin-right: 5px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
+.trinket {
+  --s: 76px;
+  width: var(--s);
+  height: var(--s);
+  flex: none;
+  background-size: 1000% 600%;
+  background-repeat: no-repeat;
+  filter: grayscale(1) brightness(1.2);
+  transition: filter 700ms var(--ease-editorial);
 }
 
-.sheet-card:hover .glyph--music,
-.archive-list a:hover .glyph--music { animation: spin 1.8s linear infinite; }
+.trinket:hover { filter: none; }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+.trinket--camera { left: 29.4%; top: 6px; --s: 96px; }
+.trinket--lantern { left: 61%; top: 474px; --s: 92px; }
+.trinket--teacup { left: calc(4% + 280px); top: 590px; --s: 56px; }
 
-.moon {
-  width: 11px;
-  height: 11px;
-  vertical-align: -1.5px;
-  margin-left: 9px;
-}
+.currently .trinket { position: absolute; }
 
-.barcode {
+.footer__mast { position: relative; }
+
+.trinket--skull {
+  --s: clamp(44px, 5vw, 72px);
   position: absolute;
-  z-index: 2;
-  right: var(--gutter);
-  bottom: 14px;
-  padding: 5px 7px 3px;
-  background: #fff;
-  color: #000;
-  font: 500 8px/1 var(--font-mono);
-  letter-spacing: 0.2em;
-  text-align: center;
-}
-
-.barcode svg {
-  display: block;
-  width: 101px;
-  height: 21px;
-  margin-bottom: 3px;
-}
-
-.regmark {
-  position: absolute;
-  z-index: 2;
-  width: 13px;
-  height: 13px;
-  left: var(--gutter);
-  bottom: 14px;
-  fill: none;
-  stroke: rgb(var(--marks));
-  stroke-width: 0.8;
-}
-
-.inks {
-  position: absolute;
-  z-index: 2;
-  left: calc(var(--gutter) + 23px);
-  bottom: 17px;
-  display: flex;
-  gap: 3px;
-}
-
-.inks i {
-  width: 7px;
-  height: 7px;
-}
-
-.dial {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-  stroke: #fff;
-  overflow: visible;
-}
-
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-}
-
-.swatches a {
-  padding: 6px 2px;
-}
-
-.swatches i {
-  display: block;
-  width: 8px;
-  height: 8px;
-  transition: transform 260ms var(--ease-editorial);
-}
-
-.swatches a:hover i,
-.swatches a:focus-visible i { transform: translateY(-5px); }
-
-.swatches__name {
-  min-width: 15ch;
-  color: var(--ink-secondary);
+  left: 27%;
+  bottom: calc(100% - 0.3em - 1.5vw);
+  pointer-events: auto;
 }
 
 /* ==========================================================================
@@ -2001,6 +1880,16 @@ html.hero-intro-pending .rack {
     order: 4;
     grid-column: 1 / -1;
   }
+
+  .currently .trinket--camera { left: 0; }
+  .currently .trinket--teacup { left: 54px; --s: 44px; }
+  .currently .trinket--lantern { left: 100px; }
+
+  .currently .trinket {
+    --s: 54px;
+    top: auto;
+    bottom: -70px;
+  }
 }
 
 @media (max-width: 780px) {
@@ -2135,10 +2024,6 @@ html.hero-intro-pending .rack {
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
-  }
-
-  .swatches a {
-    padding: 9px 3px;
   }
 
   .topbar__link--hide-xs {
