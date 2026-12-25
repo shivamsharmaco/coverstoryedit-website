@@ -360,53 +360,6 @@
     });
   }
 
-  // (NOW) tells the time: on hover with a mouse, for a few seconds after a tap on touch screens.
-  // The word sits behind the cards, so it is found by position instead of by its own events.
-  function bindNowClock() {
-    var word = ghostWords[1];
-    var rest = word.textContent;
-    var timer = null;
-    var hideTimer = null;
-
-    function tell() {
-      var d = new Date();
-      word.textContent = "(" + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ")";
-    }
-    function show() {
-      if (timer) return;
-      tell();
-      word.classList.add("is-telling");
-      timer = setInterval(tell, 1000);
-    }
-    function hide() {
-      clearInterval(timer);
-      clearTimeout(hideTimer);
-      timer = null;
-      word.classList.remove("is-telling");
-      word.textContent = rest;
-    }
-    function isOver(e) {
-      if (e.target.closest(".artifact-card")) return false;
-      var r = word.getBoundingClientRect();
-      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    }
-
-    currentlySection.addEventListener("pointermove", function (e) {
-      if (e.pointerType !== "mouse") return;
-      if (isOver(e)) show();
-      else if (timer) hide();
-    }, { passive: true });
-    currentlySection.addEventListener("pointerleave", function (e) {
-      if (e.pointerType === "mouse" && timer) hide();
-    });
-    currentlySection.addEventListener("click", function (e) {
-      if (e.pointerType === "mouse" || !isOver(e)) return;
-      if (timer) return hide();
-      show();
-      hideTimer = setTimeout(hide, 4000);
-    });
-  }
-
   function renderCurrentlyMotion() {
     if (REDUCED_MOTION || state.activeView !== "home") return;
     var vh = window.innerHeight;
@@ -531,7 +484,6 @@
       });
     }
     makeCardsMovable();
-    bindNowClock();
   }
 
   // ------------------------------------------------------------------------

@@ -566,14 +566,6 @@ html.hero-intro-pending .rack {
 }
 
 .currently__bg-word--bottom {
-  transition: color 320ms var(--ease-editorial);
-}
-
-.currently__bg-word--bottom.is-telling {
-  color: var(--ink-primary);
-}
-
-.currently__bg-word--bottom {
   font-size: clamp(5.5rem, 15vw, 14rem);
   align-self: flex-end;
 }
@@ -1828,11 +1820,6 @@ html.hero-intro-pending .rack {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-  }
-
-  /* Clear of the last card, so the time can be read when it is tapped */
-  .currently {
-    padding-bottom: calc(clamp(5.5rem, 15vw, 14rem) * 1.1 + 40px);
   }
 
   .currently__card--watching,
