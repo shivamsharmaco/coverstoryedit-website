@@ -451,7 +451,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card currently__card--listening" style="--own:' + onBlack(findEntry(cur.listening.slug).color) + '" data-depth="-20">' +
+      '<article class="artifact-card currently__card--listening" style="--own:#8a8a8a" data-depth="-20">' +
         '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
         '<div class="audio-row">' +
           '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle listening indicator" aria-pressed="false"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +
