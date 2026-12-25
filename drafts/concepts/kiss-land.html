@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kiss Land story draft</title>
+<meta name="claude:search" content="First visual draft of a long scrolling story page about the album Kiss Land. A rainy neon street, a red hotel room, a shelf of ten video tapes that open one per song, and a night tunnel driven by scrolling. All writing is left as bracketed prompts.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#030b08;--acid:#b9ff3c;--red:#d3142c;--deep:#4a0610;--pale:#e6f5dc;
+--big:"Dela Gothic One","Arial Black",sans-serif;--body:"Zen Kaku Gothic New","Helvetica Neue",Arial,sans-serif;--g:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--night);color:var(--pale);font:17px/1.7 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--big);font-weight:400;line-height:1.02}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+canvas{display:block}
+
+.street{position:relative;height:100svh;min-height:620px;overflow:hidden}
+.street canvas{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;padding:22px var(--g);font-size:14px}
+.title{position:absolute;z-index:2;left:var(--g);bottom:7vh;max-width:min(620px,88vw)}
+h1{font-size:clamp(3.6rem,11vw,9.4rem);line-height:.86;color:var(--acid);text-shadow:0 0 34px rgba(150,255,40,.5)}
+.title p{margin-top:22px;max-width:36ch;text-shadow:0 0 12px #000,0 0 4px #000}
+
+.room{background:var(--red);color:#170205;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100vh}
+.tv{position:relative;background:#7d0a1a;overflow:hidden;min-height:440px}
+.tv svg{position:absolute;inset:0;width:100%;height:100%}
+#static{position:absolute;mix-blend-mode:screen}
+.write{padding:clamp(56px,9vw,130px) var(--g);align-self:center}
+.write h2{font-size:clamp(2rem,4vw,3.4rem);margin-bottom:28px}
+.write p+p{margin-top:18px}
+.write p{max-width:52ch;font-weight:500}
+
+.shop{background:#07130e;padding:clamp(70px,10vw,140px) var(--g) 90px}
+.shop header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:46px}
+.shop h2{font-size:clamp(2rem,5vw,4.2rem);color:var(--acid)}
+.shelf{display:flex;gap:5px;height:470px;align-items:end;border-bottom:20px solid #12291e;box-shadow:0 26px 40px -10px #000}
+.tape{position:relative;flex:1;height:420px;background:var(--c);color:var(--i);transition:transform .35s cubic-bezier(.2,.9,.3,1);
+box-shadow:inset 7px 0 9px -5px rgba(255,255,255,.35),inset -9px 0 12px -4px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0}
+.tape b{writing-mode:vertical-rl;font:400 clamp(15px,1.75vw,24px)/1 var(--big);white-space:nowrap}
+.tape i{font:400 20px/1 var(--big);font-style:normal}
+.tape small{width:62%;height:26px;background:repeating-linear-gradient(0deg,var(--i) 0 2px,transparent 2px 5px);opacity:.75}
+.tape:hover{transform:translateY(-10px)}
+.tape[aria-pressed=true]{transform:translateY(-34px)}
+.note{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 60px;margin-top:44px;min-height:150px}
+.note h3{font-size:clamp(1.6rem,3.4vw,2.8rem);color:var(--acid)}
+
+.tunnel{height:300vh;background:#000}
+.tunnel div{position:sticky;top:0;height:100vh;overflow:hidden}
+.tunnel canvas{width:100%;height:100%}
+.tunnel p{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 var(--g);font:400 clamp(1.3rem,3vw,2.4rem)/1.35 var(--big);text-shadow:0 0 22px #000,0 0 8px #000}
+.pair{background:var(--acid);color:#07130e;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(40px,8vw,120px);padding:clamp(80px,11vw,160px) var(--g)}
+.pair h2{grid-column:1/-1;font-size:clamp(2rem,6vw,5.4rem);max-width:15ch}
+.pair p{max-width:54ch;font-weight:500}
+.end{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#04100b}
+.end canvas{position:absolute;inset:0;width:100%;height:100%}
+.end div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:34px;padding:var(--g)}
+.end p{font:400 clamp(1.5rem,4vw,3rem)/1.3 var(--big);max-width:20ch;text-shadow:0 0 20px #000}
+.end span{font-size:14px}
+@media(max-width:760px){
+.room,.note,.pair{grid-template-columns:minmax(0,1fr)}.tv{min-height:400px}
+.shelf{flex-direction:column;height:auto;align-items:stretch;gap:4px}
+.tape{flex:none;height:52px;flex-direction:row;padding:0 14px;box-shadow:inset 0 6px 8px -5px rgba(255,255,255,.35),inset 0 -8px 10px -5px rgba(0,0,0,.5)}
+.tape b{writing-mode:horizontal-tb;font-size:17px}.tape small{width:26px;height:26px}
+.tape:hover{transform:none}.tape[aria-pressed=true]{transform:translateX(18px)}}
+@media(prefers-reduced-motion:reduce){.tape{transition:none}}
+</style>
+</head>
+<body>
+<section class="street">
+  <canvas id="city" role="img" aria-label="A lone figure standing in a wet neon street at night"></canvas><canvas id="rain" aria-hidden="true"></canvas>
+  <div class="top"><span>← Cover Story Edit</span><span>Music, 2013</span></div>
+  <div class="title"><h1>Kiss<br>Land</h1><p>[One line in your voice: what this record feels like at the hour you play it.]</p></div>
+</section>
+
+<section class="room">
+  <div class="tv">
+    <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A television left on in a red hotel room, blinds half closed">
+      <defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#0b3a26"/><stop offset="1" stop-color="#8fe03a"/></linearGradient>
+      <radialGradient id="gl"><stop stop-color="#d8ffb0" stop-opacity=".55"/><stop offset="1" stop-color="#d8ffb0" stop-opacity="0"/></radialGradient></defs>
+      <path d="M0 0H800V690H0Z" fill="#a50f22"/><path d="M0 690H800V900H0Z" fill="#3a040c"/>
+      <path d="M250 60H720V430H250Z" fill="#2a0308"/><path d="M264 74H706V416H264Z" fill="url(#w)"/>
+      <g fill="#06241a"><path d="M290 220h70v196h-70zM372 160h54v256h-54zM440 260h90v156h-90zM548 130h58v286h-58zM620 230h70v186h-70z"/></g>
+      <g id="blinds" fill="#2a0308"></g>
+      <path d="M264 416L60 690H520L706 416Z" fill="#d6ff7a" opacity=".07"/>
+      <ellipse cx="400" cy="610" rx="420" ry="300" fill="url(#gl)"/>
+      <path d="M130 760H670V790H130Z" fill="#16020a"/><path d="M160 790h26v110h-26zM614 790h26v110h-26z" fill="#16020a"/>
+      <rect x="205" y="470" width="390" height="290" rx="22" fill="#1a1416"/><rect x="205" y="470" width="390" height="12" rx="6" fill="#4b3a3d"/>
+      <rect x="232" y="496" width="280" height="236" rx="26" fill="#0c2a1d"/>
+      <circle cx="553" cy="530" r="17" fill="#3a2e31"/><circle cx="553" cy="580" r="17" fill="#3a2e31"/><path d="M536 625h34v5h-34zM536 640h34v5h-34zM536 655h34v5h-34zM536 670h34v5h-34z" fill="#3a2e31"/><circle cx="553" cy="710" r="5" fill="#ff3b4f"/>
+      <path d="M360 470L290 360M430 470L520 350" stroke="#1a1416" stroke-width="5"/>
+    </svg>
+    <canvas id="static" width="140" height="118" aria-hidden="true"></canvas>
+  </div>
+  <div class="write">
+    <h2>[Heading: the room you hear this album in]</h2>
+    <p>[When did you first play it, and did it click straight away or take years?]</p>
+    <p>[The mood: being somewhere far from home, awake too late. Where does the record take you?]</p>
+    <p>[The horror-film side of it. Does that part work for you?]</p>
+  </div>
+</section>
+
+<section class="shop">
+  <header><h2>Ten tracks</h2><p>Pick one off the shelf.</p></header>
+  <div class="shelf" id="shelf"></div>
+  <div class="note" aria-live="polite"><h3 id="nt"></h3><p id="np"></p></div>
+</section>
+
+<section class="tunnel" id="tunnel"><div><canvas id="tun" aria-hidden="true"></canvas><p>[A single line that belongs in the dark.]</p></div></section>
+
+<section class="pair">
+  <h2>[Heading: where it sits now]</h2>
+  <p>[Compare it with what came before and after. Is this the one you go back to?]</p>
+  <p>[The song that hits hardest, and the exact moment in it.]</p>
+</section>
+
+<section class="end"><canvas id="last" aria-hidden="true"></canvas><div><p>[One closing line as the signs switch off.]</p><span>← Return to Cover Story Edit</span></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296;
+const fit=(c,d=Math.min(devicePixelRatio||1,2))=>{const w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);return[x,w,h,d]};
+const WORDS=['ホテル','深夜','カラオケ','映画','空室','酒場','二十四時','雨','ビデオ','喫茶'];
+const HUES=[['#b9ff3c','#06210f'],['#ff2b48','#2a0208'],['#e8ffd2','#10301f'],['#27d98a','#03231a'],['#ff7a5c','#2d0506']];
+
+// Street: painted once above the kerb, then mirrored in strips to make the wet road.
+function city(c,dark){
+  const[x,w,h,d]=fit(c),r=rng(11),hz=h*.7,cx=w*(w<760?.5:.56);
+  const g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#020a08');g.addColorStop(.6,dark?'#04150e':'#0a3a22');g.addColorStop(1,dark?'#0a2a1a':'#7fd236');
+  x.fillStyle=g;x.fillRect(0,0,w,hz);
+  if(!dark){const m=x.createRadialGradient(cx,hz,0,cx,hz,h*.55);m.addColorStop(0,'rgba(236,255,170,.95)');m.addColorStop(.35,'rgba(160,255,60,.4)');m.addColorStop(1,'rgba(120,255,60,0)');x.fillStyle=m;x.fillRect(0,0,w,hz)}
+  const LAY=6;
+  for(let l=0;l<LAY;l++){
+    const t=l/(LAY-1),gap=(w*.035)+Math.pow(t,1.6)*w*(w<760?.42:.38),bw=w*(.07+t*.16),top=hz*(.5-.62*t);
+    for(const s of[-1,1]){
+      const x0=s<0?cx-gap-bw:cx+gap,far=s<0?-20:w+20;
+      const col=[9+20*(1-t),44+50*(1-t)-t*26,30+18*(1-t)-t*12].map(v=>v*(dark?.45:1)|0);
+      x.fillStyle=`rgb(${col})`;const a=s<0?far:x0,b=s<0?x0+bw:far;x.fillRect(a,top,b-a,hz-top);
+      const cell=6+t*15;                                      // windows
+      for(let yy=top+cell;yy<hz-cell*2;yy+=cell*1.7)for(let xx=a+cell;xx<b-cell;xx+=cell*1.5)if(r()<(dark?.03:.2)){x.fillStyle=r()<.2?'rgba(255,90,80,.6)':`rgba(205,255,150,${.15+r()*.45})`;x.fillRect(xx,yy,cell*.8,cell)}
+      const n=2+(l>2);                                        // hanging signs
+      for(let i=0;i<n;i++){
+        const word=WORDS[r()*WORDS.length|0],[f,k]=HUES[r()*HUES.length|0],fs=8+t*h*.046,sw=fs*1.45,sh=fs*1.12*word.length+fs*.5;
+        const sx=s<0?x0+bw-sw*(.15+i*.75):x0-sw*.85+i*sw*.75,sy=Math.min(hz-sh-fs*2,Math.max(top+8,hz*(.12+r()*.55)));
+        const lit=!dark||(l===3&&i===0&&s>0);
+        x.save();if(lit){x.shadowColor=f;x.shadowBlur=(10+t*42)*d}
+        const inv=r()<.5;x.fillStyle=lit?(inv?f:k):'#0a1a13';x.fillRect(sx,sy,sw,sh);x.shadowBlur=lit&&!inv?14*d:0;
+        x.strokeStyle=lit?f:'#143023';x.lineWidth=1+t*2;x.strokeRect(sx,sy,sw,sh);
+        x.fillStyle=lit?(inv?k:f):'#173526';x.font=`${fs}px "Dela Gothic One",sans-serif`;x.textAlign='center';x.textBaseline='middle';
+        [...word].forEach((ch,j)=>x.fillText(ch,sx+sw/2,sy+fs*.8+j*fs*1.12));x.restore();
+      }
+    }
+  }
+  if(!dark){                                                  // the main sign
+    const fs=Math.min(h*.1,w*.15),sx=w<760?w-fs*1.6:w*.87-fs*.7,sy=h*.09;
+    x.save();x.fillStyle='#160207';x.fillRect(sx,sy,fs*1.4,fs*5.8);x.strokeStyle=x.shadowColor='#ff2b48';x.shadowBlur=40*d;x.lineWidth=4;x.strokeRect(sx,sy,fs*1.4,fs*5.8);
+    x.fillStyle='#ff5468';x.font=`${fs}px "Dela Gothic One",sans-serif`;x.textAlign='center';x.textBaseline='middle';[...'キスランド'].forEach((ch,j)=>x.fillText(ch,sx+fs*.7,sy+fs*.75+j*fs*1.08));x.restore();
+    const H=h*.25,u=H/100,fy=hz+h*.035;                        // figure, back turned
+    x.save();x.translate(cx,fy);x.scale(u,u);x.fillStyle='#010504';x.beginPath();
+    x.moveTo(-10,0);x.lineTo(-10,-30);x.lineTo(-17,-31);x.lineTo(-15,-62);x.lineTo(-19,-44);x.lineTo(-23,-46);x.quadraticCurveTo(-21,-74,-16,-85);x.quadraticCurveTo(-12,-90,-5,-92);x.lineTo(-5,-95);
+    x.bezierCurveTo(-9,-99,-8,-111,0,-111);x.bezierCurveTo(8,-111,9,-99,5,-95);x.lineTo(5,-92);x.quadraticCurveTo(12,-90,16,-85);x.quadraticCurveTo(21,-74,23,-46);x.lineTo(19,-44);x.lineTo(15,-62);x.lineTo(17,-31);x.lineTo(10,-30);x.lineTo(10,0);x.lineTo(2,0);x.lineTo(0,-30);x.lineTo(-2,0);x.fill();x.restore();
+  }
+  const src=document.createElement('canvas');src.width=c.width;src.height=Math.ceil(hz*d);src.getContext('2d').drawImage(c,0,0);
+  x.fillStyle='#010705';x.globalCompositeOperation='destination-over';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';
+  for(let y=0;y<h-hz;y+=2){const q=y/(h-hz),o=Math.sin(y*.33+Math.sin(y*.09)*3)*(2+q*13),sy=Math.max(0,hz-2-y*1.9);x.globalAlpha=.78-q*.42;x.drawImage(src,0,sy*d,src.width,3*d,o-8,hz+y,w+16,2.4)}
+  x.globalAlpha=1;
+  if(!dark){const u=h*.25/100;x.save();x.translate(cx,hz+h*.035);x.fillStyle='#010504';x.beginPath();x.rect(-12*u,-8*u,10*u,8*u);x.rect(2*u,-8*u,10*u,8*u);x.fill();x.globalAlpha=.7;for(let y=0;y<h*.2;y+=3){const o=Math.sin(y*.4)*(1+y*.05);x.fillRect(-13*u+o,y,26*u,2)}x.restore()}
+  const v=x.createLinearGradient(0,h*.5,0,h);v.addColorStop(0,'rgba(1,7,5,0)');v.addColorStop(1,'rgba(1,7,5,.82)');x.fillStyle=v;x.fillRect(0,h*.5,w,h*.5);
+}
+let R,drops=[];
+function setup(){city($('city'),false);city($('last'),true);R=fit($('rain'),1);const r=rng(5);drops=Array.from({length:R[1]/6|0},()=>[r()*R[1],r()*R[2],.4+r()*.6]);tunnel();if(still)rain()}
+function rain(){const[x,w,h]=R;x.clearRect(0,0,w,h);x.strokeStyle='rgba(215,255,200,.32)';x.lineWidth=1;x.beginPath();for(const p of drops){p[1]+=19*p[2];p[0]-=2.4*p[2];if(p[1]>h){p[1]=-30;p[0]=Math.random()*(w+80)}x.moveTo(p[0],p[1]);x.lineTo(p[0]-3.5*p[2],p[1]+28*p[2])}x.stroke()}
+const st=$('static'),sx=st.getContext('2d'),im=sx.createImageData(140,118);
+function snow(t){for(let i=0;i<im.data.length;i+=4){const row=(i/560|0),b=Math.abs(((row+t*.03)%118)-59)<9?60:0,v=Math.random()*150+b;im.data[i]=v*.62;im.data[i+1]=v;im.data[i+2]=v*.55;im.data[i+3]=255}sx.putImageData(im,0,0)}
+function placeTv(){const b=st.parentElement,W=b.clientWidth,H=b.clientHeight,s=Math.max(W/800,H/900),ox=(W-800*s)/2,oy=(H-900*s)/2;Object.assign(st.style,{left:ox+232*s+'px',top:oy+496*s+'px',width:280*s+'px',height:236*s+'px',borderRadius:26*s+'px'})}
+$('blinds').innerHTML=Array.from({length:17},(_,i)=>`<path d="M264 ${74+i*20}H706V${81+i*20+(i<8?6:0)}H264Z"/>`).join('');
+
+const T=$('tunnel');
+function tunnel(){
+  const c=$('tun'),w=c.clientWidth,h=c.clientHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const x=c.getContext('2d'),b=T.getBoundingClientRect(),p=Math.min(1,Math.max(0,-b.top/(b.height-innerHeight))),z=p*16;
+  x.fillStyle='#010503';x.fillRect(0,0,w,h);const cx=w/2+Math.sin(p*5)*w*.1,cy=h*.5;
+  for(let i=26;i>=0;i--){
+    const k=i+1-(z%1),s=1.15/k,n=i+Math.floor(z),px=cx+(w/2-cx)*Math.min(1,s),rw=w*.62*s,rh=h*.72*s,red=n%5===0,a=Math.min(1,1.6/k+.08);
+    x.strokeStyle=red?`rgba(255,43,72,${a})`:`rgba(150,235,60,${a*.75})`;x.lineWidth=Math.max(1,15*s);
+    x.beginPath();x.roundRect(px-rw,cy-rh,rw*2,rh*2,[rw*.75,rw*.75,8*s,8*s]);x.stroke();
+    x.fillStyle=`rgba(240,255,200,${a})`;for(const q of[-1,1])x.fillRect(px+q*rw*.13-6*s,cy+rh*.9,12*s,Math.max(1,34*s));
+  }
+}
+const SONGS=['Professional','The Town','Adaptation','Love in the Sky','Belong to the World','Live For','Wanderlust','Kiss Land','Pretty','Tears in the Rain'];
+const SP=[['#b9ff3c','#07130e'],['#101010','#ff4059'],['#e6f5dc','#0d3a26'],['#0d6b46','#d8ffb0'],['#d3142c','#fff0e6'],['#1d2b25','#b9ff3c'],['#ff7a5c','#2d0506'],['#120308','#ff2b48'],['#8fbf9a','#08231a'],['#26443c','#e6f5dc']];
+const shelf=$('shelf');shelf.innerHTML=SONGS.map((s,i)=>`<button class="tape" id="tape-${i}" style="--c:${SP[i][0]};--i:${SP[i][1]}" aria-pressed="false" aria-label="${s}"><i>${i+1}</i><b>${s}</b><small></small></button>`).join('');
+function pick(i){[...shelf.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('nt').textContent=SONGS[i];$('np').textContent=`[Your note on “${SONGS[i]}”${i===5?', with Drake':''}. A line or a whole paragraph.]`}
+shelf.addEventListener('click',e=>{const b=e.target.closest('.tape');if(b)pick([...shelf.children].indexOf(b))});pick(7);
+
+let last=0;function loop(t){if(t-last>32){last=t;if(scrollY<innerHeight)rain();const b=st.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>0)snow(t)}requestAnimationFrame(loop)}
+addEventListener('scroll',()=>{const b=T.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>0)tunnel()},{passive:true});
+let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;setup();placeTv()}});
+setup();placeTv();snow(0);document.fonts.load('40px "Dela Gothic One"','キスランド'+WORDS.join('')).then(setup);if(!still)requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
