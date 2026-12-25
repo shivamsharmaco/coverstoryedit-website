@@ -7,7 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261225">
+  <link rel="stylesheet" href="./styles.css?v=20261225y">
+  <script>
+    // Arriving through the eclipse on the homepage: the picture is already there, the title follows
+    try {
+      if (sessionStorage.getItem("cse-arrive") === "dune-part-three") {
+        document.documentElement.classList.add("is-arriving");
+        sessionStorage.removeItem("cse-arrive");
+        window.cseDepth = history.length;
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
 
@@ -28,7 +38,7 @@
     <!-- Prologue -->
     <section id="prologue" class="prologue" aria-label="Dune: Part Three">
       <div class="prologue__backdrop" aria-hidden="true">
-        <img id="prologue-eclipse" class="prologue__eclipse" src="./images/frames/solar-eclipse-pure.jpg" alt="" fetchpriority="high" decoding="async">
+        <img id="prologue-eclipse" class="prologue__eclipse" src="./images/frames/solar-eclipse-pure.jpg" alt="" fetchpriority="high" decoding="sync">
       </div>
       <div class="prologue__vignette" aria-hidden="true"></div>
 
@@ -447,6 +457,6 @@
 
   </main>
 
-  <script src="./story.js?v=20261223l"></script>
+  <script src="./story.js?v=20261225y"></script>
 </body>
 </html>

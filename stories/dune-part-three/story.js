@@ -974,3 +974,44 @@
     drawWave();
   }
 })();
+
+/* Going back to the homepage: return to the eclipse first, so the homepage can open out of it */
+(function () {
+  var veil = null;
+  function cameFromHome() {
+    try { return !!sessionStorage.getItem("cse-from"); } catch (e) { return false; }
+  }
+  document.querySelectorAll('a[href="../../index.html"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (veil || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !cameFromHome()) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      veil = document.createElement("div");
+      veil.className = "leaving";
+      veil.appendChild(document.querySelector(".prologue__backdrop").cloneNode(true));
+      veil.appendChild(document.querySelector(".prologue__vignette").cloneNode(true));
+      var img = veil.querySelector("img");
+      img.removeAttribute("id");
+      img.style.transform = img.style.opacity = "";
+      document.body.appendChild(veil);
+      veil.offsetWidth;
+      veil.classList.add("is-on");
+      setTimeout(function () {
+        sessionStorage.setItem("cse-back", "1");
+        // Straight back when this page is one step from the homepage, so it returns exactly as it was left
+        if (window.cseDepth && window.cseDepth === history.length) {
+          history.back();
+          setTimeout(function () { window.location.href = a.href; }, 1500);
+        } else {
+          window.location.href = a.href;
+        }
+      }, 440);
+    });
+  });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && veil) {
+      veil.remove();
+      veil = null;
+    }
+  });
+})();

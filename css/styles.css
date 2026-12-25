@@ -2019,3 +2019,141 @@ html.hero-intro-pending .rack {
     height: 580px;
   }
 }
+
+/* ==========================================================================
+   PASSAGES: a picture on the homepage becoming a story page (js/passage.js)
+   ========================================================================== */
+html.is-returning body {
+  visibility: hidden;
+}
+
+.topbar,
+.scroll-progress {
+  transition: opacity 420ms var(--ease-editorial);
+}
+
+html.is-passing .topbar,
+html.is-passing .scroll-progress {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.passage {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  overflow: hidden;
+  contain: strict;
+  isolation: isolate;
+  touch-action: none;
+}
+
+.passage.is-fading {
+  opacity: 0;
+  transition: opacity 240ms linear;
+}
+
+.passage *,
+.passage__probe {
+  pointer-events: none;
+}
+
+/* Measures the story page's opening height, which ignores a phone's address bar */
+.passage__probe {
+  position: fixed;
+  visibility: hidden;
+  height: 100svh;
+}
+
+.passage__scrim,
+.passage__group,
+.passage__figures,
+.passage__dusk,
+.passage__night {
+  position: absolute;
+  inset: 0;
+}
+
+.passage__scrim,
+.passage__night {
+  background: #070504;
+}
+
+.passage__dusk {
+  background: #8a1c04;
+  mix-blend-mode: multiply;
+}
+
+.passage__dusk--amber {
+  background: #f0902c;
+}
+
+.passage__group {
+  isolation: isolate;
+}
+
+.passage__pic,
+.passage__shot,
+.passage__frame,
+.passage__sun {
+  position: absolute;
+  max-width: none;
+  will-change: transform, opacity;
+}
+
+.passage__pic--dark {
+  filter: brightness(0);
+}
+
+.passage__plate {
+  background: none;
+  cursor: default;
+}
+
+.passage__plate .issue__art {
+  background: none;
+}
+
+.passage__sun {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.passage__moon {
+  position: absolute;
+  inset: -3%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #070201 97%, rgba(7, 2, 1, 0));
+}
+
+.passage__disc {
+  position: absolute;
+  left: -100px;
+  top: -100px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #070504 82%, rgba(7, 5, 4, 0));
+}
+
+/* The next two repeat .prologue__eclipse and .prologue__vignette on the Dune page */
+.passage__frame {
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--edge, 0%), #000 calc(100% - var(--edge, 0%)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--edge, 0%), #000 calc(100% - var(--edge, 0%)), transparent);
+}
+
+.passage__eclipse {
+  position: absolute;
+  max-width: none;
+  object-fit: cover;
+  filter: contrast(1.1) saturate(1.12);
+  -webkit-mask-image: radial-gradient(ellipse 64% 70% at 50% 50%, #000 40%, transparent 88%);
+  mask-image: radial-gradient(ellipse 64% 70% at 50% 50%, #000 40%, transparent 88%);
+}
+
+.passage__veil {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(to bottom, rgba(7, 5, 4, 0.45) 0%, rgba(7, 5, 4, 0.06) 40%, rgba(7, 5, 4, 0.14) 68%, rgba(3, 2, 2, 0.88) 94%, #030202 100%);
+}

@@ -1477,3 +1477,36 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* ==========================================================================
+   ARRIVING FROM AND LEAVING FOR THE HOMEPAGE
+   ========================================================================== */
+.is-arriving .story-nav,
+.is-arriving .prologue__content > *,
+.is-arriving .prologue__arc-cue {
+  animation: arrive 1300ms cubic-bezier(0.3, 0, 0.2, 1) 120ms backwards;
+}
+
+.is-arriving .prologue__part { animation-delay: 420ms; }
+.is-arriving .prologue__subtitle { animation-delay: 640ms; }
+.is-arriving .story-nav,
+.is-arriving .prologue__arc-cue { animation-delay: 900ms; }
+
+@keyframes arrive {
+  from { opacity: 0; }
+}
+
+.leaving {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100svh;
+  z-index: 800;
+  background: var(--void);
+  box-shadow: 0 50vh 0 50vh #030202;
+  opacity: 0;
+  transition: opacity 420ms ease-in-out;
+}
+
+.leaving.is-on {
+  opacity: 1;
+}
