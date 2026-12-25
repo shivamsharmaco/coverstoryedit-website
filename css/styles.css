@@ -1047,6 +1047,76 @@ html.hero-intro-pending .rack {
   font-size: var(--mono-size);
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
+  min-width: 10ch;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.archive-search {
+  display: flex;
+  align-items: baseline;
+  font-size: var(--ui-size);
+  letter-spacing: 0.02em;
+}
+
+.archive-search__input {
+  width: 0;
+  padding: 4px 0 3px;
+  border: 0;
+  border-bottom: 1px solid var(--ink-muted);
+  border-radius: 0;
+  background: none;
+  color: var(--ink-primary);
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--ink-primary);
+  opacity: 0;
+  visibility: hidden;
+  transition: width var(--dur-med) var(--ease-editorial), opacity var(--dur-fast) linear, border-color var(--dur-fast) linear, visibility 0s linear var(--dur-med);
+}
+
+.archive-search__input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.archive-search__input:focus {
+  outline: none;
+  border-bottom-color: var(--ink-primary);
+}
+
+.archive-search.is-open .archive-search__input {
+  width: clamp(150px, 19vw, 260px);
+  margin-right: 14px;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.archive-search__btn {
+  padding-block: 4px;
+  color: var(--ink-muted);
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.archive-search__btn:hover {
+  color: var(--ink-primary);
+}
+
+/* Smaller text makes phones zoom the page when the field is tapped */
+@media (hover: none) {
+  .archive-search__input {
+    font-size: 16px;
+  }
+}
+
+/* Few results must not shorten the page under the visitor */
+.archive__grid-section.is-searching {
+  min-height: calc(100vh - var(--topbar-height));
+}
+
+.sheet-card[hidden] {
+  display: none;
 }
 
 .view-switch {
@@ -1186,64 +1256,6 @@ html.hero-intro-pending .rack {
 /* ==========================================================================
    05. Confident Minimal Footer
    ========================================================================== */
-
-.archive-list {
-  list-style: none;
-  max-width: 66%;
-}
-
-.archive-list li {
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.archive-list a {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 1.4fr) 4ch;
-  align-items: baseline;
-  gap: 20px;
-  padding: 6px 0;
-  font-size: 14px;
-}
-
-.archive-list b {
-  font-weight: 500;
-}
-
-.archive-list:hover a {
-  opacity: 0.55;
-}
-
-.archive-list a:hover,
-.archive-list a:focus-visible {
-  opacity: 1;
-}
-
-.archive-list a:hover b,
-.archive-list a:focus-visible b {
-  color: var(--accent);
-}
-
-.list-peek {
-  position: fixed;
-  z-index: 30;
-  top: 50%;
-  right: 6vw;
-  width: min(24vw, 340px);
-  height: auto;
-  max-height: 62vh;
-  object-fit: contain;
-  transform: translateY(-50%);
-  pointer-events: none;
-  opacity: 0;
-}
-
-.list-peek.is-on {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .list-peek { display: none; }
-}
 
 .site-footer {
   position: relative;
@@ -1894,26 +1906,27 @@ html.hero-intro-pending .rack {
     overflow: hidden;
   }
 
-  .archive-list {
-    max-width: none;
+  .archive__controls {
+    width: 100%;
   }
 
-  .archive-list a {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 14px;
+  .archive-search {
+    margin-right: auto;
   }
 
-  .archive-list a span:nth-child(3) {
+  .archive-search.is-open {
+    flex: 1;
+  }
+
+  .archive-search.is-open .archive-search__input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+  }
+
+  /* One line only: the field takes the room of the view switch */
+  .archive-search.is-open ~ .view-switch {
     display: none;
-  }
-
-  .archive-list a {
-    padding: 10px 0;
-  }
-
-  .archive-list b {
-    font-size: 16px;
-    grid-column: 1 / -1;
   }
 
   .topbar__inner {

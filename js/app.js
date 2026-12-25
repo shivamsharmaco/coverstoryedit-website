@@ -21,7 +21,7 @@
     activeOrbitSlug: null,
     activeView: "home", // "home" | "entry" | "about"
     activeEntrySlug: null,
-    listView: false
+    query: ""
   };
 
   // DOM References
@@ -60,9 +60,9 @@
   var archiveCount = document.getElementById("archive-count");
   var contactGrid = document.getElementById("contact-grid");
   var viewGridBtn = document.getElementById("view-grid-btn");
-  var viewListBtn = document.getElementById("view-list-btn");
-  var archiveList = document.getElementById("archive-list");
-  var listPeek = document.getElementById("list-peek");
+  var archiveSearch = document.getElementById("archive-search");
+  var searchInput = document.getElementById("archive-search-input");
+  var searchBtn = document.getElementById("archive-search-btn");
   var siteFooter = document.querySelector(".site-footer");
   var viewOrbitBtn = document.getElementById("view-orbit-btn");
 
@@ -91,7 +91,6 @@
   var currentlyCards = [];
   var issues = [];
   var crownEntry = null;
-  var listEntry = null;
 
   function clamp(val, min, max) {
     return Math.min(Math.max(val, min), max);
@@ -289,8 +288,6 @@
     var active = null;
     if (siteFooter.getBoundingClientRect().top < vh) {
       active = issues[0].entry;
-    } else if (listEntry) {
-      active = listEntry;
     } else if (orbitRunway.getBoundingClientRect().top < vh) {
       active = state.activeOrbitSlug && orbitProgress < 0.7 ? findEntry(state.activeOrbitSlug) : crownEntry;
     }
@@ -579,48 +576,90 @@
     });
   }
 
-  function renderArchiveList(entries) {
-    archiveList.innerHTML = entries.map(function (e) {
-      return '<li><a href="#entry/' + e.slug + '" data-slug="' + e.slug + '"><b>' + e.shortTitle + "</b><span>" + e.creator + "</span><span>" + e.category + "</span><span>" + e.year + "</span></a></li>";
-    }).join("");
-    archiveList.querySelectorAll("a").forEach(function (a) {
-      var entry = findEntry(a.getAttribute("data-slug"));
-      function on() {
-        listEntry = entry;
-        listPeek.src = entry.cover;
-        listPeek.classList.add("is-on");
-        if (REDUCED_MOTION) updateAccent();
-      }
-      a.addEventListener("mouseenter", on);
-      a.addEventListener("focus", on);
-      a.addEventListener("blur", clearPeek);
-      a.addEventListener("click", function (e) {
-        e.preventDefault();
-        clearPeek();
-        openEntry(entry.slug);
-      });
+  // Search: every word has to start a word in the title, name, year or category
+  function plain(text) {
+    return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019']/g, "").replace(/[\s!-\/:-@\[-`{-~\u2010-\u2027\u2191-\u2193]+/g, " ");
+  }
+
+  function getShownEntries() {
+    var words = plain(state.query).split(/\s+/).filter(Boolean);
+    return getFilteredEntries().filter(function (e) {
+      var text = " " + plain([e.shortTitle, e.title, e.creator, e.year, e.category].join(" "));
+      return words.every(function (w) { return text.indexOf(" " + w) !== -1; });
     });
   }
 
-  function clearPeek() {
-    listEntry = null;
-    listPeek.classList.remove("is-on");
-    if (REDUCED_MOTION) updateAccent();
+  function applySearch() {
+    var shown = getShownEntries();
+    var slugs = shown.map(function (e) { return e.slug; });
+    archiveCount.textContent = shown.length + (shown.length === 1 ? " entry" : " entries");
+    contactGrid.querySelectorAll(".sheet-card").forEach(function (card) {
+      card.hidden = slugs.indexOf(card.getAttribute("data-slug")) === -1;
+    });
+    var note = contactGrid.querySelector(".contact-grid__none");
+    if (note) note.remove();
+    if (state.query && !shown.length) {
+      note = document.createElement("p");
+      note.className = "contact-grid__empty contact-grid__none";
+      note.textContent = "Nothing found.";
+      contactGrid.appendChild(note);
+    }
+    syncOrbitTargets(shown);
+    matchWheelToGrid();
   }
 
-  function setListView(on) {
-    state.listView = on;
-    contactGrid.hidden = on;
-    archiveList.hidden = !on;
-    clearPeek();
-    syncOrbitTargets(getFilteredEntries());
-    syncViewSwitch(false);
+  function setSearchOpen(open) {
+    archiveSearch.classList.toggle("is-open", open);
+    archiveGridAnchor.classList.toggle("is-searching", open);
+    searchBtn.textContent = open ? "Close" : "Search";
+    searchBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      searchInput.focus({ preventScroll: true });
+      return;
+    }
+    searchInput.value = "";
+    if (state.query) {
+      state.query = "";
+      applySearch();
+    }
+  }
+
+  function bindSearch() {
+    searchBtn.addEventListener("click", function () {
+      setSearchOpen(!archiveSearch.classList.contains("is-open"));
+    });
+    searchInput.addEventListener("input", function () {
+      var starting = !state.query && searchInput.value.trim();
+      state.query = searchInput.value.trim();
+      // A new search looks through everything; a filter can narrow it afterwards
+      if (starting && state.category !== "All") {
+        state.category = "All";
+        renderFilters();
+        renderArchive();
+      } else applySearch();
+    });
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setSearchOpen(false);
+      searchBtn.focus({ preventScroll: true });
+    });
+    // Left empty, it folds away by itself
+    searchInput.addEventListener("blur", function (e) {
+      if (!state.query && e.relatedTarget !== searchBtn) setSearchOpen(false);
+    });
+    // Safari gives a clicked button no focus, so keep it in the field until the click lands
+    searchBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+    searchBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    archiveSearch.addEventListener("submit", function (e) {
+      e.preventDefault();
+      searchInput.blur();
+    });
   }
 
   function syncViewSwitch(inOrbit) {
     viewOrbitBtn.classList.toggle("is-active", inOrbit);
-    viewGridBtn.classList.toggle("is-active", !inOrbit && !state.listView);
-    viewListBtn.classList.toggle("is-active", !inOrbit && state.listView);
+    viewGridBtn.classList.toggle("is-active", !inOrbit);
   }
 
   function getOrbitIdleHint() {
@@ -740,7 +779,7 @@
     }
     for (var j = 0; j < orbitItems.length; j++) {
       var it = orbitItems[j];
-      var match = !state.listView && Object.prototype.hasOwnProperty.call(gridOrder, it.slug);
+      var match = Object.prototype.hasOwnProperty.call(gridOrder, it.slug);
       it.gridIndex = match ? gridOrder[it.slug] : -1;
       it.targetEl = match
         ? contactGrid.querySelector('[data-target-slug="' + it.slug + '"]')
@@ -751,7 +790,7 @@
   // The grid packs tall and wide cards out of order, so the wheel follows what the eye sees:
   // its first cards are the ones in the top row, left to right.
   function matchWheelToGrid() {
-    if (state.category !== "All" || state.listView || state.activeView !== "home") return;
+    if (state.category !== "All" || state.query || state.activeView !== "home") return;
     var seen = orbitItems.filter(function (it) { return it.targetEl; }).map(function (it) {
       var r = it.targetEl.getBoundingClientRect();
       return { it: it, x: r.left, y: r.bottom };
@@ -766,14 +805,11 @@
 
   function renderArchive() {
     var entries = getFilteredEntries();
-    archiveCount.textContent = entries.length + (entries.length === 1 ? " entry" : " entries");
     renderContactGrid(entries);
-    renderArchiveList(entries);
     if (!orbitItems.length) {
       buildOrbit(DATA.entries);
     }
-    syncOrbitTargets(entries);
-    matchWheelToGrid();
+    applySearch();
     if (REDUCED_MOTION) {
       archiveGridAnchor.classList.remove("is-morphing");
       archiveGridAnchor.style.pointerEvents = "";
@@ -1537,16 +1573,11 @@
     });
 
     viewGridBtn.addEventListener("click", function () {
-      setListView(false);
       scrollToSection("grid");
     });
 
-    viewListBtn.addEventListener("click", function () {
-      setListView(true);
-      scrollToSection("grid");
-    });
+    bindSearch();
 
-    archiveList.addEventListener("mouseleave", clearPeek);
 
     noteModalClose.addEventListener("click", closeNoteModal);
     noteModal.addEventListener("click", function (e) {

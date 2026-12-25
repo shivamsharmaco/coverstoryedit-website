@@ -26,7 +26,7 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial Narrow,sans-serif' font-weight='700' font-size='18'%3ECS%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="css/styles.css?v=20261226e" />
+  <link rel="stylesheet" href="css/styles.css?v=20261226g" />
   <script>
     (function () {
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -126,20 +126,20 @@
             </div>
 
             <div class="archive__controls">
+              <form id="archive-search" class="archive-search" role="search">
+                <input id="archive-search-input" class="archive-search__input" type="text" inputmode="search" enterkeyhint="search" placeholder="Title, name or year" aria-label="Search the archive" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                <button id="archive-search-btn" type="button" class="archive-search__btn" aria-expanded="false" aria-controls="archive-search-input">Search</button>
+              </form>
               <span id="archive-count" class="archive__count" aria-live="polite">20 entries</span>
-              <div class="view-switch" role="group" aria-label="Switch between Orbit, Grid and List">
+              <div class="view-switch" role="group" aria-label="Switch between Orbit and Grid">
                 <button id="view-orbit-btn" type="button" class="view-switch__btn">Orbit</button>
                 <span class="view-switch__sep" aria-hidden="true">/</span>
                 <button id="view-grid-btn" type="button" class="view-switch__btn is-active">Grid</button>
-                <span class="view-switch__sep" aria-hidden="true">/</span>
-                <button id="view-list-btn" type="button" class="view-switch__btn">List</button>
               </div>
             </div>
           </div>
 
           <div id="contact-grid" class="contact-grid"></div>
-          <ol id="archive-list" class="archive-list" hidden></ol>
-          <img id="list-peek" class="list-peek" alt="" aria-hidden="true" />
         </div>
       </div>
     </section>
@@ -281,7 +281,7 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=20261226e"></script>
-  <script src="js/app.js?v=20261226e"></script>
+  <script src="js/data.js?v=20261226g"></script>
+  <script src="js/app.js?v=20261226g"></script>
 </body>
 </html>
