@@ -180,33 +180,9 @@
     img.src = url;
   }
 
-  function warmStory(entry) {
-    if (entry.storyUrl) PASSAGE.warm(entry.slug, entry.storyUrl);
-  }
-
-  // The picture a story page grows out of
-  function passageSource(kind, slug) {
-    var el = null;
-    if (kind === "cover") {
-      issues.forEach(function (it) { if (it.entry.slug === slug) el = it.el; });
-      return el ? { kind: "cover", el: el } : { kind: "none" };
-    }
-    if (kind === "orbit") {
-      orbitItems.forEach(function (it) { if (it.slug === slug) el = it.el; });
-      if (el) return { kind: "shot", el: el.querySelector("img"), lift: parseFloat(getComputedStyle(el).opacity) };
-    }
-    if (kind === "grid") {
-      el = contactGrid.querySelector('.sheet-card[data-slug="' + slug + '"] img');
-      if (el && el.getBoundingClientRect().width) return { kind: "shot", el: el };
-    }
-    if (kind === "list" && listPeek.getBoundingClientRect().width) return { kind: "shot", el: listPeek, fade: true };
-    return { kind: "none" };
-  }
-
   function prefetchEntryMedia(slug) {
     var entry = findEntry(slug);
     if (!entry) return;
-    warmStory(entry);
     if (entry.figures) {
       for (var i = 0; i < entry.figures.length; i++) {
         prefetchUrl(entry.figures[i].src);
@@ -256,9 +232,7 @@
         read: el.querySelector(".issue__read"),
         mast: el.querySelector(".issue__mast"), moves: el.querySelectorAll(".issue__move")
       });
-      el.addEventListener("click", function () { openEntry(covers[i].slug, "cover"); });
-      el.addEventListener("pointerenter", function () { warmStory(covers[i]); });
-      el.addEventListener("pointerdown", function () { warmStory(covers[i]); });
+      el.addEventListener("click", function () { openEntry(covers[i].slug); });
     });
     rack.forEach(function (btn, i) {
       btn.addEventListener("click", function () {
@@ -594,12 +568,12 @@
         prefetchEntryMedia(slug);
       }, { passive: true });
       card.addEventListener("click", function () {
-        openEntry(slug, "grid");
+        openEntry(slug);
       });
       card.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openEntry(slug, "grid");
+          openEntry(slug);
         }
       });
     });
@@ -622,8 +596,8 @@
       a.addEventListener("blur", clearPeek);
       a.addEventListener("click", function (e) {
         e.preventDefault();
-        openEntry(entry.slug, "list");
         clearPeek();
+        openEntry(entry.slug);
       });
     });
   }
@@ -671,7 +645,7 @@
     orbitCenterAction.textContent = "Open entry →";
     orbitCenterAction.disabled = false;
     orbitCenterAction.onclick = function () {
-      openEntry(entry.slug, "orbit");
+      openEntry(entry.slug);
     };
   }
 
@@ -724,7 +698,7 @@
 
       btn.addEventListener("click", function () {
         if (orbitProgress > 0.32 || state.activeOrbitSlug === slug) {
-          openEntry(slug, "orbit");
+          openEntry(slug);
         } else {
           state.activeOrbitSlug = slug;
           updateOrbitCenter(entry, entries.length);
@@ -1108,8 +1082,7 @@
     var dt = Math.min(now - lastFrameTime, 48);
     lastFrameTime = now;
 
-    // The page holds still behind a passage, so the picture can return to its place
-    if (state.activeView === "home" && !PASSAGE.isOn()) {
+    if (state.activeView === "home") {
       var prog = computeRunwayProgress();
       if (prog.pastEnd) {
         orbitProgress = 1;
@@ -1131,10 +1104,8 @@
       updateTopbarNavActive();
     }
 
-    if (!PASSAGE.isOn()) {
-      updateAccent();
-      updateScrollProgress();
-    }
+    updateAccent();
+    updateScrollProgress();
 
     if (!REDUCED_MOTION) {
       requestAnimationFrame(tick);
@@ -1379,7 +1350,7 @@
     document.title = entry.shortTitle + " · COVER STORY";
   }
 
-  function openEntry(slug, from) {
+  function openEntry(slug) {
     var targetEntry = findEntry(slug);
     // findEntry falls back to the newest entry; an unknown link goes to the archive instead.
     if (!targetEntry || targetEntry.slug !== slug) {
@@ -1387,12 +1358,6 @@
       return;
     }
     if (targetEntry.storyUrl) {
-      if (from && PASSAGE.has(slug)) {
-        PASSAGE.go(slug, targetEntry.storyUrl, passageSource(from, slug), {
-          slug: slug, from: from, y: window.scrollY, category: state.category, list: state.listView
-        });
-        return;
-      }
       window.location.href = targetEntry.storyUrl;
       return;
     }
@@ -1734,50 +1699,7 @@
     });
   }
 
-  // Coming back from a story page: the same place on the homepage, not the top
-  function takeReturn() {
-    var rec = null;
-    try {
-      var nav = performance.getEntriesByType("navigation")[0];
-      if (sessionStorage.getItem("cse-back") || (nav && nav.type === "back_forward")) {
-        rec = JSON.parse(sessionStorage.getItem("cse-from"));
-      }
-      sessionStorage.removeItem("cse-back");
-      sessionStorage.removeItem("cse-from");
-    } catch (e) {}
-    if (!rec || window.location.hash || !PASSAGE.has(rec.slug) || CATEGORIES.indexOf(rec.category) < 0) return null;
-    return rec;
-  }
-
-  function finishReturn(rec) {
-    var html = document.documentElement;
-    html.classList.remove("hero-intro-pending");
-    html.classList.add("hero-intro-ready", "hero-intro-settled");
-    if (rec.list) setListView(true);
-    window.scrollTo({ top: rec.y, behavior: "auto" });
-    var prog = computeRunwayProgress();
-    orbitProgress = chase.p = chase.last = prog.pastEnd ? 1 : prog.p;
-    renderOrbitFrame(orbitProgress, 0);
-    renderCovers();
-    renderCurrentlyMotion();
-    updateTopbarNavActive();
-    updateAccent();
-    updateScrollProgress();
-    if (rec.from === "list") listPeek.src = findEntry(rec.slug).orbitCover || findEntry(rec.slug).cover;
-    var source = passageSource(rec.from, rec.slug);
-    var pics = source.kind === "cover" ? [].slice.call(source.el.querySelectorAll(".issue__move img")) : [source.el];
-    Promise.all(pics.map(waitForImageDecode)).then(function () {
-      window.scrollTo({ top: rec.y, behavior: "auto" });
-      PASSAGE.restore(rec.slug, source);
-      html.classList.remove("is-returning");
-      scheduleBelowFoldPreload();
-    });
-  }
-
   function init() {
-    var back = takeReturn();
-    if (back) state.category = back.category;
-    else document.documentElement.classList.remove("is-returning");
     renderHero();
     renderCurrently();
     renderAbout();
@@ -1793,8 +1715,7 @@
       document.fonts.ready.then(fitMasthead);
       document.fonts.addEventListener("loadingdone", fitMasthead);
     }
-    if (back) finishReturn(back);
-    else releaseHeroIntro();
+    releaseHeroIntro();
 
     if (REDUCED_MOTION) {
       renderOrbitFrame(0, 0);
