@@ -26,7 +26,7 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial Narrow,sans-serif' font-weight='700' font-size='18'%3ECS%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="css/styles.css?v=20261225b" />
+  <link rel="stylesheet" href="css/styles.css?v=20261225f" />
   <script>
     (function () {
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -83,6 +83,11 @@
     <section id="currently" class="currently" aria-labelledby="currently-heading">
       <h2 id="currently-heading" class="sr-only">Currently</h2>
 
+      <div class="currently__bg-type" aria-hidden="true">
+        <span id="currently-word-top" class="currently__bg-word currently__bg-word--top">CURRENTLY</span>
+        <span id="currently-word-bottom" class="currently__bg-word currently__bg-word--bottom">(NOW)</span>
+      </div>
+
       <div class="container">
         <div id="currently-stage" class="currently__stage">
           <!-- Populated cleanly from js/data.js -->
@@ -97,6 +102,7 @@
       <!-- 04A. Scroll-Driven Orbit -> Zoomed Radial Fan Wheel -> Grid Runway -->
       <div id="orbit-runway" class="orbit-runway">
         <div id="orbit-sticky" class="orbit-sticky">
+          <svg id="orbit-dial" class="dial" aria-hidden="true"></svg>
           <div id="orbit-ring" class="orbit-ring" aria-label="Orbital archive frames"></div>
           <div id="orbit-center" class="orbit-center">
             <span id="orbit-center-tag" class="orbit-center__tag">20 entries</span>
@@ -143,6 +149,8 @@
     <footer class="site-footer">
       <div class="container footer__colophon">
         <span>© 2027 Cover Story</span>
+        <nav id="swatches" class="swatches" aria-label="All entries by colour"></nav>
+        <span id="swatch-name" class="swatches__name" aria-hidden="true"></span>
         <div class="footer__links">
           <button type="button" data-open-about>About</button>
           <a href="https://instagram.com/coverstoryedit" target="_blank" rel="noreferrer">Instagram <svg class="icon-ext-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M3 9L9 3M4.5 3H9V7.5"/></svg></a>
@@ -276,7 +284,7 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=20261225b"></script>
-  <script src="js/app.js?v=20261225b"></script>
+  <script src="js/data.js?v=20261225f"></script>
+  <script src="js/app.js?v=20261225f"></script>
 </body>
 </html>

@@ -42,6 +42,9 @@
   var currentlySection = document.getElementById("currently");
   var currentlyStage = document.getElementById("currently-stage");
 
+  var ghostWords = [document.getElementById("currently-word-top"), document.getElementById("currently-word-bottom")];
+  var orbitDial = document.getElementById("orbit-dial");
+
   var orbitRunway = document.getElementById("orbit-runway");
   var orbitSticky = document.getElementById("orbit-sticky");
   var orbitRing = document.getElementById("orbit-ring");
@@ -84,7 +87,7 @@
   var spinAngle = 0;
   var spinSpeed = 1; // smoothly damps 1 -> 0 on hover
   var lastFrameTime = performance.now();
-  var nowRows = [];
+  var currentlyCards = [];
   var issues = [];
   var crownEntry = null;
   var listEntry = null;
@@ -157,29 +160,6 @@
       var s = getComputedStyle(el.parentNode);
       fitWidth(el, el.parentNode.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight));
     });
-    nowRows.forEach(function (row) {
-      var line = row.line;
-      line.classList.remove("is-wrapped");
-      line.style.setProperty("--open", "1");
-      line.style.fontSize = "100px";
-      line.style.width = "max-content";
-      var w = line.getBoundingClientRect().width;
-      line.style.width = "";
-      if (!w) return;
-      var full = line.parentNode.clientWidth;
-      var size = (full / w) * 99;
-      if (window.innerWidth <= 780 || size < 84) {
-        // Too long for one line: stack it, and size it by its widest part
-        var parts = line.querySelectorAll("a, span:not(.now__pic)");
-        var widths = Array.prototype.map.call(parts, function (s) { return s.getBoundingClientRect().width; });
-        line.classList.add("is-wrapped");
-        size = line.querySelector(".now__pic")
-          ? Math.min(full / (widths[0] + 190), full / Math.max.apply(null, widths)) * 98
-          : (full / (widths[0] * 0.6)) * 98;
-        size = Math.min(size, window.innerHeight * 0.24);
-      }
-      line.style.fontSize = Math.min(size, window.innerHeight * 0.46).toFixed(1) + "px";
-    });
   }
 
   function mastheadHtml() {
@@ -220,7 +200,7 @@
 
     heroSection.style.setProperty("--runs", (1 + (covers.length - 1) * 1.15 + (covers.length > 1 ? 0.15 : 0)).toFixed(2));
     heroStage.innerHTML = covers.map(function (e, i) {
-      var vars = "--shade:" + (e.heroInk === "#000000" ? "255,255,255" : "0,0,0") + ";--c:" + e.color + (e.heroFocus ? ";--focus:" + e.heroFocus : "");
+      var vars = "--shade:" + (e.heroInk === "#000000" ? "255,255,255" : "0,0,0") + ";--marks:" + (e.heroInk === "#000000" ? "0,0,0" : "255,255,255") + ";--c:" + e.color + (e.heroFocus ? ";--focus:" + e.heroFocus : "");
       return (
         (i ? '<div class="issue__plate" style="' + vars + '"></div>' : "") +
         '<article class="issue" style="' + vars + '" data-slug="' + e.slug + '">' +
@@ -228,10 +208,12 @@
             '<div class="issue__move"><img src="' + (e.heroImage || e.cover) + '" alt="' + e.shortTitle + '" decoding="async"' + (i ? "" : ' fetchpriority="high"') + " /></div>" +
             '<div class="issue__mast" aria-hidden="true"><span class="mast">' + (i ? mastheadHtml().replace(/masthead-char"/g, 'masthead-still"') : mastheadHtml()) + "</span></div>" +
             (e.heroCutout ? '<div class="issue__move"><img src="' + e.heroCutout + '" alt="" decoding="async" /></div>' : "") +
+          '<svg class="regmark" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4"/><path d="M7 0v14M0 7h14"/></svg><span class="inks" aria-hidden="true"><i style="background:#00a7d8"></i><i style="background:#e0218a"></i><i style="background:#ffd800"></i><i style="background:#111"></i></span>' +
+            barcode("CSE " + ("0" + (i + 1)).slice(-2)) +
           "</div>" +
           '<div class="issue__band">' +
             '<h2 class="issue__title">' + e.title + "</h2>" +
-            '<p class="issue__credit"><span>' + e.creator + ", " + e.year + "</span><span>" + e.category + "</span></p>" +
+            '<p class="issue__credit"><span>' + e.creator + ", " + e.year + "</span><span>" + glyph(e.category) + e.category + "</span></p>" +
             '<button type="button" class="issue__read" aria-label="Read entry: ' + e.shortTitle + '">Read entry</button>' +
             (i ? "" : '<p class="issue__descriptor">' + DATA.descriptor + "</p>") +
           "</div>" +
@@ -303,11 +285,11 @@
       return;
     }
     var vh = window.innerHeight;
-    var stageBottom = heroStage.getBoundingClientRect().bottom;
-    topbar.classList.toggle("is-over-cover", stageBottom > vh * 0.32);
+    // See-through only while the covers are held in place, solid once they scroll away
+    topbar.classList.toggle("is-over-cover", heroStage.getBoundingClientRect().top > -8);
     var active = null;
     if (siteFooter.getBoundingClientRect().top < vh) {
-      active = issues[0].entry;
+      active = swatchEntry || issues[0].entry;
     } else if (listEntry) {
       active = listEntry;
     } else if (orbitRunway.getBoundingClientRect().top < vh) {
@@ -317,71 +299,304 @@
   }
 
   // ------------------------------------------------------------------------
-  // 03. Currently: big titles that part to show their picture
+  // 03. Currently: cards dealt out of a stack, lit by their own colour
   // ------------------------------------------------------------------------
-  function renderCurrently() {
-    var cur = DATA.currently;
-    var playIcon = '<i></i><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,0.5 9.4,5 2,9.5"/></svg>';
-    var pauseIcon = '<i></i><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="1.4" y="1" width="2.5" height="8"/><rect x="6.1" y="1" width="2.5" height="8"/></svg>';
+  var CARD_TILT = [-9, 6, 12, -5];
+  var CARD_COLORS = [];
 
-    function row(item) {
-      var words = item.title.split(" ");
-      var cut = Math.max(1, Math.floor(words.length / 2));
-      return (
-        '<article class="now" style="--own:' + onBlack(item.color) + '">' +
-          '<div class="now__info"><span>' + item.kicker + "</span><span>" + item.meta + "</span></div>" +
-          '<a class="now__line" href="#entry/' + item.slug + '" data-open-slug="' + item.slug + '" aria-label="Open ' + item.title + '">' +
-            "<span>" + words.slice(0, cut).join(" ") + "</span>" +
-            '<span class="now__pic"><img src="' + item.image + '" alt="" decoding="async" /></span>' +
-            (words.length > cut ? "<span>" + words.slice(cut).join(" ") + "</span>" : "") +
-          "</a>" +
-        "</article>"
-      );
+  function waveHtml(seed, progress) {
+    var n = 0;
+    for (var i = 0; i < seed.length; i++) n = (n * 31 + seed.charCodeAt(i)) | 0;
+    var rand = mulberry32(n);
+    var out = "";
+    for (var b = 0; b < 54; b++) {
+      var h = 0.16 + 0.84 * Math.pow(rand(), 1.4) * (0.45 + 0.55 * Math.sin((b / 54) * Math.PI));
+      out += '<i style="--h:' + h.toFixed(2) + ";--n:" + ((b * 7) % 13) + '"' + ((b / 54) * 100 < progress ? ' class="is-done"' : "") + "></i>";
     }
-
-    currentlyStage.innerHTML =
-      row(cur.watching) + row(cur.reading) +
-      '<article class="now" style="--own:' + onBlack(findEntry(cur.listening.slug).color) + '">' +
-        '<div class="now__info"><span>' + cur.listening.kicker + "</span><span>" + cur.listening.artist + ", " + cur.listening.duration + "</span></div>" +
-        '<div class="now__line">' +
-          '<button type="button" id="listening-play-btn" class="now__play" style="--done:' + cur.listening.progress + '" aria-label="Toggle listening indicator" aria-pressed="false">' + playIcon + "</button>" +
-          '<a href="#entry/' + cur.listening.slug + '" data-open-slug="' + cur.listening.slug + '">' + cur.listening.track + "</a>" +
-        "</div>" +
-      "</article>" +
-      '<div class="now__note"><span>' + cur.note.kicker + ", " + cur.note.date + "</span><div><p>" + cur.note.preview + "</p>" +
-        '<button type="button" id="currently-note-btn" class="now__more" aria-label="Expand full note"><svg viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><line x1="5" y1="0" x2="5" y2="10"/><line x1="0" y1="5" x2="10" y2="5"/></svg></button></div></div>';
-
-    currentlyStage.querySelectorAll(".now").forEach(function (el) {
-      nowRows.push({ el: el, line: el.querySelector(".now__line") });
-    });
-
-    currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (link) {
-      var slug = link.getAttribute("data-open-slug");
-      link.addEventListener("pointerenter", function () { prefetchEntryMedia(slug); }, { passive: true });
-      link.addEventListener("click", function (e) {
-        e.preventDefault();
-        openEntry(slug);
-      });
-    });
-
-    document.getElementById("currently-note-btn").addEventListener("click", openNoteModal);
-    var isPlaying = false;
-    var playBtn = document.getElementById("listening-play-btn");
-    playBtn.addEventListener("click", function () {
-      isPlaying = !isPlaying;
-      playBtn.setAttribute("aria-pressed", String(isPlaying));
-      playBtn.innerHTML = isPlaying ? pauseIcon : playIcon;
-    });
+    return out;
   }
+
+  // Pick a card up and leave it somewhere else (mouse only, so it never fights with touch scrolling)
+  function makeCardsMovable() {
+    var top = 4;
+    CARD_COLORS = [DATA.currently.watching.color, null, DATA.currently.reading.color, findEntry(DATA.currently.listening.slug).color];
+    currentlyCards.forEach(function (card, i) {
+      card.mx = card.my = card.vx = card.vy = 0;
+      card.addEventListener("pointerenter", function () {
+        if (CARD_COLORS[i]) setAccent(CARD_COLORS[i]);
+      });
+      card.addEventListener("pointerdown", function (e) {
+        card.wasDragged = false;
+        if (e.pointerType !== "mouse" || e.button || window.innerWidth <= 920 || e.target.closest("button")) return;
+        var sx = e.clientX - card.mx;
+        var sy = e.clientY - card.my;
+        var x0 = e.clientX;
+        var y0 = e.clientY;
+        function move(ev) {
+          if (!card.held && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+          if (!card.held) {
+            card.held = card.wasDragged = true;
+            card.classList.add("is-held");
+            card.style.zIndex = String(++top);
+          }
+          var nx = ev.clientX - sx;
+          var ny = ev.clientY - sy;
+          card.vx = (nx - card.mx) * 0.6 + card.vx * 0.4;
+          card.vy = (ny - card.my) * 0.6 + card.vy * 0.4;
+          card.mx = nx;
+          card.my = ny;
+          if (REDUCED_MOTION) card.style.transform = "translate(" + nx + "px," + ny + "px)";
+        }
+        function up() {
+          card.held = false;
+          card.classList.remove("is-held");
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          window.removeEventListener("pointercancel", up);
+        }
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", up);
+      });
+      card.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    });
+
+    currentlySection.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      torch = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+    currentlySection.addEventListener("pointerleave", function () { torch = null; });
+  }
+
+  var torch = null;
+  var light = { x: 0, y: 0 };
 
   function renderCurrentlyMotion() {
     if (REDUCED_MOTION || state.activeView !== "home") return;
     var vh = window.innerHeight;
-    nowRows.forEach(function (r) {
-      var b = r.line.getBoundingClientRect();
-      if (b.bottom < -80 || b.top > vh + 80) return;
-      r.line.style.setProperty("--open", smoothstep(vh * 0.96, vh * 0.5, b.top + b.height / 2).toFixed(3));
+    var rect = currentlySection.getBoundingClientRect();
+    if (rect.bottom < -120 || rect.top > vh + 120) return;
+    var wide = window.innerWidth > 920;
+    var norm = clamp((rect.top + rect.height / 2 - vh / 2) / (vh * 0.75), -1, 1);
+
+    // The light drifts across the letters by itself until the cursor takes it
+    var goal = torch || { x: window.innerWidth * (0.5 - norm * 0.42), y: rect.top + rect.height * (0.5 - norm * 0.36) };
+    light.x += (goal.x - light.x) * 0.12;
+    light.y += (goal.y - light.y) * 0.12;
+    ghostWords.forEach(function (w, i) {
+      w.style.transform = "translate3d(" + (norm * (i ? 60 : -60)).toFixed(1) + "px,0,0)";
+      var b = w.getBoundingClientRect();
+      w.style.setProperty("--lx", (light.x - b.left).toFixed(0) + "px");
+      w.style.setProperty("--ly", (light.y - b.top).toFixed(0) + "px");
     });
+
+    var stageW = currentlyStage.offsetWidth;
+    var stageTop = currentlyStage.getBoundingClientRect().top;
+    currentlyCards.forEach(function (card, i) {
+      if (!card.held && (card.vx || card.vy)) {
+        card.mx += card.vx;
+        card.my += card.vy;
+        card.vx *= 0.9;
+        card.vy *= 0.9;
+        if (Math.abs(card.vx) + Math.abs(card.vy) < 0.1) card.vx = card.vy = 0;
+      }
+      var tilt = CARD_TILT[i];
+      if (wide) {
+        // Dealt from one stack into place as the section arrives
+        var t = 1 - smoothstep(vh * 0.92, vh * (0.2 + i * 0.035), stageTop);
+        t = 1 - t;
+        t = 1 - Math.pow(1 - t, 2);
+        var back = 1 - t;
+        var dx = (stageW * 0.5 - (card.offsetLeft + card.offsetWidth / 2)) * back;
+        var dy = (250 - (card.offsetTop + card.offsetHeight / 2)) * back;
+        var depth = parseFloat(card.getAttribute("data-depth")) || 0;
+        var lean = clamp(card.vx * 0.35, -9, 9);
+        card.style.transform = "translate3d(" + (dx + card.mx).toFixed(1) + "px," + (dy + norm * depth * 2 + card.my).toFixed(1) + "px,0) rotate(" + (tilt * back + lean).toFixed(2) + "deg)";
+      } else {
+        var y = card.offsetTop + stageTop;
+        var k = 1 - smoothstep(vh, vh * 0.62, y);
+        card.style.transform = "translate3d(0," + (k * 70).toFixed(1) + "px,0) rotate(" + (tilt * 0.6 * k).toFixed(2) + "deg)";
+      }
+    });
+  }
+
+  function renderCurrently() {
+    var cur = DATA.currently;
+    var isPlaying = false;
+    currentlyStage.innerHTML =
+      '<article class="artifact-card artifact-card--clickable currently__card--watching" style="--own:' + onBlack(cur.watching.color) + '" data-depth="-14" data-open-slug="' + cur.watching.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.watching.title + ' (' + cur.watching.kicker + ')">' +
+        '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
+        '<div class="artifact-card__media">' +
+          '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="eager" decoding="async" draggable="false" /><span class="perfs" aria-hidden="true"></span>' +
+        '</div>' +
+        '<div class="artifact-card__footer">' +
+          '<span class="artifact-card__title">' + cur.watching.title + '</span>' +
+          '<span class="artifact-card__meta">' + cur.watching.meta + '</span>' +
+        '</div>' +
+      '</article>' +
+
+      '<article class="artifact-card currently__card--note" style="--own:#8a8a8a" data-depth="12">' +
+        '<span class="artifact-card__kicker">' + cur.note.kicker + '</span>' +
+        '<p class="currently__note-text">' + cur.note.preview + '</p>' +
+        '<div>' +
+          '<button type="button" id="currently-note-btn" class="artifact-card__plus" aria-label="Expand full note"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></button>' +
+        '</div>' +
+      '</article>' +
+
+      '<article class="artifact-card artifact-card--clickable currently__card--reading" style="--own:' + onBlack(cur.reading.color) + '" data-depth="16" data-open-slug="' + cur.reading.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.reading.title + ' (' + cur.reading.kicker + ')">' +
+        '<span class="ribbon" aria-hidden="true"></span>' +
+        '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
+        '<div class="artifact-card__media artifact-card__media--mono">' +
+          '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="eager" decoding="async" draggable="false" />' +
+        '</div>' +
+        '<div class="artifact-card__footer">' +
+          '<span class="artifact-card__title">' + cur.reading.title + '</span>' +
+          '<span class="artifact-card__meta">' + cur.reading.meta + '</span>' +
+        '</div>' +
+      '</article>' +
+
+      '<article class="artifact-card currently__card--listening" style="--own:' + onBlack(findEntry(cur.listening.slug).color) + '" data-depth="-20">' +
+        '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
+        '<div class="audio-row">' +
+          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle listening indicator" aria-pressed="false"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +
+          '<div class="audio-row__main">' +
+            '<div class="wave" aria-hidden="true">' + waveHtml(cur.listening.track, cur.listening.progress) + '</div>' +
+            '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>- ' + cur.listening.track + '</span></a>' +
+          '</div>' +
+          '<span class="audio-row__time">' + cur.listening.duration + '</span>' +
+        '</div>' +
+      '</article>';
+
+    currentlyCards = Array.prototype.slice.call(
+      currentlyStage.querySelectorAll(".artifact-card")
+    );
+
+    currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (card) {
+      var slug = card.getAttribute("data-open-slug");
+      card.addEventListener("pointerenter", function () {
+        prefetchEntryMedia(slug);
+      }, { passive: true });
+      card.addEventListener("click", function () {
+        if (card.wasDragged) return;
+        openEntry(slug);
+      });
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openEntry(slug);
+        }
+      });
+    });
+
+    var listeningTrack = currentlyStage.querySelector(".audio-row__track");
+    if (listeningTrack) {
+      listeningTrack.addEventListener("pointerenter", function () {
+        prefetchEntryMedia(cur.listening.slug);
+      }, { passive: true });
+      listeningTrack.addEventListener("click", function (e) {
+        e.preventDefault();
+        openEntry(cur.listening.slug);
+      });
+    }
+
+    var noteBtn = document.getElementById("currently-note-btn");
+    if (noteBtn) {
+      noteBtn.addEventListener("click", openNoteModal);
+    }
+
+    var playBtn = document.getElementById("listening-play-btn");
+    if (playBtn) {
+      var playIcon = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg>';
+      var pauseIcon = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2" height="7"/><rect x="6" y="1.5" width="2" height="7"/></svg>';
+      playBtn.addEventListener("click", function () {
+        isPlaying = !isPlaying;
+        playBtn.setAttribute("aria-pressed", String(isPlaying));
+        playBtn.innerHTML = isPlaying ? pauseIcon : playIcon;
+        currentlyStage.querySelector(".wave").classList.toggle("is-on", isPlaying);
+      });
+    }
+    makeCardsMovable();
+  }
+
+  // ------------------------------------------------------------------------
+  // 03b. Trinkets
+  // ------------------------------------------------------------------------
+  var GLYPHS = {
+    Films: '<rect x="1" y="2" width="10" height="8"/><path d="M3.4 2v8M8.6 2v8M1 4.7h2.4M1 7.3h2.4M8.6 4.7H11M8.6 7.3H11"/>',
+    Music: '<circle cx="6" cy="6" r="5"/><circle cx="6" cy="6" r="1.4"/><path d="M6 1v2.2"/>',
+    Reading: '<path d="M6 3C4.5 1.9 2.8 1.8 1 2v7.6c1.800-.2 3.500-.1 5 1 1.500-1.100 3.200-1.200 5-1V2C9.200 1.800 7.500 1.900 6 3zM6 3v7.600"/>',
+    Oddities: '<path d="M6 .8v10.400M.8 6h10.400M2.900 2.900l6.200 6.200M9.100 2.900L2.900 9.100"/>'
+  };
+
+  function glyph(category) {
+    return '<svg class="glyph glyph--' + category.toLowerCase() + '" viewBox="0 0 12 12" aria-hidden="true">' + (GLYPHS[category] || GLYPHS.Oddities) + "</svg>";
+  }
+
+  // A real, scannable Code 128 barcode
+  var C128 = "212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232";
+  function barcode(text) {
+    var codes = [104];
+    var sum = 104;
+    for (var i = 0; i < text.length; i++) {
+      var v = text.charCodeAt(i) - 32;
+      codes.push(v);
+      sum += v * (i + 1);
+    }
+    codes.push(sum % 103);
+    var bars = codes.map(function (c) { return C128.substr(c * 6, 6); }).join("") + "2331112";
+    var x = 0;
+    var d = "";
+    for (var b = 0; b < bars.length; b++) {
+      var w = +bars[b];
+      if (b % 2 === 0) d += "M" + x + " 0h" + w + "v10h-" + w + "z";
+      x += w;
+    }
+    return '<div class="barcode" aria-hidden="true"><svg viewBox="0 0 ' + x + ' 10" preserveAspectRatio="none" shape-rendering="crispEdges"><path d="' + d + '"/></svg>' + text + "</div>";
+  }
+
+  // Tonight's moon, worked out from a known new moon
+  function moonSvg() {
+    var age = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588) / 29.530588;
+    var lit = Math.round((1 - Math.cos(age * 2 * Math.PI)) * 50);
+    var rx = Math.abs(Math.cos(age * 2 * Math.PI)) * 5;
+    var waxing = age < 0.5;
+    var crescent = lit < 50;
+    var path = "M6 1A5 5 0 0 " + (waxing ? 1 : 0) + " 6 11A" + rx.toFixed(2) + " 5 0 0 " + ((waxing ? crescent : !crescent) ? 0 : 1) + " 6 1z";
+    return '<svg class="moon" viewBox="0 0 12 12" role="img" aria-label="Moon tonight, ' + lit + '% lit"><title>Moon tonight, ' + lit + '% lit</title><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width=".6" opacity=".6"/><path d="' + path + '" fill="currentColor"/></svg>';
+  }
+
+  function setEdition() {
+    topbarCenter.innerHTML = DATA.editionLabel + moonSvg();
+  }
+
+  function renderSwatches() {
+    var nav = document.getElementById("swatches");
+    var name = document.getElementById("swatch-name");
+    nav.innerHTML = DATA.entries.map(function (e) {
+      return '<a href="#entry/' + e.slug + '" data-slug="' + e.slug + '" aria-label="' + e.shortTitle + '"><i style="background:' + e.color + '"></i></a>';
+    }).join("");
+    nav.querySelectorAll("a").forEach(function (a) {
+      var entry = findEntry(a.getAttribute("data-slug"));
+      function on() { swatchEntry = entry; name.textContent = entry.shortTitle; }
+      function off() { swatchEntry = null; name.textContent = ""; }
+      a.addEventListener("mouseenter", on);
+      a.addEventListener("focus", on);
+      a.addEventListener("mouseleave", off);
+      a.addEventListener("blur", off);
+      a.addEventListener("click", function (e) { e.preventDefault(); off(); openEntry(entry.slug); });
+    });
+  }
+  var swatchEntry = null;
+
+  function drawDial() {
+    var d = "";
+    for (var i = 0; i < 120; i++) {
+      var a = (i / 120) * Math.PI * 2;
+      var r2 = i % 10 ? 101.6 : 103.6;
+      d += "M" + (Math.sin(a) * 100).toFixed(2) + " " + (-Math.cos(a) * 100).toFixed(2) + "L" + (Math.sin(a) * r2).toFixed(2) + " " + (-Math.cos(a) * r2).toFixed(2);
+    }
+    orbitDial.setAttribute("viewBox", "-105 -105 210 210");
+    orbitDial.innerHTML = '<g><path d="' + d + '" stroke-width=".35"/></g><path d="M0 -106.500l-1.700 -3.400h3.400z" fill="#fff" stroke="none"/>';
   }
 
   // ------------------------------------------------------------------------
@@ -425,7 +640,7 @@
             '</div>' +
             '<div class="sheet-card__meta">' +
               '<span class="sheet-card__title">' + entry.shortTitle + '</span>' +
-              '<span class="sheet-card__tag">' + entry.category + ', ' + entry.year + '</span>' +
+              '<span class="sheet-card__tag">' + glyph(entry.category) + entry.category + ', ' + entry.year + '</span>' +
             '</div>' +
           '</article>'
         );
@@ -451,7 +666,7 @@
 
   function renderArchiveList(entries) {
     archiveList.innerHTML = entries.map(function (e) {
-      return '<li><a href="#entry/' + e.slug + '" data-slug="' + e.slug + '"><b>' + e.shortTitle + "</b><span>" + e.creator + "</span><span>" + e.category + "</span><span>" + e.year + "</span></a></li>";
+      return '<li><a href="#entry/' + e.slug + '" data-slug="' + e.slug + '"><b>' + e.shortTitle + "</b><span>" + e.creator + "</span><span>" + glyph(e.category) + e.category + "</span><span>" + e.year + "</span></a></li>";
     }).join("");
     archiveList.querySelectorAll("a").forEach(function (a) {
       var entry = findEntry(a.getAttribute("data-slug"));
@@ -599,6 +814,22 @@
     }
   }
 
+  // The grid packs tall and wide cards out of order, so the wheel follows what the eye sees:
+  // its first cards are the ones in the top row, left to right.
+  function matchWheelToGrid() {
+    if (state.category !== "All" || state.listView || state.activeView !== "home") return;
+    var seen = orbitItems.filter(function (it) { return it.targetEl; }).map(function (it) {
+      var r = it.targetEl.getBoundingClientRect();
+      return { it: it, x: r.left, y: r.bottom };
+    });
+    if (!seen.length || !seen[0].y) return;
+    seen.sort(function (a, b) { return Math.abs(a.y - b.y) > 60 ? a.y - b.y : a.x - b.x; });
+    seen.forEach(function (s, i) {
+      s.it.gridIndex = s.it.index = i;
+      s.it.baseAngle = (i / seen.length) * Math.PI * 2;
+    });
+  }
+
   function renderArchive() {
     var entries = getFilteredEntries();
     archiveCount.textContent = entries.length + (entries.length === 1 ? " entry" : " entries");
@@ -608,6 +839,7 @@
       buildOrbit(DATA.entries);
     }
     syncOrbitTargets(entries);
+    matchWheelToGrid();
     if (REDUCED_MOTION) {
       archiveGridAnchor.classList.remove("is-morphing");
       archiveGridAnchor.style.pointerEvents = "";
@@ -676,8 +908,8 @@
 
     // 4-phase normalized curves
     var zoomT = REDUCED_MOTION ? 0 : smoothstep(0.12, 0.42, p);
-    var scrubT = REDUCED_MOTION ? 0 : smoothstep(0.4, 0.66, p);
-    var morphGlobal = REDUCED_MOTION ? 0 : smoothstep(0.66, 0.985, p);
+    var scrubT = REDUCED_MOTION ? 0 : smoothstep(0.4, 0.74, p);
+    var morphGlobal = REDUCED_MOTION ? 0 : smoothstep(0.75, 0.985, p);
 
     // Ambient orbit spin slows smoothly when hovering OR as soon as zoom begins
     var isHovering = Boolean(state.activeOrbitSlug) && morphGlobal < 0.05;
@@ -734,7 +966,7 @@
       var isMatched = Boolean(it.targetEl);
       var staggerIdx = isMatched ? it.gridIndex : it.index;
       var stagger = Math.min(Math.max(staggerIdx, 0), 12) * 0.005;
-      var cardMorph = REDUCED_MOTION ? 0 : smoothstep(0.66 + stagger, 0.94 + stagger * 0.25, p);
+      var cardMorph = REDUCED_MOTION ? 0 : smoothstep(0.75 + stagger, 0.955 + stagger * 0.25, p);
 
       var finalX = fanX;
       var finalY = fanY;
@@ -762,7 +994,7 @@
         // Filtered-out entries tuck smoothly inward along their radial spoke on scroll-down,
         // and bloom cleanly back out into the full fan/orbit on scroll-up
         var wingDelay = clamp(absA / 1.5, 0, 1) * 0.05;
-        filterExitT = smoothstep(0.64 + wingDelay, 0.86 + wingDelay * 0.6, p);
+        filterExitT = smoothstep(0.73 + wingDelay, 0.88 + wingDelay * 0.6, p);
         if (filterExitT > 0) {
           var spokePull = filterExitT * 92;
           var pulledR = Math.max(0, radius - spokePull);
@@ -819,6 +1051,12 @@
       it.el.classList.toggle("is-active", isActive);
     }
 
+    var dialR = (restRadius + minDim * 0.075) * (radius / restRadius);
+    orbitDial.style.width = orbitDial.style.height = (dialR * 2.1).toFixed(1) + "px";
+    orbitDial.style.transform = "translate(-50%,-50%) translateY(" + (cy - rect.height / 2).toFixed(1) + "px)";
+    orbitDial.style.opacity = (0.42 * (1 - smoothstep(0.12, 0.3, p))).toFixed(3);
+    orbitDial.firstChild.setAttribute("transform", "rotate(" + ((wheelOffset * 180) / Math.PI).toFixed(2) + ")");
+
     crownEntry = crownItem ? crownItem.entry : null;
 
     // Center "Archive" text fades cleanly out before the zoomed arc rises
@@ -831,9 +1069,10 @@
 
     // Crown caption shows during radial fan stage, fades cleanly out as cards morph into Grid
     if (orbitCrownCaption && crownItem) {
-      var captionShow = smoothstep(0.36, 0.48, p) * (1 - smoothstep(0.64, 0.76, p));
+      var captionShow = smoothstep(0.36, 0.48, p) * (1 - smoothstep(0.73, 0.8, p));
       var activeDisplay = state.activeOrbitSlug ? findEntry(state.activeOrbitSlug) : crownItem.entry;
       orbitCrownTitle.textContent = activeDisplay.shortTitle;
+      orbitCrownTitle.style.color = onBlack(activeDisplay.color);
       orbitCrownMeta.textContent = activeDisplay.category + " · " + activeDisplay.year + " · Click to read";
       orbitCrownCaption.style.opacity = captionShow.toFixed(3);
       orbitCrownCaption.style.transform =
@@ -972,7 +1211,7 @@
     aboutView.hidden = true;
     mainHeroWrap.hidden = false;
     mainSections.hidden = false;
-    topbarCenter.textContent = DATA.editionLabel;
+    setEdition();
     document.title = DEFAULT_TITLE;
 
     history.replaceState(null, "", window.location.pathname);
@@ -1355,6 +1594,7 @@
     window.addEventListener("hashchange", handleHashRoute);
     window.addEventListener("resize", function () {
       fitMasthead();
+      matchWheelToGrid();
       if (REDUCED_MOTION) renderOrbitFrame(0, 0);
     });
 
@@ -1507,6 +1747,9 @@
     renderHero();
     renderCurrently();
     renderAbout();
+    setEdition();
+    renderSwatches();
+    drawDial();
     renderFilters();
     renderArchive();
     initMenu();

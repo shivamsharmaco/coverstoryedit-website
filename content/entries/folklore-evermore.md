@@ -13,7 +13,7 @@ cover: "content/images/folklore-evermore-cover.jpg"
 orbitCover: "content/images/folklore-evermore-cover.jpg"
 heroImage: "content/images/folklore-evermore-hero.jpg"
 heroCutout: "content/images/folklore-evermore-front.webp"
-heroFocus: "49% 38%"
+heroFocus: "50% 21%"
 color: "#8a1722"
 storyUrl: "stories/folklore-evermore/"
 ---

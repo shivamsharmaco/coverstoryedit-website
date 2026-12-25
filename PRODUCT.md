@@ -26,7 +26,7 @@ Unlike platform-siloed trackers (Letterboxd, Goodreads, Spotify) or anonymous pe
 
 ## Capabilities and Constraints
 
-- Static web codebase (`index.html`, `css/styles.css`, `js/app.js`, `js/data.js`) with four fixed categories (`Films`, `Music`, `Reading`, `Oddities`), full-screen magazine covers on the homepage (`coverStorySlug` first, then other entries with a story page; scrolling slides the next one over), a black page with one accent colour that follows whatever is in focus (`color`, or taken from the image at build), big-type Currently section (`Watching`, `Reading`, `Listening`, expandable `Note`), scroll-driven Orbit → Grid archive with a List view, Entry Reader (with optional dark-mode Spotify embed), Full-Screen Menu overlay, and CMS-editable About view.
+- Static web codebase (`index.html`, `css/styles.css`, `js/app.js`, `js/data.js`) with four fixed categories (`Films`, `Music`, `Reading`, `Oddities`), full-screen magazine covers on the homepage (`coverStorySlug` first, then other entries with a story page; scrolling slides the next one over), a black page with one accent colour that follows whatever is in focus (`color`, or taken from the image at build), spatial Currently section with movable cards (`Watching`, `Reading`, `Listening`, expandable `Note`), scroll-driven Orbit → Grid archive with a List view, Entry Reader (with optional dark-mode Spotify embed), Full-Screen Menu overlay, and CMS-editable About view.
 - Currently → Listening play button remains a purely decorative toggle for now; no Draft toggle in Pages CMS (saving publishes straight to the branch).
 - Undecided / pending human copy before launch: final Hero Descriptor and personal About page copy (explicitly authored by the creator, not AI).
 
