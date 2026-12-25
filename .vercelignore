@@ -1,0 +1,6 @@
+# Working files that the site doesn't need: keep them out of the deployment.
+drafts
+PRODUCT.md
+.gemini
+.impeccable
+.pages.yml

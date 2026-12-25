@@ -1489,6 +1489,72 @@ html.hero-intro-pending .hero__credit {
   color: var(--ink-reading);
 }
 
+.reader__body h2,
+.reader__body h3,
+.reader__body h4,
+.about-view__body h2,
+.about-view__body h3,
+.about-view__body h4 {
+  margin-top: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.reader__body h2,
+.about-view__body h2 {
+  font-size: 1.6rem;
+}
+
+.reader__body h3,
+.about-view__body h3 {
+  font-size: 1.3rem;
+}
+
+.reader__body h4,
+.about-view__body h4 {
+  font-size: 1.1rem;
+}
+
+.reader__body ul,
+.reader__body ol,
+.about-view__body ul,
+.about-view__body ol {
+  padding-left: 1.3em;
+  font-size: var(--body-size);
+  line-height: 1.65;
+  color: var(--ink-reading);
+}
+
+.reader__body ul,
+.about-view__body ul {
+  list-style: disc;
+}
+
+.reader__body ol,
+.about-view__body ol {
+  list-style: decimal;
+}
+
+.reader__body li + li,
+.about-view__body li + li {
+  margin-top: 6px;
+}
+
+.reader__body strong,
+.about-view__body strong {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.reader__body :is(p, li, h2, h3, h4) a,
+.reader__quote a,
+.about-view__body a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .reader__quote {
   margin: 12px 0;
   padding: 22px 0;
@@ -1725,8 +1791,13 @@ html.hero-intro-pending .hero__credit {
   }
 
   .hero__frame {
-    aspect-ratio: 4 / 3;
-    min-height: 240px;
+    aspect-ratio: 3 / 2;
+    min-height: 0;
+  }
+
+  /* No parallax at this width, so drop its overscan: it only crops the sides. */
+  .hero__parallax {
+    inset: 0;
   }
 
   .hero__caption-bar {

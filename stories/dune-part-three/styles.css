@@ -103,9 +103,9 @@ button:focus-visible {
   background-size: 240px 240px;
 }
 
-/* Minimal translucent return link */
+/* Return link sits on the opening frame and scrolls away, so it never covers the text */
 .story-nav {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;

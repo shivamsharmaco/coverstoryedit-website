@@ -941,11 +941,7 @@
       titleEl.textContent = DATA.about.title;
     }
     if (bodyEl && Array.isArray(DATA.about.body) && DATA.about.body.length) {
-      bodyEl.innerHTML = DATA.about.body
-        .map(function (p) {
-          return "<p>" + p + "</p>";
-        })
-        .join("");
+      bodyEl.innerHTML = DATA.about.body.join("");
     }
   }
 
@@ -985,11 +981,7 @@
       })
       .join("");
 
-    var bodyHtml = (entry.body || [])
-      .map(function (p) {
-        return "<p>" + p + "</p>";
-      })
-      .join("");
+    var bodyHtml = (entry.body || []).join("");
 
     var quoteHtml = entry.quote ? '<blockquote class="reader__quote">' + entry.quote + "</blockquote>" : "";
 
@@ -1079,7 +1071,12 @@
 
   function openEntry(slug) {
     var targetEntry = findEntry(slug);
-    if (targetEntry && targetEntry.storyUrl) {
+    // findEntry falls back to the newest entry; an unknown link goes to the archive instead.
+    if (!targetEntry || targetEntry.slug !== slug) {
+      showHome("grid");
+      return;
+    }
+    if (targetEntry.storyUrl) {
       window.location.href = targetEntry.storyUrl;
       return;
     }

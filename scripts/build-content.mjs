@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { Marked } from "marked";
 import sharp from "sharp";
 
 const ROOT = process.cwd();
@@ -182,37 +183,56 @@ function parseFrontmatterFile(filePath) {
   return { data: value || {}, body: match[2].trim() };
 }
 
+const markdown = new Marked({
+  renderer: {
+    // The entry title is the page's h1, so body headings start at h2.
+    heading({ tokens, depth }) {
+      const level = Math.min(Math.max(depth, 2), 4);
+      return `<h${level}>${this.parser.parseInline(tokens)}</h${level}>\n`;
+    },
+    link({ href, title, tokens }) {
+      const external = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noreferrer"' : "";
+      const titleAttr = title ? ` title="${escapeHtmlAttr(title)}"` : "";
+      return `<a href="${escapeHtmlAttr(href)}"${titleAttr}${external}>${this.parser.parseInline(tokens)}</a>`;
+    }
+  }
+});
+
+// Returns the body as rendered HTML blocks. Standalone images become figures and
+// the first blockquote becomes the pull quote, both of which have their own slots.
 function parseMarkdownBody(md) {
-  if (!md) return { paragraphs: [], inlineFigures: [], inlineQuote: "" };
-  const blocks = md.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
-  const paragraphs = [];
+  const blocks = [];
   const inlineFigures = [];
   let inlineQuote = "";
+  if (!md) return { blocks, inlineFigures, inlineQuote };
 
-  for (const block of blocks) {
-    const imgMatch = block.match(/^!\[(.*?)\]\((.+?)\)$/);
-    if (imgMatch) {
-      inlineFigures.push({
-        src: normalizeAssetPath(imgMatch[2].trim()),
-        caption: imgMatch[1].trim()
-      });
-      continue;
-    }
-    if (block.startsWith(">")) {
-      const q = block
-        .split("\n")
-        .map((l) => l.replace(/^>\s?/, ""))
-        .join(" ")
-        .trim();
-      if (!inlineQuote) {
-        inlineQuote = q;
+  for (const token of markdown.lexer(md)) {
+    if (token.type === "space" || token.type === "def") continue;
+
+    if (token.type === "paragraph") {
+      const parts = token.tokens.filter((t) => t.type !== "br" && t.raw.trim());
+      if (parts.length && parts.every((t) => t.type === "image")) {
+        for (const img of parts) {
+          inlineFigures.push({ src: normalizeAssetPath(img.href), caption: img.text });
+        }
         continue;
       }
     }
-    paragraphs.push(block.replace(/\n+/g, " ").trim());
+
+    if (token.type === "blockquote" && !inlineQuote) {
+      inlineQuote = token.tokens
+        .filter((t) => t.tokens)
+        .map((t) => markdown.Parser.parseInline(t.tokens, markdown.defaults))
+        .join(" ")
+        .trim();
+      if (inlineQuote) continue;
+    }
+
+    const html = markdown.parser([token]).trim();
+    if (html) blocks.push(html);
   }
 
-  return { paragraphs, inlineFigures, inlineQuote };
+  return { blocks, inlineFigures, inlineQuote };
 }
 
 function normalizeAssetPath(val) {
@@ -346,7 +366,7 @@ async function main() {
 
   const parsedSite = parseFrontmatterFile(SITE_FILE);
   const site = parsedSite.data;
-  const aboutBody = parseMarkdownBody(parsedSite.body).paragraphs;
+  const aboutBody = parseMarkdownBody(parsedSite.body).blocks;
 
   // Optimize site images
   if (site.currently) {
@@ -377,7 +397,7 @@ async function main() {
   for (const file of entryFiles) {
     const fullPath = path.join(ENTRIES_DIR, file);
     const { data, body } = parseFrontmatterFile(fullPath);
-    const { paragraphs, inlineFigures, inlineQuote } = parseMarkdownBody(body);
+    const { blocks, inlineFigures, inlineQuote } = parseMarkdownBody(body);
 
     const slug = (data.slug && String(data.slug).trim()) || file.replace(/\.md$/, "");
     const rawCover = normalizeAssetPath(data.cover || "");
@@ -424,7 +444,7 @@ async function main() {
       }
     }
 
-    entry.body = paragraphs;
+    entry.body = blocks;
 
     const quote = data.quote || inlineQuote;
     if (quote) {

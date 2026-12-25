@@ -9,8 +9,8 @@ window.COVER_STORY_DATA = {
   "about": {
     "title": "Cover Story Edit",
     "body": [
-      "A personal living archive, built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.",
-      "No fixed schedule and no rigid format: some entries are a few lines next to a still, others are longer late-night notes. Placeholder copy until the first real pieces go up."
+      "<p>A personal living archive, built as a quiet dark room for whatever film, record, book, or oddity is currently on my mind.</p>",
+      "<p>No fixed schedule and no rigid format: some entries are a few lines next to a still, others are longer late-night notes. Placeholder copy until the first real pieces go up.</p>"
     ]
   },
   "currently": {
@@ -67,7 +67,7 @@ window.COVER_STORY_DATA = {
       "heroImage": "assets/media/folklore-evermore-cover-1600.webp",
       "storyUrl": "stories/folklore-evermore/",
       "body": [
-        "This entry opens a standalone bespoke story page at `stories/folklore-evermore/`."
+        "<p>This entry opens a standalone bespoke story page at <code>stories/folklore-evermore/</code>.</p>"
       ]
     },
     {
@@ -86,7 +86,7 @@ window.COVER_STORY_DATA = {
       "heroImage": "assets/media/dune-part-three-hero-1600.webp",
       "storyUrl": "stories/dune-part-three/",
       "body": [
-        "This entry opens a standalone bespoke story page at `stories/dune-part-three/`."
+        "<p>This entry opens a standalone bespoke story page at <code>stories/dune-part-three/</code>.</p>"
       ]
     },
     {
@@ -114,8 +114,8 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder paragraph one. Every entry on Cover Story Edit flexes between a two-sentence quick log and a longer late-night obsession. Keeping the reading column narrow against pure black makes both feel deliberate.",
-        "Placeholder paragraph two. Replace this text with actual notes on cinematography, sound design, pacing, or whatever single scene made you pause and rewind."
+        "<p>Placeholder paragraph one. Every entry on Cover Story Edit flexes between a two-sentence quick log and a longer late-night obsession. Keeping the reading column narrow against pure black makes both feel deliberate.</p>",
+        "<p>Placeholder paragraph two. Replace this text with actual notes on cinematography, sound design, pacing, or whatever single scene made you pause and rewind.</p>"
       ],
       "quote": "Placeholder pull-quote, pure upright Archivo Narrow framed cleanly by two subtle horizontal hairlines.",
       "links": [
@@ -149,7 +149,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder short music entry. Some records only need two concise paragraphs, a crisp visual, and a real link to hit play."
+        "<p>Placeholder short music entry. Some records only need two concise paragraphs, a crisp visual, and a real link to hit play.</p>"
       ],
       "links": [
         {
@@ -182,7 +182,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder reading log. Short reflections on a chapter, a quote worth saving, and why it connects to modern visual feeds."
+        "<p>Placeholder reading log. Short reflections on a chapter, a quote worth saving, and why it connects to modern visual feeds.</p>"
       ],
       "links": [
         {
@@ -211,7 +211,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder film entry body copy. Swap in real notes whenever you publish."
+        "<p>Placeholder film entry body copy. Swap in real notes whenever you publish.</p>"
       ]
     },
     {
@@ -234,7 +234,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder note on studio sessions and analog live film."
+        "<p>Placeholder note on studio sessions and analog live film.</p>"
       ]
     },
     {
@@ -257,7 +257,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder reading reflection on matte surfaces and low light."
+        "<p>Placeholder reading reflection on matte surfaces and low light.</p>"
       ]
     },
     {
@@ -280,7 +280,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder quick note entry."
+        "<p>Placeholder quick note entry.</p>"
       ]
     },
     {
@@ -303,7 +303,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder note on frame rates and handheld editing rhythm."
+        "<p>Placeholder note on frame rates and handheld editing rhythm.</p>"
       ]
     },
     {
@@ -326,7 +326,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder music reflection."
+        "<p>Placeholder music reflection.</p>"
       ]
     },
     {
@@ -349,7 +349,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -372,7 +372,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder culture entry."
+        "<p>Placeholder culture entry.</p>"
       ]
     },
     {
@@ -395,7 +395,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -418,7 +418,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -441,7 +441,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -464,7 +464,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -487,7 +487,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -510,7 +510,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -533,7 +533,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -556,7 +556,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder entry body."
+        "<p>Placeholder entry body.</p>"
       ]
     },
     {
@@ -579,7 +579,7 @@ window.COVER_STORY_DATA = {
         }
       ],
       "body": [
-        "Placeholder internet culture note on personal indexing, curation, and building a quiet space outside algorithmic feeds."
+        "<p>Placeholder internet culture note on personal indexing, curation, and building a quiet space outside algorithmic feeds.</p>"
       ]
     }
   ]
