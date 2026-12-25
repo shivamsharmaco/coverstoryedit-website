@@ -64,8 +64,13 @@ window.COVER_STORY_DATA = {
       "year": "2013",
       "date": "2026-12-25",
       "logged": "Dec 2026",
-      "cover": "assets/media/kiss-land-cover-1000.webp",
-      "orbitCover": "assets/media/kiss-land-cover-640.webp",
+      "cover": "assets/media/kiss-land-cover-1600.webp",
+      "orbitCover": "assets/media/kiss-land-orbit-640.webp",
+      "orbitCrop": [
+        0.359,
+        0.35100000000000003,
+        0.33799999999999997
+      ],
       "heroImage": "assets/media/kiss-land-hero-2200.webp",
       "heroInk": "#ffffff",
       "heroFocus": "54% 40%",

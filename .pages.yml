@@ -46,6 +46,14 @@ content:
         label: Cover Image
         description: "★ Essential — Main image for the grid card and orbit."
         type: image
+      - name: orbitCover
+        label: Small Thumbnail (optional)
+        description: "A tall version of the cover for the small thumbnails. Leave empty to use the cover."
+        type: image
+      - name: orbitCrop
+        label: Orbit Close-up (optional)
+        description: "Shows only part of the cover in the orbit, then zooms out to all of it in the archive. Left, top, width, e.g. 35% 35% 34%."
+        type: string
       - name: heroImage
         label: Homepage Cover Image (wide)
         description: "Only for entries with their own story page. Fills the screen on the homepage."

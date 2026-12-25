@@ -587,7 +587,7 @@
       var entry = findEntry(a.getAttribute("data-slug"));
       function on() {
         listEntry = entry;
-        listPeek.src = entry.orbitCover || entry.cover;
+        listPeek.src = entry.cover;
         listPeek.classList.add("is-on");
         if (REDUCED_MOTION) updateAccent();
       }
@@ -672,6 +672,7 @@
 
       var item = {
         el: btn,
+        img: btn.querySelector("img"),
         targetEl: null,
         gridIndex: i,
         slug: slug,
@@ -712,6 +713,24 @@
     };
 
     updateOrbitCenter(null, entries.length);
+  }
+
+  // A close-up of the cover that opens out to the whole cover as the card reaches the grid (t: 0 -> 1)
+  function frameCloseUp(it, w, h, t) {
+    var img = it.img;
+    var c = it.entry.orbitCrop;
+    if (!img.naturalWidth) return;
+    var shape = (h / w) * (img.naturalWidth / img.naturalHeight);
+    var cw = Math.min(c[2] * Math.pow(1 / c[2], t), 1, 1 / shape);
+    var ch = cw * shape;
+    // Whatever share of the picture is hidden shrinks evenly on every side
+    var start = c[2] * 1.5 * (img.naturalWidth / img.naturalHeight);
+    var x = c[2] < 1 ? (c[0] / (1 - c[2])) * (1 - cw) : 0;
+    var y = start < 1 ? (c[1] / (1 - start)) * (1 - ch) : 0;
+    var iw = w / cw;
+    img.style.width = iw.toFixed(2) + "px";
+    img.style.height = (h / ch).toFixed(2) + "px";
+    img.style.transform = "translate(" + (-x * iw).toFixed(2) + "px," + (-y * h / ch).toFixed(2) + "px)";
   }
 
   function syncOrbitTargets(filteredEntries) {
@@ -984,6 +1003,7 @@
       var totalScale = it.hoverScale * cardScale;
       it.el.style.width = finalW.toFixed(2) + "px";
       it.el.style.height = finalH.toFixed(2) + "px";
+      if (it.entry.orbitCrop) frameCloseUp(it, finalW, finalH, cardMorph);
       it.el.style.opacity = opacity.toFixed(3);
       it.el.style.pointerEvents = opacity > 0.15 && chromeOpacityEarly <= 0.2 ? "auto" : "none";
       it.el.style.zIndex = isActive

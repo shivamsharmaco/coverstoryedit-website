@@ -448,7 +448,10 @@ async function main() {
 
     const slug = (data.slug && String(data.slug).trim()) || file.replace(/\.md$/, "");
     const rawCover = normalizeAssetPath(data.cover || "");
-    const cover = await optimizeImage(rawCover, 1000);
+    // A close-up needs more pixels than the whole cover does
+    const crop = String(data.orbitCrop || "").match(/[\d.]+/g)?.map((n) => Number(n) / 100);
+    const orbitCrop = crop?.length === 3 && crop[2] > 0 && crop[2] <= 1 ? crop : null;
+    const cover = await optimizeImage(rawCover, orbitCrop ? 1600 : 1000);
     const orbitCover = await optimizeImage(normalizeAssetPath(data.orbitCover || rawCover), 640);
     const dateStr = data.date ? String(data.date).trim() : "";
 
@@ -466,6 +469,8 @@ async function main() {
       cover,
       orbitCover
     };
+
+    if (orbitCrop) entry.orbitCrop = orbitCrop;
 
     if (data.heroImage) {
       entry.heroImage = await optimizeImage(data.heroImage, 2200);
