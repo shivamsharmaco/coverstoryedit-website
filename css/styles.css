@@ -835,7 +835,7 @@ html.hero-intro-pending .rack {
   transform-origin: center;
 }
 
-.wave i.is-done { background: var(--own); }
+.wave i.is-done { background: #b4b4b4; }
 
 .wave.is-on i { animation: wave 900ms ease-in-out calc(var(--n) * -137ms) infinite alternate; }
 
