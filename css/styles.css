@@ -845,39 +845,6 @@ html.hero-intro-pending .rack {
 }
 
 /* ==========================================================================
-   03b. Trinkets: small real things that turn as the page moves
-   ========================================================================== */
-
-.trinket {
-  --s: 76px;
-  width: var(--s);
-  height: var(--s);
-  flex: none;
-  background-size: 1000% 600%;
-  background-repeat: no-repeat;
-  filter: grayscale(1) brightness(1.2);
-  transition: filter 700ms var(--ease-editorial);
-}
-
-.trinket:hover { filter: none; }
-
-.trinket--camera { left: 29.4%; top: 6px; --s: 96px; }
-.trinket--lantern { left: 61%; top: 474px; --s: 92px; }
-.trinket--teacup { left: calc(4% + 280px); top: 590px; --s: 56px; }
-
-.currently .trinket { position: absolute; }
-
-.footer__mast { position: relative; }
-
-.trinket--skull {
-  --s: clamp(44px, 5vw, 72px);
-  position: absolute;
-  left: 27%;
-  bottom: calc(100% - 0.3em - 1.5vw);
-  pointer-events: auto;
-}
-
-/* ==========================================================================
    04. The Archive: Expanding Orbit Portal -> Borderless Mixed-Ratio Grid
    ========================================================================== */
 
@@ -1879,16 +1846,6 @@ html.hero-intro-pending .rack {
   .currently__card--note {
     order: 4;
     grid-column: 1 / -1;
-  }
-
-  .currently .trinket--camera { left: 0; }
-  .currently .trinket--teacup { left: 54px; --s: 44px; }
-  .currently .trinket--lantern { left: 100px; }
-
-  .currently .trinket {
-    --s: 54px;
-    top: auto;
-    bottom: -70px;
   }
 }
 

@@ -487,43 +487,6 @@
   }
 
   // ------------------------------------------------------------------------
-  // 03b. Trinkets: turntable strips of 60 frames, turned by the scroll or the cursor
-  // ------------------------------------------------------------------------
-  var trinkets = [];
-
-  function renderTrinkets() {
-    [["camera", currentlyStage, 4], ["lantern", currentlyStage, 50], ["teacup", currentlyStage, 10], ["skull", document.querySelector(".footer__mast"), 52]].forEach(function (d) {
-      var el = document.createElement("span");
-      el.className = "trinket trinket--" + d[0];
-      el.setAttribute("aria-hidden", "true");
-      d[1].appendChild(el);
-      var t = { el: el, src: "assets/objects/" + d[0] + ".webp", start: d[2], push: 0, spin: 0, frame: -1 };
-      el.addEventListener("pointermove", function (e) { t.push += e.movementX * 0.35; });
-      trinkets.push(t);
-    });
-    turnTrinkets();
-  }
-
-  function turnTrinkets() {
-    if (state.activeView !== "home") return;
-    var vh = window.innerHeight;
-    trinkets.forEach(function (t) {
-      var top = t.el.getBoundingClientRect().top;
-      if (!REDUCED_MOTION && (top > vh * 2 || top < -vh)) return;
-      if (t.src) {
-        t.el.style.backgroundImage = "url(" + t.src + ")";
-        t.src = null;
-      }
-      t.spin += (t.push - t.spin) * 0.12;
-      var turn = REDUCED_MOTION ? 0 : ((vh - top) / vh) * 34;
-      var f = ((Math.round(t.start + turn + t.spin) % 60) + 60) % 60;
-      if (f === t.frame) return;
-      t.frame = f;
-      t.el.style.backgroundPosition = ((f % 10) / 9) * 100 + "% " + (Math.floor(f / 10) / 5) * 100 + "%";
-    });
-  }
-
-  // ------------------------------------------------------------------------
   // 04. Archive Filters & Expanding Orbit Ring -> Grid Morph
   // ------------------------------------------------------------------------
   function renderFilters() {
@@ -1110,7 +1073,6 @@
       renderOrbitFrame(orbitProgress, dt);
       renderCovers();
       renderCurrentlyMotion();
-      turnTrinkets();
       updateTopbarNavActive();
     }
 
@@ -1706,7 +1668,6 @@
     renderHero();
     renderCurrently();
     renderAbout();
-    renderTrinkets();
     renderFilters();
     renderArchive();
     initMenu();
