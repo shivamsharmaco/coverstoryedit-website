@@ -47,8 +47,25 @@ content:
         description: "★ Essential — Main image for the grid card and orbit."
         type: image
       - name: heroImage
-        label: Hero Image (only if Cover Story)
+        label: Homepage Cover Image (wide)
+        description: "Only for entries with their own story page. Fills the screen on the homepage."
         type: image
+      - name: heroCutout
+        label: Homepage Cover Cut-out (optional)
+        description: "The same picture with the background removed, so the person stands in front of the title."
+        type: image
+      - name: heroFocus
+        label: Homepage Cover Focus (optional)
+        description: "Which part to keep on narrow screens, across then down, e.g. 50% 40%."
+        type: string
+      - name: color
+        label: Colour (optional)
+        description: "Six-digit hex, e.g. #c2260b. Leave empty to take it from the cover image."
+        type: string
+      - name: storyUrl
+        label: Story Page (optional)
+        description: "Folder of a custom story page, e.g. stories/kiss-land/"
+        type: string
       - name: spotifyUrl
         label: Spotify Link (optional)
         description: "Paste any Spotify track, album, or playlist URL to embed a dark player in the reader."
@@ -97,7 +114,7 @@ content:
         type: text
       - name: coverStorySlug
         label: Cover Story Slug (filename without .md)
-        description: "★ Essential — Controls which entry appears in the 21:9 hero."
+        description: "★ Essential — Controls which cover opens the homepage."
         type: string
       - name: aboutTitle
         label: About Page Heading

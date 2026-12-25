@@ -26,7 +26,7 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial Narrow,sans-serif' font-weight='700' font-size='18'%3ECS%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="css/styles.css?v=20261225" />
+  <link rel="stylesheet" href="css/styles.css?v=20261225b" />
   <script>
     (function () {
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,49 +44,13 @@
   <a href="#main-sections" class="skip-link">Skip to content</a>
 
   <!-- ======================================================================
-       01. Hard-Cropped Editorial Cover Hero
+       01. Magazine covers: scroll slides the next one over
        ====================================================================== -->
   <div id="main-stream" class="main-stream">
     <header id="hero" class="hero">
-      <div class="container">
-        <div id="masthead-wrap" class="hero__masthead-wrap">
-          <div id="hero-masthead" class="hero__masthead" data-text="COVER STORY">COVER STORY</div>
-        </div>
-
-        <div class="hero__subbar">
-          <p id="hero-descriptor" class="hero__descriptor"></p>
-
-          <nav class="hero__nav" aria-label="Hero Navigation">
-            <a href="#currently" data-scroll-to="currently">Currently</a>
-            <a href="#orbit-runway" data-scroll-to="orbit">Orbit</a>
-            <a href="#archive-grid-anchor" data-scroll-to="grid">Archive</a>
-            <button type="button" data-open-about>About</button>
-          </nav>
-
-          <span class="hero__year">2027</span>
-        </div>
-
-        <div id="hero-plate" class="hero__plate">
-          <div id="hero-frame" class="hero__frame">
-            <div id="hero-parallax" class="hero__parallax">
-              <img id="hero-image" class="hero__image" src="assets/media/dune-part-three-hero-1600.webp" alt="Dune: Part Three" fetchpriority="high" decoding="async" />
-            </div>
-          </div>
-
-          <div class="hero__caption-bar">
-            <div class="hero__title-group">
-              <h1 id="hero-headline" class="hero__headline"></h1>
-              <button id="hero-read-btn" type="button" class="text-link">
-                Read entry <span class="text-link__arrow" aria-hidden="true">→</span>
-              </button>
-            </div>
-
-            <div class="hero__credit">
-              <span id="hero-credit-main" class="hero__credit-main"></span>
-              <span id="hero-credit-sub" class="hero__credit-sub"></span>
-            </div>
-          </div>
-        </div>
+      <h1 class="sr-only">Cover Story</h1>
+      <div id="hero-stage" class="hero__stage">
+        <!-- Covers are built from js/data.js -->
       </div>
     </header>
   </div>
@@ -117,12 +81,7 @@
   <main id="main-sections" class="main-stream">
     <!-- 03. "Currently / (NOW)" Spatial Canvas -->
     <section id="currently" class="currently" aria-labelledby="currently-heading">
-      <h2 id="currently-heading" class="sr-only">Currently in rotation</h2>
-
-      <div class="currently__bg-type" aria-hidden="true">
-        <span id="currently-word-top" class="currently__bg-word currently__bg-word--top">CURRENTLY</span>
-        <span id="currently-word-bottom" class="currently__bg-word currently__bg-word--bottom">(NOW)</span>
-      </div>
+      <h2 id="currently-heading" class="sr-only">Currently</h2>
 
       <div class="container">
         <div id="currently-stage" class="currently__stage">
@@ -163,20 +122,24 @@
 
             <div class="archive__controls">
               <span id="archive-count" class="archive__count" aria-live="polite">20 entries</span>
-              <div class="view-switch" role="group" aria-label="Jump between Orbit and Grid">
+              <div class="view-switch" role="group" aria-label="Switch between Orbit, Grid and List">
                 <button id="view-orbit-btn" type="button" class="view-switch__btn">Orbit</button>
                 <span class="view-switch__sep" aria-hidden="true">/</span>
                 <button id="view-grid-btn" type="button" class="view-switch__btn is-active">Grid</button>
+                <span class="view-switch__sep" aria-hidden="true">/</span>
+                <button id="view-list-btn" type="button" class="view-switch__btn">List</button>
               </div>
             </div>
           </div>
 
           <div id="contact-grid" class="contact-grid"></div>
+          <ol id="archive-list" class="archive-list" hidden></ol>
+          <img id="list-peek" class="list-peek" alt="" aria-hidden="true" />
         </div>
       </div>
     </section>
 
-    <!-- 05. Confident Minimal Footer -->
+    <!-- 05. Footer -->
     <footer class="site-footer">
       <div class="container footer__colophon">
         <span>© 2027 Cover Story</span>
@@ -185,6 +148,7 @@
           <a href="https://instagram.com/coverstoryedit" target="_blank" rel="noreferrer">Instagram <svg class="icon-ext-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M3 9L9 3M4.5 3H9V7.5"/></svg></a>
         </div>
       </div>
+      <div class="footer__mast" aria-hidden="true"><span class="fit">COVER STORY</span></div>
     </footer>
   </main>
 
@@ -312,7 +276,7 @@
     </div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/data.js?v=20261225b"></script>
+  <script src="js/app.js?v=20261225b"></script>
 </body>
 </html>

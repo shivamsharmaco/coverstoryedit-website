@@ -1,8 +1,8 @@
 /* ==========================================================================
-   COVER STORY EDIT - Phase 2 Motion & UI Controller
+   COVER STORY EDIT - Motion & UI Controller
+   - Magazine covers that slide over each other, an accent colour that follows the focus
    - Continuous calm Orbit revolution + smooth hover deceleration
    - Scroll-driven Expanding Orbit Ring Portal -> Mixed-Ratio Archive Grid
-   - Subtle Currently / (NOW) depth parallax (desktop)
    - Staggered IntersectionObserver reveals, 1px scroll progress, view transitions
    ========================================================================== */
 
@@ -20,7 +20,8 @@
     category: "All",
     activeOrbitSlug: null,
     activeView: "home", // "home" | "entry" | "about"
-    activeEntrySlug: null
+    activeEntrySlug: null,
+    listView: false
   };
 
   // DOM References
@@ -31,16 +32,7 @@
   var aboutView = document.getElementById("about-view");
 
   var heroSection = document.getElementById("hero");
-  var heroMasthead = document.getElementById("hero-masthead");
-  var mastheadWrap = document.getElementById("masthead-wrap");
-  var heroParallax = document.getElementById("hero-parallax");
-  var heroImage = document.getElementById("hero-image");
-  var heroDescriptor = document.getElementById("hero-descriptor");
-  var heroHeadline = document.getElementById("hero-headline");
-  var heroCreditMain = document.getElementById("hero-credit-main");
-  var heroCreditSub = document.getElementById("hero-credit-sub");
-  var heroPlate = document.getElementById("hero-plate");
-  var heroReadBtn = document.getElementById("hero-read-btn");
+  var heroStage = document.getElementById("hero-stage");
 
   var topbar = document.getElementById("topbar");
   var topbarBrand = document.getElementById("topbar-brand");
@@ -49,8 +41,6 @@
 
   var currentlySection = document.getElementById("currently");
   var currentlyStage = document.getElementById("currently-stage");
-  var currentlyWordTop = document.getElementById("currently-word-top");
-  var currentlyWordBottom = document.getElementById("currently-word-bottom");
 
   var orbitRunway = document.getElementById("orbit-runway");
   var orbitSticky = document.getElementById("orbit-sticky");
@@ -68,6 +58,10 @@
   var archiveCount = document.getElementById("archive-count");
   var contactGrid = document.getElementById("contact-grid");
   var viewGridBtn = document.getElementById("view-grid-btn");
+  var viewListBtn = document.getElementById("view-list-btn");
+  var archiveList = document.getElementById("archive-list");
+  var listPeek = document.getElementById("list-peek");
+  var siteFooter = document.querySelector(".site-footer");
   var viewOrbitBtn = document.getElementById("view-orbit-btn");
 
   var menuOverlay = document.getElementById("menu-overlay");
@@ -90,7 +84,10 @@
   var spinAngle = 0;
   var spinSpeed = 1; // smoothly damps 1 -> 0 on hover
   var lastFrameTime = performance.now();
-  var currentlyCards = [];
+  var nowRows = [];
+  var issues = [];
+  var crownEntry = null;
+  var listEntry = null;
 
   function clamp(val, min, max) {
     return Math.min(Math.max(val, min), max);
@@ -121,44 +118,76 @@
   }
 
   // ------------------------------------------------------------------------
-  // 01. Edge-to-Edge Masthead Fit (Antonio 700)
+  // 01. Accent colour and type fitted to the page width
   // ------------------------------------------------------------------------
-  function fitMasthead() {
-    if (!heroMasthead || !mastheadWrap) return;
-    var containerWidth = mastheadWrap.clientWidth;
-    if (!containerWidth) return;
+  var accentColor = "";
 
-    heroMasthead.style.fontSize = "100px";
-    var textWidth = heroMasthead.scrollWidth;
-    if (textWidth > 0) {
-      var targetPx = (containerWidth / textWidth) * 100 * 0.99;
-      heroMasthead.style.fontSize = targetPx.toFixed(1) + "px";
-    }
+  function luminance(rgb) {
+    var c = rgb.map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
 
-  // ------------------------------------------------------------------------
-  // 02. Render Hard-Cropped Hero
-  // ------------------------------------------------------------------------
-  function splitMastheadChars() {
-    if (!heroMasthead) return;
-    var text = heroMasthead.getAttribute("data-text") || heroMasthead.textContent || "COVER STORY";
+  // Lifts a dark colour just enough to read as type on black
+  function onBlack(hex) {
+    var rgb = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+    for (var n = 0; n < 30 && luminance(rgb) < 0.18; n++) {
+      rgb = rgb.map(function (v) { return Math.min(255, v * 1.05 + 2); });
+    }
+    return "rgb(" + rgb.map(Math.round).join(",") + ")";
+  }
+
+  function setAccent(hex) {
+    if (accentColor === hex) return;
+    accentColor = hex;
+    document.documentElement.style.setProperty("--accent", onBlack(hex));
+  }
+
+  function fitWidth(el, width) {
+    if (!el || !width) return;
+    el.style.fontSize = "100px";
+    var w = el.getBoundingClientRect().width;
+    if (w > 0) el.style.fontSize = ((width / w) * 99.4).toFixed(1) + "px";
+  }
+
+  function fitMasthead() {
+    document.querySelectorAll(".mast, .fit").forEach(function (el) {
+      var s = getComputedStyle(el.parentNode);
+      fitWidth(el, el.parentNode.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight));
+    });
+    nowRows.forEach(function (row) {
+      var line = row.line;
+      line.classList.remove("is-wrapped");
+      line.style.setProperty("--open", "1");
+      line.style.fontSize = "100px";
+      line.style.width = "max-content";
+      var w = line.getBoundingClientRect().width;
+      line.style.width = "";
+      if (!w) return;
+      var full = line.parentNode.clientWidth;
+      var size = (full / w) * 99;
+      if (window.innerWidth <= 780 || size < 84) {
+        // Too long for one line: stack it, and size it by its widest part
+        var parts = line.querySelectorAll("a, span:not(.now__pic)");
+        var widths = Array.prototype.map.call(parts, function (s) { return s.getBoundingClientRect().width; });
+        line.classList.add("is-wrapped");
+        size = line.querySelector(".now__pic")
+          ? Math.min(full / (widths[0] + 190), full / Math.max.apply(null, widths)) * 98
+          : (full / (widths[0] * 0.6)) * 98;
+        size = Math.min(size, window.innerHeight * 0.24);
+      }
+      line.style.fontSize = Math.min(size, window.innerHeight * 0.46).toFixed(1) + "px";
+    });
+  }
+
+  function mastheadHtml() {
     var idx = 0;
-    heroMasthead.innerHTML =
-      '<span class="sr-only">' + text + '</span>' +
-      text
-        .split("")
-        .map(function (ch) {
-          if (ch === " ") {
-            return '<span class="masthead-space" aria-hidden="true">&nbsp;</span>';
-          }
-          var html =
-            '<span class="masthead-char-mask" aria-hidden="true">' +
-              '<span class="masthead-char" style="--char-i:' + idx + '">' + ch + '</span>' +
-            '</span>';
-          idx += 1;
-          return html;
-        })
-        .join("");
+    return "COVER STORY".split("").map(function (ch) {
+      if (ch === " ") return '<span class="masthead-space">&nbsp;</span>';
+      return '<span class="masthead-char-mask"><span class="masthead-char" style="--char-i:' + idx++ + '">' + ch + "</span></span>";
+    }).join("");
   }
 
   var prefetchedUrls = {};
@@ -180,124 +209,179 @@
     }
   }
 
+  // ------------------------------------------------------------------------
+  // 02. Magazine covers: the cover story first, then the other story pages
+  // ------------------------------------------------------------------------
   function renderHero() {
-    splitMastheadChars();
-    var coverEntry = findEntry(DATA.coverStorySlug);
-    heroImage.src = coverEntry.heroImage || coverEntry.cover;
-    heroImage.alt = coverEntry.shortTitle;
-    heroDescriptor.textContent = DATA.descriptor;
-    heroHeadline.textContent = coverEntry.title;
-    heroCreditMain.textContent = coverEntry.creator + ", " + coverEntry.year;
-    heroCreditSub.textContent = coverEntry.category + " · " + coverEntry.logged;
-    heroReadBtn.setAttribute("aria-label", "Read entry: " + coverEntry.shortTitle);
+    var first = findEntry(DATA.coverStorySlug);
+    var covers = [first].concat(DATA.entries.filter(function (e) {
+      return e !== first && e.storyUrl && e.heroImage;
+    })).slice(0, 4);
 
-    heroPlate.addEventListener("pointerenter", function () {
-      prefetchEntryMedia(coverEntry.slug);
-    }, { passive: true });
-    heroPlate.addEventListener("click", function () {
-      openEntry(coverEntry.slug);
+    heroSection.style.setProperty("--runs", (1 + (covers.length - 1) * 1.15 + (covers.length > 1 ? 0.15 : 0)).toFixed(2));
+    heroStage.innerHTML = covers.map(function (e, i) {
+      var vars = "--shade:" + (e.heroInk === "#000000" ? "255,255,255" : "0,0,0") + ";--c:" + e.color + (e.heroFocus ? ";--focus:" + e.heroFocus : "");
+      return (
+        (i ? '<div class="issue__plate" style="' + vars + '"></div>' : "") +
+        '<article class="issue" style="' + vars + '" data-slug="' + e.slug + '">' +
+          '<div class="issue__art">' +
+            '<div class="issue__move"><img src="' + (e.heroImage || e.cover) + '" alt="' + e.shortTitle + '" decoding="async"' + (i ? "" : ' fetchpriority="high"') + " /></div>" +
+            '<div class="issue__mast" aria-hidden="true"><span class="mast">' + (i ? mastheadHtml().replace(/masthead-char"/g, 'masthead-still"') : mastheadHtml()) + "</span></div>" +
+            (e.heroCutout ? '<div class="issue__move"><img src="' + e.heroCutout + '" alt="" decoding="async" /></div>' : "") +
+          "</div>" +
+          '<div class="issue__band">' +
+            '<h2 class="issue__title">' + e.title + "</h2>" +
+            '<p class="issue__credit"><span>' + e.creator + ", " + e.year + "</span><span>" + e.category + "</span></p>" +
+            '<button type="button" class="issue__read" aria-label="Read entry: ' + e.shortTitle + '">Read entry</button>' +
+            (i ? "" : '<p class="issue__descriptor">' + DATA.descriptor + "</p>") +
+          "</div>" +
+        "</article>"
+      );
+    }).join("") + (covers.length > 1
+      ? '<div class="rack" role="group" aria-label="Covers">' + covers.map(function (e) {
+          return '<button type="button" class="rack__btn" aria-label="Show cover: ' + e.shortTitle + '"><img src="' + (e.orbitCover || e.cover) + '" alt="" /></button>';
+        }).join("") + "</div>"
+      : "");
+
+    var plates = heroStage.querySelectorAll(".issue__plate");
+    var rack = heroStage.querySelectorAll(".rack__btn");
+    heroStage.querySelectorAll(".issue").forEach(function (el, i) {
+      issues.push({
+        el: el, entry: covers[i], plate: i ? plates[i - 1] : null, btn: rack[i],
+        read: el.querySelector(".issue__read"),
+        mast: el.querySelector(".issue__mast"), moves: el.querySelectorAll(".issue__move")
+      });
+      el.addEventListener("click", function () { openEntry(covers[i].slug); });
     });
-    heroReadBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      openEntry(coverEntry.slug);
+    rack.forEach(function (btn, i) {
+      btn.addEventListener("click", function () {
+        window.scrollTo({ top: i * 1.15 * heroStage.offsetHeight, behavior: REDUCED_MOTION ? "auto" : "smooth" });
+      });
     });
   }
 
+  var shownIssue = -1;
+  function renderCovers() {
+    if (state.activeView !== "home" || !issues.length) return;
+    var h = heroStage.offsetHeight;
+    var y = -heroSection.getBoundingClientRect().top;
+    if (y > heroSection.offsetHeight) return;
+    var top = 0;
+    for (var i = 0; i < issues.length; i++) {
+      var is = issues[i];
+      var t = i ? clamp((y - (i - 1) * 1.15 * h - 0.15 * h) / h, 0, 1) : 1;
+      if (REDUCED_MOTION) t = t >= 0.5 ? 1 : 0;
+      if (t > 0.5) top = i;
+      if (i) {
+        // Flat colour arrives first, the printed picture follows it
+        is.plate.style.clipPath = "inset(" + ((1 - clamp(t * 1.16, 0, 1)) * 100).toFixed(2) + "% 0 0 0)";
+        is.el.style.clipPath = "inset(" + ((1 - clamp(t * 1.16 - 0.16, 0, 1)) * 100).toFixed(2) + "% 0 0 0)";
+        is.el.style.visibility = is.plate.style.visibility = t > 0 ? "visible" : "hidden";
+      }
+      if (REDUCED_MOTION) continue;
+      // Picture, title and figure sit at different depths and settle as the cover lands
+      var enter = 1 - t;
+      var leave = i === issues.length - 1 ? 0 : clamp((y - i * 1.15 * h - 0.15 * h) / h, 0, 1);
+      is.moves[0].style.transform = "translate3d(0," + (enter * 9 - leave * 5).toFixed(2) + "%,0) scale(" + (1 + enter * 0.05).toFixed(3) + ")";
+      is.mast.style.transform = "translate3d(0," + ((enter * 0.3 - leave * 0.05) * h).toFixed(1) + "px,0)";
+      if (is.moves[1]) is.moves[1].style.transform = is.moves[0].style.transform;
+    }
+    if (top !== shownIssue) {
+      shownIssue = top;
+      issues.forEach(function (it, n) {
+        if (it.btn) it.btn.classList.toggle("is-active", n === top);
+        it.read.tabIndex = n === top ? 0 : -1;
+      });
+      topbar.style.setProperty("--cover-ink", issues[top].entry.heroInk || "#ffffff");
+    }
+  }
+
+  // The accent: the colour of whatever is in focus right now
+  function updateAccent() {
+    if (state.activeView !== "home") {
+      topbar.classList.remove("is-over-cover");
+      return;
+    }
+    var vh = window.innerHeight;
+    var stageBottom = heroStage.getBoundingClientRect().bottom;
+    topbar.classList.toggle("is-over-cover", stageBottom > vh * 0.32);
+    var active = null;
+    if (siteFooter.getBoundingClientRect().top < vh) {
+      active = issues[0].entry;
+    } else if (listEntry) {
+      active = listEntry;
+    } else if (orbitRunway.getBoundingClientRect().top < vh) {
+      active = state.activeOrbitSlug && orbitProgress < 0.7 ? findEntry(state.activeOrbitSlug) : crownEntry;
+    }
+    if (active) setAccent(active.color);
+  }
+
   // ------------------------------------------------------------------------
-  // 03. Render Spatial "Currently / (NOW)" Canvas
+  // 03. Currently: big titles that part to show their picture
   // ------------------------------------------------------------------------
   function renderCurrently() {
     var cur = DATA.currently;
-    var isPlaying = false;
+    var playIcon = '<i></i><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,0.5 9.4,5 2,9.5"/></svg>';
+    var pauseIcon = '<i></i><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="1.4" y="1" width="2.5" height="8"/><rect x="6.1" y="1" width="2.5" height="8"/></svg>';
+
+    function row(item) {
+      var words = item.title.split(" ");
+      var cut = Math.max(1, Math.floor(words.length / 2));
+      return (
+        '<article class="now" style="--own:' + onBlack(item.color) + '">' +
+          '<div class="now__info"><span>' + item.kicker + "</span><span>" + item.meta + "</span></div>" +
+          '<a class="now__line" href="#entry/' + item.slug + '" data-open-slug="' + item.slug + '" aria-label="Open ' + item.title + '">' +
+            "<span>" + words.slice(0, cut).join(" ") + "</span>" +
+            '<span class="now__pic"><img src="' + item.image + '" alt="" decoding="async" /></span>' +
+            (words.length > cut ? "<span>" + words.slice(cut).join(" ") + "</span>" : "") +
+          "</a>" +
+        "</article>"
+      );
+    }
+
     currentlyStage.innerHTML =
-      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-depth="-14" data-open-slug="' + cur.watching.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.watching.title + ' (' + cur.watching.kicker + ')">' +
-        '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
-        '<div class="artifact-card__media">' +
-          '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="eager" decoding="async" />' +
-        '</div>' +
-        '<div class="artifact-card__footer">' +
-          '<span class="artifact-card__title">' + cur.watching.title + '</span>' +
-          '<span class="artifact-card__meta">' + cur.watching.meta + '</span>' +
-        '</div>' +
-      '</article>' +
+      row(cur.watching) + row(cur.reading) +
+      '<article class="now" style="--own:' + onBlack(findEntry(cur.listening.slug).color) + '">' +
+        '<div class="now__info"><span>' + cur.listening.kicker + "</span><span>" + cur.listening.artist + ", " + cur.listening.duration + "</span></div>" +
+        '<div class="now__line">' +
+          '<button type="button" id="listening-play-btn" class="now__play" style="--done:' + cur.listening.progress + '" aria-label="Toggle listening indicator" aria-pressed="false">' + playIcon + "</button>" +
+          '<a href="#entry/' + cur.listening.slug + '" data-open-slug="' + cur.listening.slug + '">' + cur.listening.track + "</a>" +
+        "</div>" +
+      "</article>" +
+      '<div class="now__note"><span>' + cur.note.kicker + ", " + cur.note.date + "</span><div><p>" + cur.note.preview + "</p>" +
+        '<button type="button" id="currently-note-btn" class="now__more" aria-label="Expand full note"><svg viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><line x1="5" y1="0" x2="5" y2="10"/><line x1="0" y1="5" x2="10" y2="5"/></svg></button></div></div>';
 
-      '<article class="artifact-card currently__card--note" data-depth="12">' +
-        '<span class="artifact-card__kicker">' + cur.note.kicker + '</span>' +
-        '<p class="currently__note-text">' + cur.note.preview + '</p>' +
-        '<div>' +
-          '<button type="button" id="currently-note-btn" class="artifact-card__plus" aria-label="Expand full note"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></button>' +
-        '</div>' +
-      '</article>' +
+    currentlyStage.querySelectorAll(".now").forEach(function (el) {
+      nowRows.push({ el: el, line: el.querySelector(".now__line") });
+    });
 
-      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-depth="16" data-open-slug="' + cur.reading.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.reading.title + ' (' + cur.reading.kicker + ')">' +
-        '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
-        '<div class="artifact-card__media artifact-card__media--mono">' +
-          '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="eager" decoding="async" />' +
-        '</div>' +
-        '<div class="artifact-card__footer">' +
-          '<span class="artifact-card__title">' + cur.reading.title + '</span>' +
-          '<span class="artifact-card__meta">' + cur.reading.meta + '</span>' +
-        '</div>' +
-      '</article>' +
-
-      '<article class="artifact-card currently__card--listening" data-depth="-20">' +
-        '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
-        '<div class="audio-row">' +
-          '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle listening indicator" aria-pressed="false"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +
-          '<div class="audio-row__main">' +
-            '<div class="audio-row__bar"><div class="audio-row__fill" style="width:' + cur.listening.progress + '%"></div></div>' +
-            '<a href="#entry/' + cur.listening.slug + '" class="audio-row__track">' + cur.listening.artist + ' <span>- ' + cur.listening.track + '</span></a>' +
-          '</div>' +
-          '<span class="audio-row__time">' + cur.listening.duration + '</span>' +
-        '</div>' +
-      '</article>';
-
-    currentlyCards = Array.prototype.slice.call(
-      currentlyStage.querySelectorAll(".artifact-card")
-    );
-
-    currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (card) {
-      var slug = card.getAttribute("data-open-slug");
-      card.addEventListener("pointerenter", function () {
-        prefetchEntryMedia(slug);
-      }, { passive: true });
-      card.addEventListener("click", function () {
+    currentlyStage.querySelectorAll("[data-open-slug]").forEach(function (link) {
+      var slug = link.getAttribute("data-open-slug");
+      link.addEventListener("pointerenter", function () { prefetchEntryMedia(slug); }, { passive: true });
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
         openEntry(slug);
-      });
-      card.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openEntry(slug);
-        }
       });
     });
 
-    var listeningTrack = currentlyStage.querySelector(".audio-row__track");
-    if (listeningTrack) {
-      listeningTrack.addEventListener("pointerenter", function () {
-        prefetchEntryMedia(cur.listening.slug);
-      }, { passive: true });
-      listeningTrack.addEventListener("click", function (e) {
-        e.preventDefault();
-        openEntry(cur.listening.slug);
-      });
-    }
-
-    var noteBtn = document.getElementById("currently-note-btn");
-    if (noteBtn) {
-      noteBtn.addEventListener("click", openNoteModal);
-    }
-
+    document.getElementById("currently-note-btn").addEventListener("click", openNoteModal);
+    var isPlaying = false;
     var playBtn = document.getElementById("listening-play-btn");
-    if (playBtn) {
-      var playIcon = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg>';
-      var pauseIcon = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2" height="7"/><rect x="6" y="1.5" width="2" height="7"/></svg>';
-      playBtn.addEventListener("click", function () {
-        isPlaying = !isPlaying;
-        playBtn.setAttribute("aria-pressed", String(isPlaying));
-        playBtn.innerHTML = isPlaying ? pauseIcon : playIcon;
-      });
-    }
+    playBtn.addEventListener("click", function () {
+      isPlaying = !isPlaying;
+      playBtn.setAttribute("aria-pressed", String(isPlaying));
+      playBtn.innerHTML = isPlaying ? pauseIcon : playIcon;
+    });
+  }
+
+  function renderCurrentlyMotion() {
+    if (REDUCED_MOTION || state.activeView !== "home") return;
+    var vh = window.innerHeight;
+    nowRows.forEach(function (r) {
+      var b = r.line.getBoundingClientRect();
+      if (b.bottom < -80 || b.top > vh + 80) return;
+      r.line.style.setProperty("--open", smoothstep(vh * 0.96, vh * 0.5, b.top + b.height / 2).toFixed(3));
+    });
   }
 
   // ------------------------------------------------------------------------
@@ -363,6 +447,50 @@
         }
       });
     });
+  }
+
+  function renderArchiveList(entries) {
+    archiveList.innerHTML = entries.map(function (e) {
+      return '<li><a href="#entry/' + e.slug + '" data-slug="' + e.slug + '"><b>' + e.shortTitle + "</b><span>" + e.creator + "</span><span>" + e.category + "</span><span>" + e.year + "</span></a></li>";
+    }).join("");
+    archiveList.querySelectorAll("a").forEach(function (a) {
+      var entry = findEntry(a.getAttribute("data-slug"));
+      function on() {
+        listEntry = entry;
+        listPeek.src = entry.orbitCover || entry.cover;
+        listPeek.classList.add("is-on");
+        if (REDUCED_MOTION) updateAccent();
+      }
+      a.addEventListener("mouseenter", on);
+      a.addEventListener("focus", on);
+      a.addEventListener("blur", clearPeek);
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        clearPeek();
+        openEntry(entry.slug);
+      });
+    });
+  }
+
+  function clearPeek() {
+    listEntry = null;
+    listPeek.classList.remove("is-on");
+    if (REDUCED_MOTION) updateAccent();
+  }
+
+  function setListView(on) {
+    state.listView = on;
+    contactGrid.hidden = on;
+    archiveList.hidden = !on;
+    clearPeek();
+    syncOrbitTargets(getFilteredEntries());
+    syncViewSwitch(false);
+  }
+
+  function syncViewSwitch(inOrbit) {
+    viewOrbitBtn.classList.toggle("is-active", inOrbit);
+    viewGridBtn.classList.toggle("is-active", !inOrbit && !state.listView);
+    viewListBtn.classList.toggle("is-active", !inOrbit && state.listView);
   }
 
   function getOrbitIdleHint() {
@@ -463,7 +591,7 @@
     }
     for (var j = 0; j < orbitItems.length; j++) {
       var it = orbitItems[j];
-      var match = Object.prototype.hasOwnProperty.call(gridOrder, it.slug);
+      var match = !state.listView && Object.prototype.hasOwnProperty.call(gridOrder, it.slug);
       it.gridIndex = match ? gridOrder[it.slug] : -1;
       it.targetEl = match
         ? contactGrid.querySelector('[data-target-slug="' + it.slug + '"]')
@@ -475,6 +603,7 @@
     var entries = getFilteredEntries();
     archiveCount.textContent = entries.length + (entries.length === 1 ? " entry" : " entries");
     renderContactGrid(entries);
+    renderArchiveList(entries);
     if (!orbitItems.length) {
       buildOrbit(DATA.entries);
     }
@@ -529,8 +658,7 @@
       archiveGridAnchor.style.pointerEvents = "";
       archiveGridAnchor.style.setProperty("--grid-chrome-opacity", "1");
       orbitSticky.style.visibility = "hidden";
-      viewOrbitBtn.classList.remove("is-active");
-      viewGridBtn.classList.add("is-active");
+      syncViewSwitch(false);
       return;
     }
 
@@ -654,7 +782,7 @@
       var grayPct = Math.round((1 - zoomT) * 100);
       var crownFocus = clamp(1 - absA / 0.9, 0, 1);
       var fanBright = 0.84 + zoomT * (0.04 + crownFocus * 0.18);
-      var brightVal = (fanBright + (0.9 - fanBright) * (isMatched ? cardMorph : 0)).toFixed(2);
+      var brightVal = (fanBright + (1 - fanBright) * (isMatched ? cardMorph : 0)).toFixed(2);
 
       var opacity = it.baseOpacity + (1 - it.baseOpacity) * zoomT;
       if (isHovering && zoomT < 0.45) {
@@ -691,6 +819,8 @@
       it.el.classList.toggle("is-active", isActive);
     }
 
+    crownEntry = crownItem ? crownItem.entry : null;
+
     // Center "Archive" text fades cleanly out before the zoomed arc rises
     var centerFade = 1 - smoothstep(0.08, 0.22, p);
     var centerScale = 1 - (1 - centerFade) * 0.06;
@@ -714,46 +844,7 @@
     archiveGridAnchor.style.setProperty("--grid-chrome-opacity", chromeOpacityEarly.toFixed(3));
 
     var inOrbitZone = p < 0.85 && orbitRunway.getBoundingClientRect().top <= window.innerHeight * 0.5;
-    viewOrbitBtn.classList.toggle("is-active", inOrbitZone);
-    viewGridBtn.classList.toggle("is-active", !inOrbitZone);
-  }
-
-  function renderHeroParallax() {
-    if (REDUCED_MOTION || state.activeView !== "home" || !heroSection || !heroParallax) return;
-    if (window.innerWidth <= 780) {
-      heroParallax.style.transform = "translate3d(0, 0, 0)";
-      return;
-    }
-    var rect = heroSection.getBoundingClientRect();
-    if (rect.bottom < -80) return;
-    var progress = clamp(-rect.top / Math.max(1, rect.height), 0, 1);
-    var offsetY = progress * 26;
-    heroParallax.style.transform = "translate3d(0, " + offsetY.toFixed(1) + "px, 0)";
-  }
-
-  function renderCurrentlyParallax() {
-    if (REDUCED_MOTION || state.activeView !== "home" || window.innerWidth <= 920) return;
-    if (!currentlySection) return;
-
-    var rect = currentlySection.getBoundingClientRect();
-    var vh = window.innerHeight;
-    if (rect.bottom < -120 || rect.top > vh + 120) return;
-
-    var centerOffset = (rect.top + rect.height / 2 - vh / 2) / (vh * 0.75);
-    var norm = clamp(centerOffset, -1, 1);
-
-    if (currentlyWordTop) {
-      currentlyWordTop.style.transform = "translate3d(" + (norm * -26).toFixed(1) + "px, 0, 0)";
-    }
-    if (currentlyWordBottom) {
-      currentlyWordBottom.style.transform = "translate3d(" + (norm * 26).toFixed(1) + "px, 0, 0)";
-    }
-
-    for (var i = 0; i < currentlyCards.length; i++) {
-      var card = currentlyCards[i];
-      var depth = parseFloat(card.getAttribute("data-depth")) || 0;
-      card.style.transform = "translate3d(0, " + (norm * depth).toFixed(1) + "px, 0)";
-    }
+    syncViewSwitch(inOrbitZone);
   }
 
   var DEFAULT_TITLE = document.title;
@@ -820,11 +911,12 @@
       }
 
       renderOrbitFrame(orbitProgress, dt);
-      renderHeroParallax();
-      renderCurrentlyParallax();
+      renderCovers();
+      renderCurrentlyMotion();
       updateTopbarNavActive();
     }
 
+    updateAccent();
     updateScrollProgress();
 
     if (!REDUCED_MOTION) {
@@ -891,8 +983,8 @@
       var prog = computeRunwayProgress();
       orbitProgress = prog.pastEnd ? 1 : prog.p;
       renderOrbitFrame(orbitProgress, 0);
-      renderHeroParallax();
-      renderCurrentlyParallax();
+      renderCovers();
+      renderCurrentlyMotion();
       updateTopbarNavActive();
       updateScrollProgress();
       return;
@@ -914,8 +1006,8 @@
         var progDest = computeRunwayProgress();
         orbitProgress = progDest.pastEnd ? 1 : progDest.p;
         renderOrbitFrame(orbitProgress, 0);
-        renderHeroParallax();
-        renderCurrentlyParallax();
+        renderCovers();
+        renderCurrentlyMotion();
         updateTopbarNavActive();
         updateScrollProgress();
       } else {
@@ -961,6 +1053,7 @@
     topbarCenter.textContent = "About";
     document.title = "About · COVER STORY";
     setTopbarActive("about");
+    updateAccent();
     window.scrollTo(0, 0);
   }
 
@@ -1097,6 +1190,7 @@
     aboutView.hidden = true;
     readerSection.hidden = false;
     setTopbarActive("grid");
+    updateAccent();
     window.scrollTo(0, 0);
     updateScrollProgress();
   }
@@ -1235,8 +1329,16 @@
     });
 
     viewGridBtn.addEventListener("click", function () {
+      setListView(false);
       scrollToSection("grid");
     });
+
+    viewListBtn.addEventListener("click", function () {
+      setListView(true);
+      scrollToSection("grid");
+    });
+
+    archiveList.addEventListener("mouseleave", clearPeek);
 
     noteModalClose.addEventListener("click", closeNoteModal);
     noteModal.addEventListener("click", function (e) {
@@ -1262,6 +1364,8 @@
         function () {
           updateScrollProgress();
           updateTopbarNavActive();
+          renderCovers();
+          updateAccent();
         },
         { passive: true }
       );
@@ -1391,7 +1495,7 @@
     var fallback = setTimeout(fire, 450);
     var fontsPromise =
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    var heroPromise = waitForImageDecode(heroImage);
+    var heroPromise = waitForImageDecode(heroStage.querySelector("img"));
 
     Promise.all([fontsPromise, heroPromise]).then(function () {
       clearTimeout(fallback);
@@ -1410,12 +1514,19 @@
     handleHashRoute();
 
     fitMasthead();
+    if (document.fonts) {
+      // Fonts can arrive after the first measurement
+      document.fonts.ready.then(fitMasthead);
+      document.fonts.addEventListener("loadingdone", fitMasthead);
+    }
     releaseHeroIntro();
 
     if (REDUCED_MOTION) {
       renderOrbitFrame(0, 0);
       updateScrollProgress();
       updateTopbarNavActive();
+      renderCovers();
+      updateAccent();
     } else {
       lastFrameTime = performance.now();
       requestAnimationFrame(tick);

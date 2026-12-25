@@ -19,14 +19,16 @@ window.COVER_STORY_DATA = {
       "kicker": "Watching",
       "title": "The Body",
       "meta": "2026",
-      "image": "assets/media/cse-watch-fa-800.webp"
+      "image": "assets/media/cse-watch-fa-800.webp",
+      "color": "#2d628a"
     },
     "reading": {
       "slug": "ways-of-seeing",
       "kicker": "Reading",
       "title": "Ways of Seeing",
       "meta": "Berger",
-      "image": "assets/media/cse-read-wos-800.webp"
+      "image": "assets/media/cse-read-wos-800.webp",
+      "color": "#c67b54"
     },
     "listening": {
       "slug": "untrue-burial",
@@ -64,7 +66,11 @@ window.COVER_STORY_DATA = {
       "logged": "Dec 2026",
       "cover": "assets/media/kiss-land-cover-1000.webp",
       "orbitCover": "assets/media/kiss-land-cover-640.webp",
-      "heroImage": "assets/media/kiss-land-cover-1600.webp",
+      "heroImage": "assets/media/kiss-land-hero-2200.webp",
+      "heroInk": "#ffffff",
+      "heroFocus": "54% 40%",
+      "heroCutout": "assets/media/kiss-land-front-2200.webp",
+      "color": "#2cf09a",
       "storyUrl": "stories/kiss-land/",
       "body": [
         "<p>This entry opens a standalone bespoke story page at <code>stories/kiss-land/</code>.</p>"
@@ -83,7 +89,11 @@ window.COVER_STORY_DATA = {
       "logged": "Dec 2026",
       "cover": "assets/media/folklore-evermore-cover-1000.webp",
       "orbitCover": "assets/media/folklore-evermore-cover-640.webp",
-      "heroImage": "assets/media/folklore-evermore-cover-1600.webp",
+      "heroImage": "assets/media/folklore-evermore-hero-2200.webp",
+      "heroInk": "#ffffff",
+      "heroFocus": "49% 38%",
+      "heroCutout": "assets/media/folklore-evermore-front-2200.webp",
+      "color": "#8a1722",
       "storyUrl": "stories/folklore-evermore/",
       "body": [
         "<p>This entry opens a standalone bespoke story page at <code>stories/folklore-evermore/</code>.</p>"
@@ -102,7 +112,11 @@ window.COVER_STORY_DATA = {
       "logged": "Dec 2026",
       "cover": "assets/media/dune-part-three-cover-1000.webp",
       "orbitCover": "assets/media/dune-part-three-cover-640.webp",
-      "heroImage": "assets/media/dune-part-three-hero-1600.webp",
+      "heroImage": "assets/media/dune-part-three-hero-2200.webp",
+      "heroInk": "#000000",
+      "heroFocus": "17% 50%",
+      "heroCutout": "assets/media/dune-part-three-front-2200.webp",
+      "color": "#c2260b",
       "storyUrl": "stories/dune-part-three/",
       "body": [
         "<p>This entry opens a standalone bespoke story page at <code>stories/dune-part-three/</code>.</p>"
@@ -121,7 +135,9 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse-watch-fa-1000.webp",
       "orbitCover": "assets/media/cse-watch-fa-640.webp",
-      "heroImage": "assets/media/cse-watch-fa-1600.webp",
+      "heroImage": "assets/media/cse-watch-fa-2200.webp",
+      "heroInk": "#ffffff",
+      "color": "#2d628a",
       "figures": [
         {
           "src": "assets/media/cse-watch-fa-1200.webp",
@@ -161,6 +177,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/coverstory14-1000.webp",
       "orbitCover": "assets/media/coverstory14-640.webp",
+      "color": "#47a8eb",
       "figures": [
         {
           "src": "assets/media/coverstory14-1200.webp",
@@ -190,6 +207,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse-read-wos-1000.webp",
       "orbitCover": "assets/media/cse-read-wos-640.webp",
+      "color": "#c67b54",
       "figures": [
         {
           "src": "assets/media/coverstory8-1200.webp",
@@ -223,6 +241,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse04-1000.webp",
       "orbitCover": "assets/media/cse04-640.webp",
+      "color": "#cca366",
       "figures": [
         {
           "src": "assets/media/cse04-1200.webp",
@@ -246,6 +265,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse06-1000.webp",
       "orbitCover": "assets/media/cse06-640.webp",
+      "color": "#c9995d",
       "figures": [
         {
           "src": "assets/media/cse06-1200.webp",
@@ -269,6 +289,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse10-1000.webp",
       "orbitCover": "assets/media/cse10-640.webp",
+      "color": "#309184",
       "figures": [
         {
           "src": "assets/media/cse10-1200.webp",
@@ -292,6 +313,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse08-1000.webp",
       "orbitCover": "assets/media/cse08-640.webp",
+      "color": "#e06f3d",
       "figures": [
         {
           "src": "assets/media/cse08-1200.webp",
@@ -315,6 +337,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse07-1000.webp",
       "orbitCover": "assets/media/cse07-640.webp",
+      "color": "#a08a18",
       "figures": [
         {
           "src": "assets/media/cse07-1200.webp",
@@ -338,6 +361,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/coverstory16-1000.webp",
       "orbitCover": "assets/media/coverstory16-640.webp",
+      "color": "#d5c855",
       "figures": [
         {
           "src": "assets/media/coverstory16-1200.webp",
@@ -361,6 +385,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse15-1000.webp",
       "orbitCover": "assets/media/cse15-640.webp",
+      "color": "#cc9b66",
       "figures": [
         {
           "src": "assets/media/cse15-1200.webp",
@@ -384,6 +409,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse12-1000.webp",
       "orbitCover": "assets/media/cse12-640.webp",
+      "color": "#cca766",
       "figures": [
         {
           "src": "assets/media/cse12-1200.webp",
@@ -407,6 +433,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse11-1000.webp",
       "orbitCover": "assets/media/cse11-640.webp",
+      "color": "#c58050",
       "figures": [
         {
           "src": "assets/media/cse11-1200.webp",
@@ -430,6 +457,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse13-1000.webp",
       "orbitCover": "assets/media/cse13-640.webp",
+      "color": "#dd9055",
       "figures": [
         {
           "src": "assets/media/cse13-1200.webp",
@@ -453,6 +481,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse16-1000.webp",
       "orbitCover": "assets/media/cse16-640.webp",
+      "color": "#305e90",
       "figures": [
         {
           "src": "assets/media/cse16-1200.webp",
@@ -476,6 +505,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse14-1000.webp",
       "orbitCover": "assets/media/cse14-640.webp",
+      "color": "#2c82b7",
       "figures": [
         {
           "src": "assets/media/cse14-1200.webp",
@@ -499,6 +529,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse17-1000.webp",
       "orbitCover": "assets/media/cse17-640.webp",
+      "color": "#2e518a",
       "figures": [
         {
           "src": "assets/media/cse17-1200.webp",
@@ -522,6 +553,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse18-1000.webp",
       "orbitCover": "assets/media/cse18-640.webp",
+      "color": "#986520",
       "figures": [
         {
           "src": "assets/media/cse18-1200.webp",
@@ -545,6 +577,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse19-1000.webp",
       "orbitCover": "assets/media/cse19-640.webp",
+      "color": "#1591d2",
       "figures": [
         {
           "src": "assets/media/cse19-1200.webp",
@@ -568,6 +601,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse20-1000.webp",
       "orbitCover": "assets/media/cse20-640.webp",
+      "color": "#cca766",
       "figures": [
         {
           "src": "assets/media/cse20-1200.webp",
@@ -591,6 +625,7 @@ window.COVER_STORY_DATA = {
       "logged": "Nov 2026",
       "cover": "assets/media/cse05-1000.webp",
       "orbitCover": "assets/media/cse05-640.webp",
+      "color": "#ba6122",
       "figures": [
         {
           "src": "assets/media/cse05-1200.webp",

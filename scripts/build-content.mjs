@@ -310,6 +310,50 @@ async function optimizeImage(assetPath, maxWidth = 1000) {
   return relOut;
 }
 
+// Picks the strongest colour in a picture: the homepage takes on this colour while the picture is in focus.
+async function pickColor(assetPath) {
+  const abs = path.join(ROOT, normalizeAssetPath(assetPath || "") || "");
+  if (!assetPath || !fs.existsSync(abs)) return "#d8d8d4";
+  const { data } = await sharp(abs).resize(56, 56, { fit: "cover" }).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
+  const bins = Array.from({ length: 24 }, () => ({ w: 0, h: 0, s: 0, l: 0 }));
+  let total = 0;
+  for (let i = 0; i < data.length; i += 3) {
+    const [r, g, b] = [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const chroma = max - min;
+    if (chroma < 0.08) continue;
+    const l = (max + min) / 2;
+    const s = chroma / (1 - Math.abs(2 * l - 1));
+    const h = 60 * (max === r ? ((g - b) / chroma + 6) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4);
+    const w = chroma * chroma;
+    const bin = bins[Math.floor(h / 15) % 24];
+    bin.w += w; bin.h += h * w; bin.s += s * w; bin.l += l * w;
+    total += w;
+  }
+  if (total < 25) return "#d8d8d4";
+  const top = bins.reduce((a, b) => (b.w > a.w ? b : a));
+  const h = top.h / top.w;
+  const s = Math.min(0.82, Math.max(0.5, (top.s / top.w) * 1.1));
+  const l = Math.min(0.6, Math.max(0.36, top.l / top.w));
+  const f = (n) => {
+    const k = (n + h / 30) % 12;
+    const v = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(255 * v).toString(16).padStart(2, "0");
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+// Black or white text for the navigation, depending on how bright the top of the cover picture is.
+async function pickTopInk(assetPath) {
+  const abs = path.join(ROOT, normalizeAssetPath(assetPath));
+  if (!fs.existsSync(abs)) return "#ffffff";
+  const { width, height } = await sharp(abs).metadata();
+  const strip = await sharp(abs).extract({ left: 0, top: 0, width, height: Math.max(1, Math.round(height * 0.12)) }).removeAlpha().toBuffer();
+  const { channels } = await sharp(strip).stats();
+  return 0.2126 * channels[0].mean + 0.7152 * channels[1].mean + 0.0722 * channels[2].mean > 165 ? "#000000" : "#ffffff";
+}
+
 async function generateOgCard(editionLabel) {
   fs.mkdirSync(ASSETS_DIR, { recursive: true });
   const safeEdition = String(editionLabel || "Edition 2027")
@@ -370,6 +414,9 @@ async function main() {
 
   // Optimize site images
   if (site.currently) {
+    for (const key of ["watching", "reading"]) {
+      if (site.currently[key]?.image) site.currently[key].color = await pickColor(site.currently[key].image);
+    }
     if (site.currently.watching?.image) {
       site.currently.watching.image = await optimizeImage(site.currently.watching.image, 800);
     }
@@ -421,8 +468,12 @@ async function main() {
     };
 
     if (data.heroImage) {
-      entry.heroImage = await optimizeImage(data.heroImage, 1600);
+      entry.heroImage = await optimizeImage(data.heroImage, 2200);
+      entry.heroInk = await pickTopInk(data.heroImage);
+      if (data.heroFocus) entry.heroFocus = String(data.heroFocus);
+      if (data.heroCutout) entry.heroCutout = await optimizeImage(data.heroCutout, 2200);
     }
+    entry.color = /^#[0-9a-f]{6}$/i.test(data.color || "") ? data.color : await pickColor(rawCover);
 
     if (data.storyUrl) {
       entry.storyUrl = String(data.storyUrl).trim();

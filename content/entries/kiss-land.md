@@ -11,7 +11,10 @@ year: "2013"
 date: "2026-12-25"
 cover: "content/images/kiss-land-cover.jpg"
 orbitCover: "content/images/kiss-land-cover.jpg"
-heroImage: "content/images/kiss-land-cover.jpg"
+heroImage: "content/images/kiss-land-hero.jpg"
+heroCutout: "content/images/kiss-land-front.webp"
+heroFocus: "54% 40%"
+color: "#2cf09a"
 storyUrl: "stories/kiss-land/"
 ---
 
