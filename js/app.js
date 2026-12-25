@@ -421,7 +421,7 @@
     var cur = DATA.currently;
     var isPlaying = false;
     currentlyStage.innerHTML =
-      '<article class="artifact-card artifact-card--clickable currently__card--watching" style="--own:' + onBlack(cur.watching.color) + '" data-depth="-14" data-open-slug="' + cur.watching.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.watching.title + ' (' + cur.watching.kicker + ')">' +
+      '<article class="artifact-card artifact-card--clickable currently__card--watching" data-depth="-14" data-open-slug="' + cur.watching.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.watching.title + ' (' + cur.watching.kicker + ')">' +
         '<span class="artifact-card__kicker">' + cur.watching.kicker + '</span>' +
         '<div class="artifact-card__media">' +
           '<img src="' + cur.watching.image + '" alt="' + cur.watching.title + '" loading="eager" decoding="async" draggable="false" />' +
@@ -432,7 +432,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card currently__card--note" style="--own:#8a8a8a" data-depth="12">' +
+      '<article class="artifact-card currently__card--note" data-depth="12">' +
         '<span class="artifact-card__kicker">' + cur.note.kicker + '</span>' +
         '<p class="currently__note-text">' + cur.note.preview + '</p>' +
         '<div>' +
@@ -440,7 +440,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card artifact-card--clickable currently__card--reading" style="--own:' + onBlack(cur.reading.color) + '" data-depth="16" data-open-slug="' + cur.reading.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.reading.title + ' (' + cur.reading.kicker + ')">' +
+      '<article class="artifact-card artifact-card--clickable currently__card--reading" data-depth="16" data-open-slug="' + cur.reading.slug + '" role="button" tabindex="0" aria-label="Open ' + cur.reading.title + ' (' + cur.reading.kicker + ')">' +
         '<span class="artifact-card__kicker">' + cur.reading.kicker + '</span>' +
         '<div class="artifact-card__media artifact-card__media--mono">' +
           '<img src="' + cur.reading.image + '" alt="' + cur.reading.title + '" loading="eager" decoding="async" draggable="false" />' +
@@ -451,7 +451,7 @@
         '</div>' +
       '</article>' +
 
-      '<article class="artifact-card currently__card--listening" style="--own:#8a8a8a" data-depth="-20">' +
+      '<article class="artifact-card currently__card--listening" data-depth="-20">' +
         '<span class="artifact-card__kicker">' + cur.listening.kicker + '</span>' +
         '<div class="audio-row">' +
           '<button type="button" id="listening-play-btn" class="audio-row__play" aria-label="Toggle listening indicator" aria-pressed="false"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg></button>' +

@@ -802,12 +802,12 @@ html.hero-intro-pending .rack {
 
 .artifact-card:hover,
 .artifact-card.is-held {
-  border-color: color-mix(in srgb, var(--own) 60%, transparent);
+  border-color: rgba(138, 138, 138, 0.6);
 }
 
 .artifact-card--clickable:hover {
   background-color: var(--bg-surface);
-  border-color: color-mix(in srgb, var(--own) 60%, transparent);
+  border-color: rgba(138, 138, 138, 0.6);
 }
 
 .artifact-card img { -webkit-user-drag: none; }
